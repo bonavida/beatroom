@@ -15,6 +15,8 @@ any instructions, and it is still there when they come back.
 - 6 tracks of 16 steps: kick, snare, clap, closed hat, open hat and low tom.
 - Three kits change how the six tracks sound: a classic electronic one, a dry funk one and a lo-fi one.
   Changing the kit keeps the steps and the mix, and works while playing.
+- The lo-fi kit sounds like worn tape: saturated hits, a soft hiss that is heard only while playing, and
+  hats of uneven strength. Filtering out the highs is not enough, because it only sounds dull.
 - Clicking or tapping a step turns it on or off. Turning a step on while stopped previews its sound.
 - Steps are grouped in fours, with the beats numbered 1 to 4, and the step being played is highlighted.
 - The first visit starts with an example beat, so pressing play is never silent.

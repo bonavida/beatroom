@@ -67,6 +67,8 @@ while no projects are stored in a database.
 **Scope**
 
 - A bass track and a lead track, with one note per step.
+- The kit also sets the tone of bass and lead. The tape wobble of the lo-fi kit stays within 5 cents, so
+  the lead never sounds out of tune.
 - Notes limited to a scale, so that a beat sounds right without knowing music theory.
 - Drums, bass and lead are edited one section at a time, so that steps stay large enough on a phone.
 - Swing, which delays every second step to loosen the rhythm. The grid shows it: the width of a step is how
