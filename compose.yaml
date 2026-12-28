@@ -1,0 +1,44 @@
+# Local development only: the credentials below are not secrets.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: beatroom
+      POSTGRES_PASSWORD: beatroom
+      POSTGRES_DB: beatroom
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beatroom"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    build: ./backend
+    environment:
+      BEATROOM_DATABASE_URL: postgresql+asyncpg://beatroom:beatroom@db:5432/beatroom
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Only the source is mounted; other changes need `make dev` again.
+      - ./backend/app:/app/app:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend/src:/app/src:ro
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
