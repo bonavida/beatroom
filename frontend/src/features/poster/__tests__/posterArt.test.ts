@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getPosterNumber, getPosterShapes } from "@/features/poster/poster";
+import { getPosterNumber, getPosterShapes } from "@/features/poster/posterArt";
 import { createExamplePattern } from "@/pattern/example";
 import {
   createPattern,

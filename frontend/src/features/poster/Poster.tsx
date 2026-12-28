@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useSequencerStore } from "@/features/sequencer/store";
 import { STEP_COUNT } from "@/pattern/pattern";
-import { getPosterShapes, type Ink, POSTER_HEIGHT, type PosterShape } from "./poster";
+import { getPosterShapes, type Ink, POSTER_HEIGHT, type PosterShape } from "./posterArt";
 
 const INK_CLASSES: Readonly<Record<Ink, string>> = { a: "fill-ink-a", b: "fill-ink-b" };
 
