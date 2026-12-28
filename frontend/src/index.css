@@ -48,6 +48,11 @@
 }
 
 @layer base {
+  html {
+    /* On narrow screens, keeps a focused step out from under the fixed controls. */
+    scroll-padding-top: 5rem;
+  }
+
   body {
     background: var(--ground);
     color: var(--content);
@@ -57,6 +62,8 @@
   label,
   input[type="range"] {
     cursor: pointer;
+    /* Quick taps on a phone play the grid instead of zooming in. */
+    touch-action: manipulation;
   }
 
   :focus-visible {
