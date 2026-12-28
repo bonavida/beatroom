@@ -1,4 +1,4 @@
-.PHONY: dev install check check-backend check-frontend format api-types
+.PHONY: dev install check check-backend check-frontend e2e format api-types
 
 dev: ## Start the database, API and frontend
 	docker compose up --build
@@ -22,6 +22,9 @@ check-frontend:
 	cd frontend && pnpm run typecheck
 	cd frontend && pnpm test
 	cd frontend && pnpm run build
+
+e2e: ## Needs a browser once: cd frontend && pnpm exec playwright install chromium
+	cd frontend && pnpm run e2e
 
 format: ## Format the code in place
 	cd backend && uv run ruff format .
