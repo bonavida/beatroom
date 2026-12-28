@@ -4,11 +4,10 @@ A step sequencer for making beats together, in real time, in the browser.
 
 **[Try the live demo](https://beatroom-teal.vercel.app)**
 
-![Making a beat: each step adds a shape to the poster, which lights up as it plays, in three color themes](docs/images/beatroom.gif)
+![Making a beat with drums, bass and a lead: each sound adds a shape to the poster, which lights up as it plays, in three color themes](docs/images/beatroom.gif)
 
-> **Status:** early development. You can already make a beat, and it is still there when you come back.
-> Sharing it and playing with others come later.
-> See the [roadmap](docs/roadmap.md).
+> **Status:** early development. You can already make a beat with drums, bass and a lead, and it is
+> still there when you come back. Sharing it and playing with others come later. See the [roadmap](docs/roadmap.md).
 
 ## Stack
 
@@ -46,14 +45,15 @@ To start only the database: `docker compose up -d db`. To download the browser f
 
 ## Technical decisions
 
-| Choice                               | Why                                                          | Rejected                                     |
-| ------------------------------------ | ------------------------------------------------------------ | -------------------------------------------- |
-| FastAPI                              | WebSocket support, and an OpenAPI schema for typed clients   | Node with Fastify                            |
-| React with Vite                      | The app runs almost entirely in the browser                  | Next.js: a second server with little benefit |
-| Types generated from OpenAPI         | CI catches API changes that the frontend has not picked up   | Types written by hand                        |
-| Type generator in a separate package | It needs TypeScript 5, while the frontend stays on version 7 | TypeScript 5 everywhere                      |
-| Steps scheduled on the audio clock   | The beat stays steady while the page is busy                 | `setInterval`, Tone.js                       |
-| Code organized by domain             | A change to one domain stays in one folder, on both sides    | Folders by technical layer                   |
+| Choice                               | Why                                                                 | Rejected                                     |
+| ------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------- |
+| FastAPI                              | WebSocket support, and an OpenAPI schema for typed clients          | Node with Fastify                            |
+| React with Vite                      | The app runs almost entirely in the browser                         | Next.js: a second server with little benefit |
+| Types generated from OpenAPI         | CI catches API changes that the frontend has not picked up          | Types written by hand                        |
+| Type generator in a separate package | It needs TypeScript 5, while the frontend stays on version 7        | TypeScript 5 everywhere                      |
+| Steps scheduled on the audio clock   | The beat stays steady while the page is busy                        | `setInterval`, Tone.js                       |
+| Notes stored as rows of a scale      | Changing the scale keeps the melody, and wrong notes are impossible | MIDI pitches                                 |
+| Code organized by domain             | A change to one domain stays in one folder, on both sides           | Folders by technical layer                   |
 
 The full reasoning is in [docs/decisions](docs/decisions/).
 
