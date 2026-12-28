@@ -1,21 +1,7 @@
 import { type KeyboardEvent, useId, useState } from "react";
 import { flushSync } from "react-dom";
-import { getNextCell, type GridCell } from "./gridNavigation";
-
-/** What a cell needs to take part in the navigation. */
-export interface CellProps {
-  id: string;
-  tabIndex: number;
-  onFocus: () => void;
-  onKeyDown: (event: KeyboardEvent) => void;
-}
-
-interface GridNavigation {
-  /** The last cell that was used. */
-  tabStop: GridCell;
-  setTabStop: (cell: GridCell) => void;
-  getCellProps: (cell: GridCell) => CellProps;
-}
+import type { GridCell, GridNavigation } from "@/features/sequencer/types";
+import { getNextCell } from "@/features/sequencer/utils/gridNavigation";
 
 /**
  * Makes a grid a single stop of the Tab key, at the last cell that was used. Arrow keys do the rest, as in

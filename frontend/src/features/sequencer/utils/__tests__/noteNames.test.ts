@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { getNoteName } from "@/features/sequencer/noteNames";
+import { getNoteName } from "@/features/sequencer/utils/noteNames";
 import type { MelodyTrackId } from "@/pattern/pattern";
 import type { ScaleId } from "@/pattern/scales";
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import type { CellProps } from "@/features/sequencer/types";
 import { useBeatStore } from "@/store/beatStore";
-import type { CellProps } from "./useGridNavigation";
 
 interface StepButtonProps {
   /** What it plays, such as "Kick" or "Bass, C2". */

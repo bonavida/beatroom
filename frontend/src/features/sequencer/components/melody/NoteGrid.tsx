@@ -1,28 +1,19 @@
 import type { ReactNode } from "react";
 import { OptionPicker } from "@/components/OptionPicker";
-import { type MelodyTrackId, NOTE_COUNT, STEP_COUNT } from "@/pattern/pattern";
+import { StepButton } from "@/features/sequencer/components/grid/StepButton";
+import {
+  BEATS,
+  HALF_LABELS,
+  NOTE_COLORS,
+  NOTE_ROWS,
+  SECOND_HALF_START,
+  TRACK_LABELS,
+} from "@/features/sequencer/constants";
+import { useGridNavigation } from "@/features/sequencer/hooks/useGridNavigation";
+import { getHalf } from "@/features/sequencer/utils/beats";
+import { getNoteName } from "@/features/sequencer/utils/noteNames";
+import { type MelodyTrackId, NOTE_COUNT } from "@/pattern/pattern";
 import { useBeatStore } from "@/store/beatStore";
-import { BEATS } from "./beats";
-import { getNoteName } from "./noteNames";
-import { StepButton } from "./StepButton";
-import { TRACK_LABELS } from "./tracks";
-import { useGridNavigation } from "./useGridNavigation";
-
-const HALF_LABELS = { first: "Steps 1 to 8", second: "Steps 9 to 16" } as const;
-
-type Half = keyof typeof HALF_LABELS;
-
-const SECOND_HALF_START = STEP_COUNT / 2;
-
-const getHalf = (step: number): Half => (step < SECOND_HALF_START ? "first" : "second");
-
-/** From high to low, as in written music. */
-const NOTES = Array.from({ length: NOTE_COUNT }, (_, row) => NOTE_COUNT - 1 - row);
-
-const NOTE_COLORS: Readonly<Record<MelodyTrackId, string>> = {
-  bass: "bg-ink-b",
-  lead: "bg-content",
-};
 
 interface NoteGridProps {
   trackId: MelodyTrackId;
@@ -64,7 +55,7 @@ export const NoteGrid = ({ trackId }: NoteGridProps): ReactNode => {
             ))}
           </div>
         </div>
-        {NOTES.map((note, row) => {
+        {NOTE_ROWS.map((note, row) => {
           const { pitch, full } = getNoteName(trackId, scale, note);
 
           return (

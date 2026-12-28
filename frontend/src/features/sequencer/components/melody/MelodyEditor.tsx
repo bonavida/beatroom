@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { MixControls } from "@/features/sequencer/components/grid/MixControls";
 import type { MelodyTrackId } from "@/pattern/pattern";
-import { MixControls } from "./MixControls";
 import { NoteGrid } from "./NoteGrid";
 import { ScalePicker } from "./ScalePicker";
 

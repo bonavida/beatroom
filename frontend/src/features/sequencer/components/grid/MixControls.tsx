@@ -1,24 +1,8 @@
 import type { ReactNode } from "react";
+import { TRACK_LABELS, VOLUME_PERCENT } from "@/features/sequencer/constants";
 import { getMix, type MelodyTrackId, type TrackId } from "@/pattern/pattern";
 import { useBeatStore } from "@/store/beatStore";
-import { TRACK_LABELS } from "./tracks";
-
-const VOLUME_PERCENT = 100;
-
-interface MuteIconProps {
-  isMuted: boolean;
-}
-
-const MuteIcon = ({ isMuted }: MuteIconProps) => (
-  <svg
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-    className="size-5.5 fill-none stroke-current stroke-[2.4] [stroke-linecap:round] [stroke-linejoin:round]"
-  >
-    <path className="fill-current" d="M4 9v6h4l5 4V5L8 9z" />
-    <path d={isMuted ? "M17 9.5l5 5m0-5l-5 5" : "M17 8.5a5 5 0 0 1 0 7"} />
-  </svg>
-);
+import { MuteIcon } from "./MuteIcon";
 
 interface MixControlsProps {
   trackId: TrackId | MelodyTrackId;

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { getNextCell, type GridCell } from "@/features/sequencer/gridNavigation";
+import type { GridCell } from "@/features/sequencer/types";
+import { getNextCell } from "@/features/sequencer/utils/gridNavigation";
 
 const ROW_COUNT = 6;
 const middleCell: GridCell = { row: 1, step: 4 };

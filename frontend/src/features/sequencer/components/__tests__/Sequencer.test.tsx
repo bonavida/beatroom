@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { AudioEngine } from "@/audio/engine";
-import { Sequencer } from "@/features/sequencer/Sequencer";
+import { Sequencer } from "@/features/sequencer/components/Sequencer";
 import { useBeatStore } from "@/store/beatStore";
 
 /** Browsers' audio does not exist in jsdom. The engine is tested on its own. */
@@ -38,7 +38,7 @@ const press = (key: string, options = {}) =>
 const visitAgain = async () => {
   cleanup();
   vi.resetModules();
-  const { Sequencer: NewSequencer } = await import("@/features/sequencer/Sequencer");
+  const { Sequencer: NewSequencer } = await import("@/features/sequencer/components/Sequencer");
   render(<NewSequencer />);
 };
 
