@@ -9,7 +9,8 @@ phase 4, the backend holds long-lived WebSocket connections and keeps each room 
 
 ## Decision
 
-- **Vercel** for the frontend, from phase 1.
+- **Vercel** for the frontend, from phase 1. It builds only the `frontend` folder, and publishes every
+  change to `main`.
 - **Northflank** for the API, from phase 3. Its free plan keeps services running, and its public ports
   support WebSockets.
 - **PostgreSQL** on Northflank or Neon, to be chosen in phase 3.

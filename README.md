@@ -2,6 +2,8 @@
 
 A step sequencer for making beats together, in real time, in the browser.
 
+**[Try the live demo](https://beatroom-teal.vercel.app)**
+
 ![Making a beat: each step adds a shape to the poster, which lights up as it plays, in three color themes](docs/images/beatroom.gif)
 
 > **Status:** early development. You can already make a beat, and it is still there when you come back.
@@ -12,7 +14,7 @@ A step sequencer for making beats together, in real time, in the browser.
 
 - **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, Zustand, Web Audio
-- **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Playwright, Docker Compose, GitHub Actions
+- **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Playwright, Docker Compose, GitHub Actions, Vercel
 
 ## Run it
 
