@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <g style="isolation: isolate">
-    <path fill="#ff3b6b" d="M3 0h9v32H3z" />
-    <circle fill="#1f3bff" cx="17.5" cy="19.5" r="12.5" style="mix-blend-mode: multiply" />
+    <path fill="#ff3b6b" d="M4 0h9v32H4z" />
+    <circle fill="#1f3bff" cx="17.25" cy="20.75" r="11.25" style="mix-blend-mode: multiply" />
   </g>
 </svg>
