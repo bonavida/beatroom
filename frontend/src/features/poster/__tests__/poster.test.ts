@@ -1,0 +1,67 @@
+import { describe, expect, test } from "vitest";
+import { getPosterNumber, getPosterShapes } from "@/features/poster/poster";
+import { createExamplePattern } from "@/pattern/example";
+import {
+  createPattern,
+  type Pattern,
+  setKit,
+  setMuted,
+  setTempo,
+  setVolume,
+  toggleStep,
+} from "@/pattern/pattern";
+
+describe("getPosterShapes", () => {
+  test("prints one shape for each step that is on", () => {
+    const pattern = toggleStep(toggleStep(createPattern(), "kick", 0), "snare", 4);
+    const shapes = getPosterShapes(pattern);
+
+    expect(shapes.map(({ trackId, step }) => [trackId, step])).toEqual([
+      ["kick", 0],
+      ["snare", 4],
+    ]);
+  });
+
+  test("leaves out tracks that cannot be heard", () => {
+    const pattern = toggleStep(toggleStep(createPattern(), "kick", 0), "snare", 4);
+
+    expect(getPosterShapes(setVolume(setMuted(pattern, "kick", true), "snare", 0))).toEqual([]);
+  });
+
+  test("prints louder tracks larger", () => {
+    const pattern = toggleStep(createPattern(), "kick", 0);
+    const [quiet] = getPosterShapes(setVolume(pattern, "kick", 0.2));
+    const [loud] = getPosterShapes(setVolume(pattern, "kick", 1));
+
+    expect(loud?.scale).toBeGreaterThan(quiet?.scale ?? Infinity);
+  });
+});
+
+describe("getPosterNumber", () => {
+  const example = createExamplePattern();
+
+  test("has four digits, and does not depend on the order of the keys", () => {
+    const reordered: Pattern = {
+      tracks: {
+        ...Object.fromEntries(Object.entries(example.tracks).toReversed()),
+        ...example.tracks,
+      },
+      kit: example.kit,
+      tempo: example.tempo,
+      version: example.version,
+    };
+
+    expect(getPosterNumber(example)).toMatch(/^\d{4}$/);
+    expect(getPosterNumber(reordered)).toBe(getPosterNumber(example));
+  });
+
+  test.each([
+    ["a step", toggleStep(example, "kick", 1)],
+    ["the tempo", setTempo(example, 101)],
+    ["the kit", setKit(example, "lofi")],
+    ["a volume", setVolume(example, "clap", 0.5)],
+    ["a mute", setMuted(example, "clap", true)],
+  ])("changes with %s", (_, changed) => {
+    expect(getPosterNumber(changed)).not.toBe(getPosterNumber(example));
+  });
+});
