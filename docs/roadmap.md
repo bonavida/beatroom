@@ -37,6 +37,8 @@ Something small and finished beats something ambitious and half done: if a phase
 
 ## Phase 1: Single-user sequencer
 
+Details in the [phase 1 spec](specs/phase-1-sequencer.md).
+
 **Scope**
 
 - A 16-step grid with 4 to 6 sounds.
@@ -136,7 +138,6 @@ at a lower level.
 
 ## Open decisions
 
-- Where the sounds come from: licensed samples or synthesis, at the start of phase 1.
 - Confirm Northflank for the backend, and choose where PostgreSQL runs, at the start of phase 2. See
   [decision 3](decisions/0003-hosting.md).
 
