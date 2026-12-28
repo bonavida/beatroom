@@ -2,6 +2,8 @@
 
 A step sequencer for making beats together, in real time, in the browser.
 
+![Making a beat: each step adds a shape to the poster, which lights up as it plays, in three color themes](docs/images/beatroom.gif)
+
 > **Status:** early development. You can already make a beat, and it is still there when you come back.
 > Sharing it and playing with others come later.
 > See the [roadmap](docs/roadmap.md).
@@ -10,7 +12,7 @@ A step sequencer for making beats together, in real time, in the browser.
 
 - **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, Zustand, Web Audio
-- **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Docker Compose, GitHub Actions
+- **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Playwright, Docker Compose, GitHub Actions
 
 ## Run it
 
@@ -33,10 +35,12 @@ To run the checks on your machine you also need [uv](https://docs.astral.sh/uv/)
 | `make dev`       | Starts the database, API and frontend, reloading on source changes    |
 | `make install`   | Installs dependencies on your machine                                 |
 | `make check`     | Runs formatting, lint, types, tests and build (needs the database)    |
+| `make e2e`       | Plays a beat in a real browser                                        |
 | `make format`    | Formats the code                                                      |
 | `make api-types` | Regenerates the OpenAPI schema and frontend types after an API change |
 
-To start only the database: `docker compose up -d db`.
+To start only the database: `docker compose up -d db`. To download the browser for `make e2e`, once:
+`cd frontend && pnpm exec playwright install chromium`.
 
 ## Technical decisions
 
