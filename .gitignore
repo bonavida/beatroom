@@ -22,4 +22,5 @@ playwright-report/
 # Editors and OS
 .idea/
 .vscode/
+.codebase-memory/
 .DS_Store
