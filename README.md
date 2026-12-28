@@ -2,13 +2,13 @@
 
 A step sequencer for making beats together, in real time, in the browser.
 
-> **Status:** early development. The project foundation is in place; the sequencer comes next.
+> **Status:** early development. You can already make a beat; saving it and playing with others come later.
 > See the [roadmap](docs/roadmap.md).
 
 ## Stack
 
 - **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Zustand, Web Audio
 - **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Docker Compose, GitHub Actions
 
 ## Run it
