@@ -48,7 +48,7 @@
       {
         "patterns": [
           {
-            "group": ["../*"],
+            "group": ["../**"],
             "message": "Use the @/ alias."
           }
         ]
@@ -64,12 +64,119 @@
           {
             "patterns": [
               {
-                "group": ["../*"],
+                "group": ["../**"],
                 "message": "Use the @/ alias."
               },
               {
-                "group": ["react", "react-dom", "react-dom/*", "@/features/*", "@/components/*"],
+                "group": [
+                  "react",
+                  "react-dom",
+                  "react-dom/**",
+                  "@/features/**",
+                  "@/components/**",
+                  "@/store/**"
+                ],
                 "message": "The pattern model and the audio engine do not depend on the interface."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/store/**", "src/components/**", "src/utils/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["@/features/**"],
+                "message": "Shared code does not depend on features."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["@/features/**"],
+                "message": "Features do not import each other. Move what they share to store, components or utils. A new feature needs its own override in .oxlintrc.json."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/poster/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["@/features/**", "!@/features/poster/**"],
+                "message": "Features do not import each other. Move what they share to store, components or utils."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/sequencer/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["@/features/**", "!@/features/sequencer/**"],
+                "message": "Features do not import each other. Move what they share to store, components or utils."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/theme/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["@/features/**", "!@/features/theme/**"],
+                "message": "Features do not import each other. Move what they share to store, components or utils."
               }
             ]
           }
