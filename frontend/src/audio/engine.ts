@@ -2,8 +2,10 @@ import type { Pattern, TrackId } from "@/pattern/pattern";
 import { createDrums, createNoise } from "./drums";
 import { getHits } from "./hits";
 import { KITS } from "./kits";
+import { getNotes } from "./notes";
 import { createOutput } from "./output";
 import { createScheduler } from "./scheduler";
+import { createVoices } from "./voices";
 import { createWorkerTimer } from "./workerTimer";
 
 export interface AudioEngine {
@@ -21,6 +23,7 @@ const createAudio = (getPattern: () => Pattern) => {
   const noise = createNoise(context);
   const output = createOutput(context, noise);
   const drums = createDrums(context, noise, output.input);
+  const voices = createVoices(context, output.melodyInput);
 
   const scheduler = createScheduler({
     getTime: () => context.currentTime,
@@ -32,6 +35,9 @@ const createAudio = (getPattern: () => Pattern) => {
       const kit = KITS[pattern.kit];
       output.setKit(kit);
       getHits(pattern, step).forEach((hit) => drums.play({ ...hit, kit, time }));
+      getNotes(pattern, step).forEach((note) =>
+        voices.play({ ...note, voice: kit.voices[note.trackId], time }),
+      );
     },
   });
 
