@@ -72,7 +72,7 @@ export const TrackRow = ({ trackId, tabStop, onStepFocus }: TrackRowProps): Reac
         className={`grid grid-cols-2 gap-x-2.5 gap-y-1 sm:grid-cols-4 ${muted ? "opacity-40" : ""}`}
       >
         {BEATS.map((beat) => (
-          <div key={beat[0]} className="grid grid-cols-4 gap-0.75">
+          <div key={beat[0]} className="grid grid-cols-(--beat-columns) gap-0.75">
             {beat.map((step) => (
               <StepButton
                 key={step}
