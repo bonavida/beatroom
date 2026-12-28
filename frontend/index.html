@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="A collaborative step sequencer for the browser" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" />
     <title>Beatroom</title>
     <script>
       // Runs before the first paint, so the page never flashes in another theme.
-      // The key and the names match src/features/theme/theme.ts.
+      // The key, the names and the icons match src/features/theme/theme.ts.
       (() => {
         let saved = null;
         try {
@@ -18,7 +18,9 @@
         }
         const device = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         const isKnown = ["light", "dark", "yellow"].includes(saved);
-        document.documentElement.dataset.theme = isKnown ? saved : device;
+        const theme = isKnown ? saved : device;
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('link[rel="icon"]').href = `/favicon-${theme}.svg`;
       })();
     </script>
   </head>

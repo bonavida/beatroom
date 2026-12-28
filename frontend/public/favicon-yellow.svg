@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <path fill="#ffd60a" d="M0 0h32v32H0z" />
+  <g transform="translate(6.8 3) scale(0.0326)" style="isolation: isolate">
+    <path fill="#ff3b6b" d="M0 0h187v781H0z" />
+    <circle fill="#1f3bff" cx="312" cy="547" r="250" style="mix-blend-mode: multiply" />
+  </g>
+</svg>
