@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/Wordmark";
-import { Poster } from "@/features/poster/Poster";
-import { PosterNumber } from "@/features/poster/PosterNumber";
+import { Poster } from "@/features/poster/components/Poster";
+import { PosterNumber } from "@/features/poster/components/PosterNumber";
 import { Sequencer } from "@/features/sequencer/components/Sequencer";
-import { ThemePicker } from "@/features/theme/ThemePicker";
+import { ThemePicker } from "@/features/theme/components/ThemePicker";
 
 export const App = (): ReactNode => (
   <div className="mx-auto grid max-w-310 gap-3 px-4 py-4 text-[1.0625rem] sm:px-[3vw]">

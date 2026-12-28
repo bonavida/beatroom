@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { getPosterNumber } from "@/features/poster/utils/posterNumber";
 import { useBeatStore } from "@/store/beatStore";
-import { getPosterNumber } from "./posterArt";
 
 export const PosterNumber = (): ReactNode => {
   const number = useBeatStore(({ pattern }) => getPosterNumber(pattern));

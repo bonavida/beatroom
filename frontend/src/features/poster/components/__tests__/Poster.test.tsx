@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
-import { Poster } from "@/features/poster/Poster";
+import { Poster } from "@/features/poster/components/Poster";
 import { useBeatStore } from "@/store/beatStore";
 
 const countShapes = (selector = "path, rect, line") =>

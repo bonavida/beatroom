@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { THEME_IDS } from "@/features/theme/theme";
-import { ThemePicker } from "@/features/theme/ThemePicker";
+import { ThemePicker } from "@/features/theme/components/ThemePicker";
+import { THEME_IDS } from "@/features/theme/constants";
 
 const html = readFileSync("index.html", "utf8");
 const [, startupScript = ""] = /<script>([\s\S]*?)<\/script>/.exec(html) ?? [];
