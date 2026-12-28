@@ -91,6 +91,20 @@ test("changes the tempo", () => {
   expect(screen.getByText("128 BPM")).toBeInTheDocument();
 });
 
+test.each([
+  ["0", "Off"],
+  ["0.2", "Light"],
+  ["0.5", "Medium"],
+  ["1", "Heavy"],
+])("describes a swing of %s as %s", (value, label) => {
+  // A slider reports no change when it already has the value.
+  fireEvent.change(getSlider("Swing"), { target: { value: "0.7" } });
+  fireEvent.change(getSlider("Swing"), { target: { value } });
+
+  expect(getSlider("Swing")).toHaveAttribute("aria-valuetext", label);
+  expect(screen.getByText(label)).toBeInTheDocument();
+});
+
 test("changes the kit and keeps the steps", () => {
   const before = countActiveSteps();
   fireEvent.click(screen.getByRole("radio", { name: "Lo-fi" }));

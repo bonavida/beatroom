@@ -7,6 +7,7 @@ import {
   type Pattern,
   setKit,
   setMuted,
+  setSwing,
   setTempo,
   setVolume,
   toggleStep,
@@ -28,6 +29,7 @@ interface SequencerActions {
   toggleMuted: (trackId: TrackId) => void;
   setVolume: (trackId: TrackId, volume: number) => void;
   setTempo: (tempo: number) => void;
+  setSwing: (swing: number) => void;
   setKit: (kit: KitId) => void;
   clear: () => void;
   undoClear: () => void;
@@ -56,6 +58,7 @@ export const useSequencerStore = create<SequencerState & SequencerActions>()((se
       edit((pattern) => setMuted(pattern, trackId, !pattern.tracks[trackId].muted)),
     setVolume: (trackId, volume) => edit((pattern) => setVolume(pattern, trackId, volume)),
     setTempo: (tempo) => edit((pattern) => setTempo(pattern, tempo)),
+    setSwing: (swing) => edit((pattern) => setSwing(pattern, swing)),
     setKit: (kit) => edit((pattern) => setKit(pattern, kit)),
 
     clear: () =>
