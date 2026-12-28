@@ -1,4 +1,5 @@
-import { useHealth } from "./useHealth";
+import type { ReactNode } from "react";
+import { useHealth } from "./api";
 
 const VIEWS = {
   checking: { label: "Checking the API…", dot: "bg-zinc-500" },
@@ -7,7 +8,7 @@ const VIEWS = {
   unreachable: { label: "The API is unreachable", dot: "bg-rose-400" },
 };
 
-export function HealthStatus() {
+export const HealthStatus = (): ReactNode => {
   const { data, isError } = useHealth();
   const view = VIEWS[isError ? "unreachable" : (data?.status ?? "checking")];
 
@@ -17,4 +18,4 @@ export function HealthStatus() {
       {view.label}
     </output>
   );
-}
+};

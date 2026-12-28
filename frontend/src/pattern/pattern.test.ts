@@ -13,13 +13,11 @@ import {
 } from "./pattern";
 
 describe("createPattern", () => {
-  test("gives every track 16 steps, all off", () => {
-    const { tracks } = createPattern();
+  test.each(TRACK_IDS)("gives %s 16 steps, all off", (trackId) => {
+    const { steps } = createPattern().tracks[trackId];
 
-    for (const trackId of TRACK_IDS) {
-      expect(tracks[trackId].steps).toHaveLength(STEP_COUNT);
-      expect(tracks[trackId].steps).not.toContain(true);
-    }
+    expect(steps).toHaveLength(STEP_COUNT);
+    expect(steps).not.toContain(true);
   });
 });
 
@@ -28,7 +26,7 @@ describe("toggleStep", () => {
     const before = createPattern();
     const after = toggleStep(before, "snare", 4);
 
-    expect(after.tracks.snare.steps.flatMap((on, step) => (on ? [step] : []))).toEqual([4]);
+    expect(after.tracks.snare.steps.flatMap((isOn, step) => (isOn ? [step] : []))).toEqual([4]);
     expect({ ...after.tracks, snare: null }).toEqual({ ...before.tracks, snare: null });
   });
 

@@ -8,7 +8,74 @@
   "rules": {
     "react/react-in-jsx-scope": "off",
     "react/rules-of-hooks": "error",
-    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "@testing-library/**"] }]
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css", "@testing-library/**"]
+      }
+    ],
+    "arrow-body-style": ["error", "as-needed"],
+    "func-style": ["error", "expression"],
+    "max-depth": ["error", 3],
+    "no-console": "error",
+    "no-else-return": "error",
+    "no-nested-ternary": "error",
+    "import/no-cycle": "error",
+    "oxc/no-barrel-file": [
+      "error",
+      {
+        "threshold": 0
+      }
+    ],
+    "react/no-array-index-key": "error",
+    "react/prefer-function-component": "error",
+    "typescript/consistent-type-definitions": ["error", "interface"],
+    "typescript/consistent-type-imports": "error",
+    "typescript/explicit-module-boundary-types": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "unicorn/filename-case": [
+      "error",
+      {
+        "cases": {
+          "camelCase": true,
+          "pascalCase": true
+        }
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["../*"],
+            "message": "Use the @/ alias."
+          }
+        ]
+      }
+    ]
   },
+  "overrides": [
+    {
+      "files": ["src/pattern/**", "src/audio/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../*"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["react", "react-dom", "react-dom/*", "@/features/*", "@/components/*"],
+                "message": "The pattern model and the audio engine do not depend on the interface."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "ignorePatterns": ["dist", "src/api/schema.d.ts"]
 }
