@@ -39,12 +39,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: frontend/package.json
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: cd frontend && npm ci
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: cd frontend && pnpm install --frozen-lockfile
       - run: make check-frontend
 
   api-types:
@@ -54,12 +57,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: tools/api-types/package.json
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: tools/api-types/package-lock.json
+          cache: pnpm
+          cache-dependency-path: tools/api-types/pnpm-lock.yaml
       - run: cd backend && uv sync --locked
-      - run: cd tools/api-types && npm ci
+      - run: cd tools/api-types && pnpm install --frozen-lockfile
       - run: make api-types
       - run: git diff --exit-code
