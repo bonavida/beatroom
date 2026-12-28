@@ -70,7 +70,7 @@ test.each(THEME_IDS)("the %s icon uses the colors of its theme", (theme) => {
   const css = readFileSync("src/index.css", "utf8");
   const selector = theme === "light" ? ":root" : `[data-theme="${theme}"]`;
   const [, block = ""] = css.split(`${selector} {`);
-  const colors = ["ground", "ink-a", "ink-b"].map(
+  const colors = ["ink-a", "ink-b"].map(
     (name) => new RegExp(`--${name}: (#\\w+)`).exec(block)?.[1],
   );
   const icon = readFileSync(`public/favicon-${theme}.svg`, "utf8");

@@ -113,7 +113,7 @@ components never mention a color, and adding a theme means adding one set.
 | Yellow | `#ffd60a`  | `#1f3bff` | `#ff3b6b` | `#14110a` | `#ffffff`  |
 
 The logo is a "b" made of two poster shapes, a bar and a circle. It starts the title and is the tab icon,
-and both take the colors of the current theme.
+and both take the colors of the current theme. The circle is larger in the icon, to be clear at 16 px.
 
 Text has a contrast of at least 4.5:1 on the background, and inks at least 3:1 on an empty step.
 
