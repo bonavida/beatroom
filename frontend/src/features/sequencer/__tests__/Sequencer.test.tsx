@@ -9,6 +9,7 @@ const engine = vi.hoisted(() => ({
   start: vi.fn<AudioEngine["start"]>(),
   stop: vi.fn<AudioEngine["stop"]>(),
   preview: vi.fn<AudioEngine["preview"]>(),
+  previewNote: vi.fn<AudioEngine["previewNote"]>(),
   getCurrentStep: vi.fn<AudioEngine["getCurrentStep"]>(),
 }));
 
@@ -25,6 +26,9 @@ const getSlider = (name: string) => screen.getByRole("slider", { name });
 const click = (name: string) => fireEvent.click(getButton(name));
 const countActiveSteps = () =>
   screen.getAllByRole("button", { name: /, step \d+$/, pressed: true }).length;
+
+const openSection = (name: string) => fireEvent.click(screen.getByRole("tab", { name }));
+const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
 
 const focus = (name: string) => act(() => getButton(name).focus());
 const press = (key: string, options = {}) =>
@@ -107,13 +111,122 @@ test.each([
 
 test("changes the kit and keeps the steps", () => {
   const before = countActiveSteps();
-  fireEvent.click(screen.getByRole("radio", { name: "Lo-fi" }));
+  choose("Lo-fi");
 
   expect(screen.getByRole("radio", { name: "Lo-fi" })).toBeChecked();
   expect(countActiveSteps()).toBe(before);
 });
 
+describe("sections", () => {
+  test("shows one at a time, starting with the drums", () => {
+    expect(screen.getByRole("tabpanel", { name: "Drums" })).toBeInTheDocument();
+
+    openSection("Bass");
+    expect(screen.getByRole("tabpanel", { name: "Bass" })).toBeInTheDocument();
+    expect(getButton("Bass, A1, step 1")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Kick, step 1" })).not.toBeInTheDocument();
+  });
+
+  test("arrow keys go around the tabs", () => {
+    act(() => screen.getByRole("tab", { name: "Drums" }).focus());
+    press("ArrowLeft");
+    expect(screen.getByRole("tab", { name: "Lead", selected: true })).toHaveFocus();
+
+    press("ArrowRight");
+    expect(screen.getByRole("tab", { name: "Drums", selected: true })).toHaveFocus();
+  });
+});
+
+describe("notes", () => {
+  test("another note in the same step moves it, and the same one removes it", () => {
+    openSection("Bass");
+    click("Bass, A1, step 3");
+    click("Bass, E2, step 3");
+    expect(getButton("Bass, A1, step 3")).toHaveAttribute("aria-pressed", "false");
+    expect(getButton("Bass, E2, step 3")).toHaveAttribute("aria-pressed", "true");
+
+    click("Bass, E2, step 3");
+    expect(getButton("Bass, E2, step 3")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("adding a note previews it, but removing it does not", () => {
+    openSection("Lead");
+    click("Lead, C4, step 1");
+    click("Lead, C4, step 1");
+
+    expect(engine.previewNote).toHaveBeenCalledExactlyOnceWith("lead", 1);
+  });
+
+  test("there is no preview while playing, or on a muted track", () => {
+    openSection("Lead");
+    click("Mute Lead");
+    click("Lead, C4, step 1");
+    openSection("Bass");
+    click("Play");
+    click("Bass, C2, step 1");
+
+    expect(engine.previewNote).not.toHaveBeenCalled();
+  });
+
+  test("bass and lead have their own notes, and share the scale", () => {
+    openSection("Bass");
+    click("Bass, C2, step 1");
+    openSection("Lead");
+    expect(getButton("Lead, C4, step 1")).toHaveAttribute("aria-pressed", "false");
+
+    choose("Major");
+    openSection("Bass");
+    expect(getButton("Bass, B1, step 1")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("changes the volume of one track", () => {
+    openSection("Bass");
+    fireEvent.change(getSlider("Bass volume"), { target: { value: "35" } });
+    expect(getSlider("Bass volume")).toHaveValue("35");
+
+    openSection("Lead");
+    expect(getSlider("Lead volume")).toHaveValue("80");
+  });
+
+  test("the grid is a single tab stop, and arrow keys move in it", () => {
+    openSection("Bass");
+    focus("Bass, D3, step 8");
+    press("ArrowRight");
+    press("ArrowDown");
+
+    expect(getButton("Bass, C3, step 9")).toHaveFocus();
+    // On a phone, this shows the second half.
+    expect(screen.getByRole("radio", { name: "Steps 9 to 16" })).toBeChecked();
+    expect(
+      screen
+        .getAllByRole("button", { name: /^Bass, .+, step \d+$/ })
+        .filter(({ tabIndex }) => tabIndex === 0),
+    ).toEqual([getButton("Bass, C3, step 9")]);
+  });
+
+  test("are still there on the next visit", async () => {
+    openSection("Lead");
+    click("Lead, A3, step 16");
+    await visitAgain();
+    openSection("Lead");
+
+    expect(getButton("Lead, A3, step 16")).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
 describe("clear", () => {
+  test("empties every section, and undo brings them back", () => {
+    openSection("Bass");
+    click("Bass, A1, step 1");
+    openSection("Drums");
+    click("Clear");
+    openSection("Bass");
+    expect(getButton("Bass, A1, step 1")).toHaveAttribute("aria-pressed", "false");
+
+    click("Undo");
+    expect(getButton("Bass, A1, step 1")).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("empties the grid, and undo brings the beat back", () => {
     const before = countActiveSteps();
     click("Clear");

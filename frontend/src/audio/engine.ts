@@ -1,8 +1,8 @@
-import type { Pattern, TrackId } from "@/pattern/pattern";
+import type { MelodyTrackId, Pattern, TrackId } from "@/pattern/pattern";
 import { createDrums, createNoise } from "./drums";
 import { getHits } from "./hits";
 import { KITS } from "./kits";
-import { getNotes } from "./notes";
+import { getHertz, getNotes } from "./notes";
 import { createOutput } from "./output";
 import { createScheduler } from "./scheduler";
 import { createVoices } from "./voices";
@@ -14,6 +14,8 @@ export interface AudioEngine {
   stop: () => void;
   /** Plays the sound of a track once, for example when one of its steps is turned on. */
   preview: (trackId: TrackId) => void;
+  /** Plays a note once, given by its row in the scale. */
+  previewNote: (trackId: MelodyTrackId, note: number) => void;
   /** The step being heard now, or `undefined` while stopped. */
   getCurrentStep: () => number | undefined;
 }
@@ -41,7 +43,7 @@ const createAudio = (getPattern: () => Pattern) => {
     },
   });
 
-  return { context, output, drums, scheduler };
+  return { context, output, drums, voices, scheduler };
 };
 
 /**
@@ -76,6 +78,19 @@ export const createAudioEngine = (getPattern: () => Pattern): AudioEngine => {
       const strength = pattern.tracks[trackId].volume;
       output.setKit(kit);
       drums.play({ kit, trackId, strength, time: context.currentTime });
+    },
+    previewNote: (trackId, note) => {
+      const { context, output, voices } = openAudio();
+      const { kit: kitId, scale, melody } = getPattern();
+      const kit = KITS[kitId];
+      output.setKit(kit);
+      voices.play({
+        trackId,
+        voice: kit.voices[trackId],
+        hertz: getHertz(trackId, scale, note),
+        strength: melody[trackId].volume,
+        time: context.currentTime,
+      });
     },
     getCurrentStep: () => audio?.scheduler.getCurrentStep(),
   };
