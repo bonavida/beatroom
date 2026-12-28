@@ -7,7 +7,7 @@ import {
   setVolume,
   toggleStep,
 } from "@/pattern/pattern";
-import { getHits } from "./hits";
+import { getHits } from "@/audio/hits";
 
 const turnOn = (pattern: Pattern, step: number) =>
   toggleStep(toggleStep(pattern, "kick", step), "closedHat", step);

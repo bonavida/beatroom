@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { HealthStatus } from "./HealthStatus";
+import { HealthStatus } from "@/features/health/HealthStatus";
 
 const renderWithResponse = (respond: () => Promise<Response>) => {
   vi.stubGlobal("fetch", vi.fn(respond));
