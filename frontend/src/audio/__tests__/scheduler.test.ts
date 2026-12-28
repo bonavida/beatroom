@@ -18,6 +18,7 @@ interface PlayedStep {
 const setUp = () => {
   let now = 0;
   let tempo = TEMPO;
+  let swing = 0;
   let onTick: (() => void) | undefined;
   const played: PlayedStep[] = [];
 
@@ -33,6 +34,7 @@ const setUp = () => {
     getTime: () => now,
     timer,
     getTempo: () => tempo,
+    getSwing: () => swing,
     playStep: (step, time) => {
       played.push({ step, time, scheduledAt: now });
     },
@@ -59,6 +61,9 @@ const setUp = () => {
     },
     setTempo: (value: number) => {
       tempo = value;
+    },
+    setSwing: (value: number) => {
+      swing = value;
     },
   };
 };
@@ -150,6 +155,75 @@ describe("changing the tempo", () => {
     expect(getSteps(played)).toEqual(played.map((_, index) => index));
     expectEven(played.slice(0, beforeChange + 1), STEP_SECONDS);
     expectEven(played.slice(beforeChange), STEP_SECONDS / 2);
+  });
+});
+
+describe("swing", () => {
+  test("delays every second step by up to a third of a step", () => {
+    const { scheduler, played, run, setSwing } = setUp();
+    setSwing(1);
+    scheduler.start();
+    run(3);
+
+    getGaps(played).forEach((gap, index) =>
+      expect(gap).toBeCloseTo(STEP_SECONDS * (index % 2 === 0 ? 4 / 3 : 2 / 3), 9),
+    );
+  });
+
+  test("changes while playing without moving the beat", () => {
+    const { scheduler, played, run, setSwing } = setUp();
+    scheduler.start();
+    [0.5, 1, 0, 0.2, 0.8].forEach((swing) => {
+      run(0.4);
+      setSwing(swing);
+    });
+    run(0.4);
+    const firstOfPairs = played.filter(({ step }) => step % 2 === 0);
+
+    expect(getSteps(played)).toEqual(played.map((_, index) => index % 16));
+    expectEven(firstOfPairs, STEP_SECONDS * 2);
+  });
+
+  test("still hands over each step before it is due, and at most 100 ms early", () => {
+    const { scheduler, played, run, setTempo, setSwing } = setUp();
+    setTempo(60);
+    setSwing(1);
+    scheduler.start();
+    run(3);
+
+    played.forEach(({ time, scheduledAt }) => {
+      expect(time).toBeGreaterThan(scheduledAt);
+      expect(time - scheduledAt).toBeLessThanOrEqual(0.1);
+    });
+  });
+
+  test("stays on the beat after a freeze", () => {
+    const { scheduler, played, run, wakeAfter, setSwing } = setUp();
+    setSwing(1);
+    scheduler.start();
+    run(0.3);
+    const beforeFreeze = played.length;
+    wakeAfter(1);
+    run(0.6);
+    const resumed = played.slice(beforeFreeze);
+
+    expect(resumed.length).toBeGreaterThan(2);
+    resumed.forEach(({ step, time, scheduledAt }) => {
+      const delay = step % 2 === 0 ? 0 : STEP_SECONDS / 3;
+      expect(time).toBeGreaterThanOrEqual(scheduledAt);
+      expect(time).toBeCloseTo(START_DELAY + step * STEP_SECONDS + delay, 9);
+    });
+  });
+
+  test("reports the current step until the delayed one sounds", () => {
+    const { scheduler, run, setSwing } = setUp();
+    setSwing(1);
+    scheduler.start();
+    run(START_DELAY + STEP_SECONDS + TICK_SECONDS);
+    expect(scheduler.getCurrentStep()).toBe(0);
+
+    run(TICK_SECONDS * 2);
+    expect(scheduler.getCurrentStep()).toBe(1);
   });
 });
 
