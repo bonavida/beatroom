@@ -69,7 +69,7 @@ while no projects are stored in a database.
 - A bass track and a lead track, with one note per step.
 - The kit also sets the tone of bass and lead. The tape wobble of the lo-fi kit stays within 5 cents, so
   the lead never sounds out of tune.
-- Notes limited to a scale, so that a beat sounds right without knowing music theory.
+- Notes limited to one of three scales, so that a beat sounds right without knowing music theory.
 - Drums, bass and lead are edited one section at a time, so that steps stay large enough on a phone.
 - Swing, which delays every second step to loosen the rhythm. The grid shows it: the width of a step is how
   long it lasts.
@@ -82,6 +82,8 @@ while no projects are stored in a database.
 - Drums, bass and lead can all be edited on a phone.
 
 **Out of scope:** chords, note lengths, free choice of notes outside the scale, MIDI.
+
+Details in the [phase 2 spec](specs/phase-2-melody.md).
 
 ## Phase 3: Accounts and saving
 
