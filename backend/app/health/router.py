@@ -5,7 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.db import EngineDep
-from app.schemas.health import Health
+from app.health.schemas import Health
 
 logger = logging.getLogger(__name__)
 
