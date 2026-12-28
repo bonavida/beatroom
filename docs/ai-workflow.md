@@ -34,3 +34,10 @@ Claude had started the backend with folders by technical layer. Asked to explain
 going further, it compared both options and recommended organizing by domain, which was accepted. The
 code style rules come from the author's own guidelines, and Oxlint checks as many as it can.
 See [decision 4](decisions/0004-code-structure.md).
+
+### Phase 1: visual design
+
+Claude built three playable prototypes with different concepts and recommended one, an apartment block
+where each step is a window. The author chose another, the poster, and replaced its typeface and dark
+palette after comparing five options of each. The prototypes were only for deciding: none of their code
+is used in the app.
