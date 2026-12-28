@@ -41,3 +41,9 @@ Claude built three playable prototypes with different concepts and recommended o
 where each step is a window. The author chose another, the poster, and replaced its typeface and dark
 palette after comparing five options of each. The prototypes were only for deciding: none of their code
 is used in the app.
+
+### Phase 1: an out-of-tune lead
+
+Claude cannot hear what it builds. The author listened to a lo-fi prototype and said the lead sounded out
+of tune. Claude then measured its pitch, found that it drifted by up to 22 cents, and brought it down to 4.
+The limit of 5 cents is now part of the plan.
