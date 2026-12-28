@@ -3,7 +3,7 @@ import { beforeEach, expect, test } from "vitest";
 import { Poster } from "@/features/poster/Poster";
 import { useSequencerStore } from "@/features/sequencer/store";
 
-const countShapes = (selector = "path") =>
+const countShapes = (selector = "path, rect, line") =>
   screen.getByTestId("poster").querySelectorAll(selector).length;
 
 beforeEach(() => {
@@ -23,7 +23,7 @@ test("changes with every edit of the beat", () => {
 test("lights up only the shapes being heard", () => {
   expect(countShapes(".animate-flash")).toBe(0);
 
-  // The example beat plays the snare and the closed hat on the fifth step.
-  act(() => useSequencerStore.setState({ currentStep: 4 }));
-  expect(countShapes(".animate-flash")).toBe(2);
+  // The example beat plays the kick, the closed hat, the bass and the lead on the seventh step.
+  act(() => useSequencerStore.setState({ currentStep: 6 }));
+  expect(countShapes(".animate-flash")).toBe(4);
 });
