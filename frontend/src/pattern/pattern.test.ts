@@ -4,6 +4,7 @@ import {
   createPattern,
   MAX_TEMPO,
   MIN_TEMPO,
+  setKit,
   setMuted,
   setTempo,
   setVolume,
@@ -65,9 +66,18 @@ describe("setVolume", () => {
   });
 });
 
+describe("setKit", () => {
+  test("changes the kit and keeps the steps and the mix", () => {
+    const pattern = setVolume(toggleStep(createPattern(), "kick", 0), "kick", 0.3);
+
+    expect(setKit(pattern, "lofi")).toEqual({ ...pattern, kit: "lofi" });
+  });
+});
+
 describe("clearSteps", () => {
-  test("turns every step off and keeps the tempo and the mix", () => {
-    const mixed = setMuted(setVolume(setTempo(createPattern(), 140), "kick", 0.3), "clap", true);
+  test("turns every step off and keeps the tempo, the kit and the mix", () => {
+    const tuned = setKit(setTempo(createPattern(), 140), "funk");
+    const mixed = setMuted(setVolume(tuned, "kick", 0.3), "clap", true);
     const busy = toggleStep(toggleStep(mixed, "kick", 0), "openHat", 14);
 
     expect(clearSteps(busy)).toEqual(mixed);

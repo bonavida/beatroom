@@ -11,6 +11,13 @@ export const TRACK_IDS = ["kick", "snare", "clap", "closedHat", "openHat", "lowT
 
 export type TrackId = (typeof TRACK_IDS)[number];
 
+/** Sets of sounds for the same tracks. */
+export const KIT_IDS = ["classic", "funk", "lofi"] as const;
+
+export type KitId = (typeof KIT_IDS)[number];
+
+export const DEFAULT_KIT: KitId = "classic";
+
 export interface Track {
   /** Always `STEP_COUNT` long. */
   readonly steps: readonly boolean[];
@@ -23,6 +30,7 @@ export interface Pattern {
   readonly version: 1;
   /** Beats per minute. */
   readonly tempo: number;
+  readonly kit: KitId;
   readonly tracks: Readonly<Record<TrackId, Track>>;
 }
 
@@ -44,6 +52,7 @@ const updateTrack = (pattern: Pattern, trackId: TrackId, changes: Partial<Track>
 export const createPattern = (): Pattern => ({
   version: 1,
   tempo: DEFAULT_TEMPO,
+  kit: DEFAULT_KIT,
   tracks: {
     kick: createTrack(),
     snare: createTrack(),
@@ -75,6 +84,8 @@ export const setTempo = (pattern: Pattern, tempo: number): Pattern => ({
   tempo: clamp(Math.round(tempo), MIN_TEMPO, MAX_TEMPO),
 });
 
-/** Turns every step off, keeping the tempo and the mix. */
+export const setKit = (pattern: Pattern, kit: KitId): Pattern => ({ ...pattern, kit });
+
+/** Turns every step off, keeping the tempo, the kit and the mix. */
 export const clearSteps = (pattern: Pattern): Pattern =>
   TRACK_IDS.reduce((cleared, trackId) => setSteps(cleared, trackId, createEmptySteps()), pattern);
