@@ -18,7 +18,7 @@ a predictable place for each piece of code before that happens.
   raise domain errors, which are turned into responses in one place.
 - **Components reach the API through hooks** built with TanStack Query, in the `api.ts` file of each
   feature. The hooks use the client typed from the OpenAPI schema.
-- **TanStack Router** will handle routes from phase 2, when there is more than one page.
+- **TanStack Router** will handle routes from phase 3, when there is more than one page.
 
 | State                        | Lives in       |
 | ---------------------------- | -------------- |
