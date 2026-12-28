@@ -1,0 +1,82 @@
+import { create } from "zustand";
+import { createAudioEngine } from "@/audio/engine";
+import { createExamplePattern } from "@/pattern/example";
+import {
+  clearSteps,
+  type KitId,
+  type Pattern,
+  setKit,
+  setMuted,
+  setTempo,
+  setVolume,
+  toggleStep,
+  type TrackId,
+} from "@/pattern/pattern";
+
+interface SequencerState {
+  pattern: Pattern;
+  isPlaying: boolean;
+  /** The step being heard. Kept out of the pattern, because it changes many times a second. */
+  currentStep?: number;
+  /** What _Undo_ brings back. Any other change to the pattern discards it. */
+  patternBeforeClear?: Pattern;
+}
+
+interface SequencerActions {
+  toggleStep: (trackId: TrackId, step: number) => void;
+  toggleMuted: (trackId: TrackId) => void;
+  setVolume: (trackId: TrackId, volume: number) => void;
+  setTempo: (tempo: number) => void;
+  setKit: (kit: KitId) => void;
+  clear: () => void;
+  undoClear: () => void;
+  togglePlaying: () => void;
+  /** Copies the position of the audio engine to the state. */
+  syncCurrentStep: () => void;
+}
+
+export const useSequencerStore = create<SequencerState & SequencerActions>()((set, get) => {
+  const engine = createAudioEngine(() => get().pattern);
+
+  const edit = (change: (pattern: Pattern) => Pattern) =>
+    set(({ pattern }) => ({ pattern: change(pattern), patternBeforeClear: undefined }));
+
+  return {
+    pattern: createExamplePattern(),
+    isPlaying: false,
+
+    toggleStep: (trackId, step) => {
+      edit((pattern) => toggleStep(pattern, trackId, step));
+      const { pattern, isPlaying } = get();
+      const { steps, muted } = pattern.tracks[trackId];
+      if (steps[step] && !muted && !isPlaying) engine.preview(trackId);
+    },
+    toggleMuted: (trackId) =>
+      edit((pattern) => setMuted(pattern, trackId, !pattern.tracks[trackId].muted)),
+    setVolume: (trackId, volume) => edit((pattern) => setVolume(pattern, trackId, volume)),
+    setTempo: (tempo) => edit((pattern) => setTempo(pattern, tempo)),
+    setKit: (kit) => edit((pattern) => setKit(pattern, kit)),
+
+    clear: () =>
+      set(({ pattern }) => ({ pattern: clearSteps(pattern), patternBeforeClear: pattern })),
+    undoClear: () =>
+      set(({ pattern, patternBeforeClear }) => ({
+        pattern: patternBeforeClear ?? pattern,
+        patternBeforeClear: undefined,
+      })),
+
+    togglePlaying: () => {
+      if (get().isPlaying) {
+        engine.stop();
+        set({ isPlaying: false, currentStep: undefined });
+        return;
+      }
+      engine.start();
+      set({ isPlaying: true });
+    },
+    syncCurrentStep: () => {
+      const currentStep = engine.getCurrentStep();
+      if (currentStep !== get().currentStep) set({ currentStep });
+    },
+  };
+});
