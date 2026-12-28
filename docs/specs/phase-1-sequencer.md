@@ -24,10 +24,12 @@ any instructions, and it is still there when they come back.
 
 - The beat prints its own poster, which changes with every edit. Each instrument has its own shape, in one
   of two inks that mix where they overlap.
-- Volume changes the size of a shape and tempo changes the tilt of the composition, so similar beats still
-  give different posters. A muted track is not printed.
+- Volume changes the size of a shape, so similar beats still give different posters. A muted track is not
+  printed.
 - Each poster has a number derived from the pattern: the same beat always gives the same number.
 - Shapes flash when they sound.
+- The title is at the top left, with the theme picker and the poster number at the top right. The poster
+  goes below them, across the full width.
 - The grid is where the work happens, so it comes first: on a 1280 × 720 screen, the poster, the controls
   and the whole grid are visible without scrolling.
 - The poster is decorative for assistive technology, because the grid already holds the same information.
