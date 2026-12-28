@@ -1,4 +1,4 @@
-import { createPattern, type Pattern, setSteps, TRACK_IDS, type TrackId } from "./pattern";
+import { createPattern, type Pattern, setKit, setSteps, TRACK_IDS, type TrackId } from "./pattern";
 
 const STEP_ON = "x";
 
@@ -18,5 +18,5 @@ const parseSteps = (text: string) => [...text].map((character) => character === 
 export const createExamplePattern = (): Pattern =>
   TRACK_IDS.reduce(
     (pattern, trackId) => setSteps(pattern, trackId, parseSteps(EXAMPLE_STEPS[trackId])),
-    createPattern(),
+    setKit(createPattern(), "funk"),
   );
