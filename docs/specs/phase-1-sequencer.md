@@ -112,6 +112,9 @@ components never mention a color, and adding a theme means adding one set.
 | Dark   | `#101a52`  | `#ffdc3d` | `#ff7ab2` | `#ffffff` | `#21307d`  |
 | Yellow | `#ffd60a`  | `#1f3bff` | `#ff3b6b` | `#14110a` | `#ffffff`  |
 
+The logo is a "b" made of two poster shapes, a bar and a circle. It starts the title and is the tab icon,
+and both take the colors of the current theme.
+
 Text has a contrast of at least 4.5:1 on the background, and inks at least 3:1 on an empty step.
 
 The poster is an SVG drawn from the pattern by a pure function, so the same drawing can be exported in

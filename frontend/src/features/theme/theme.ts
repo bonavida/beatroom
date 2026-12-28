@@ -15,6 +15,7 @@ export const getTheme = (): ThemeId => {
 
 export const applyTheme = (theme: ThemeId): void => {
   document.documentElement.dataset.theme = theme;
+  document.querySelector('link[rel="icon"]')?.setAttribute("href", `/favicon-${theme}.svg`);
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {
