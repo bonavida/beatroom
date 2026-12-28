@@ -1,4 +1,4 @@
-import { type Pattern, TRACK_IDS, type TrackId } from "@/pattern/pattern";
+import { MELODY_TRACK_IDS, type Pattern, TRACK_IDS, type TrackId } from "@/pattern/pattern";
 
 /** Height of the drawing, in the units of the paths below. The width is up to whoever draws it. */
 export const POSTER_HEIGHT = 460;
@@ -59,13 +59,19 @@ export const getPosterShapes = ({ tracks }: Pattern): readonly PosterShape[] =>
   );
 
 /** The same beat always gets the same number, whatever the order of the keys in the object. */
-export const getPosterNumber = ({ tempo, kit, tracks }: Pattern): string => {
+export const getPosterNumber = ({ tempo, swing, kit, scale, tracks, melody }: Pattern): string => {
   const description = JSON.stringify([
     tempo,
+    swing,
     kit,
+    scale,
     TRACK_IDS.map((trackId) => {
       const { steps, volume, muted } = tracks[trackId];
       return [steps, volume, muted];
+    }),
+    MELODY_TRACK_IDS.map((trackId) => {
+      const { notes, volume, muted } = melody[trackId];
+      return [notes, volume, muted];
     }),
   ]);
   const number = [...description].reduce(

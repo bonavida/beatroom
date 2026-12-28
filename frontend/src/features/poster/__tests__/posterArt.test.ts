@@ -6,8 +6,11 @@ import {
   type Pattern,
   setKit,
   setMuted,
+  setScale,
+  setSwing,
   setTempo,
   setVolume,
+  toggleNote,
   toggleStep,
 } from "@/pattern/pattern";
 
@@ -61,7 +64,10 @@ describe("getPosterNumber", () => {
   test.each([
     ["a step", toggleStep(example, "kick", 1)],
     ["the tempo", setTempo(example, 101)],
+    ["the swing", setSwing(example, 0.5)],
     ["the kit", setKit(example, "lofi")],
+    ["the scale", setScale(example, "major")],
+    ["a note", toggleNote(example, "lead", 0, 0)],
     ["a volume", setVolume(example, "clap", 0.5)],
     ["a mute", setMuted(example, "clap", true)],
   ])("changes with %s", (_, changed) => {
