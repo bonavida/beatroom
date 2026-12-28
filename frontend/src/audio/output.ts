@@ -4,12 +4,18 @@ import type { Kit, Tape } from "./kits";
 const MASTER_LEVEL = 0.82;
 const CURVE_POINTS = 4097;
 const HISS_CUTOFF_HERTZ = 3300;
+/** With the depth of the lo-fi kit, it moves the pitch by less than 5 cents, too little to sound out of tune. */
+const WOBBLE_HERTZ = 0.8;
+/** The wobble makes this delay shorter and longer, so it has to be larger than its depth. */
+const WOBBLE_DELAY_SECONDS = 0.001;
 /** Short enough to feel instant, long enough not to click. */
 const FADE_SECONDS = 0.01;
 
 export interface Output {
-  /** Where the sounds of the kit go in. */
+  /** Where the drums go in. */
   input: AudioNode;
+  /** Where bass and lead go in. */
+  melodyInput: AudioNode;
   setKit: (kit: Kit) => void;
   /** Opens or closes the output, which also silences steps that are already scheduled. */
   setOpen: (isOpen: boolean) => void;
@@ -24,12 +30,16 @@ const createSaturationCurve = (drive: number) =>
     return Math.tanh(input * drive) / Math.tanh(drive);
   });
 
-/** Everything after the drums: the wear of the tape, a compressor and the master level. */
+/** Everything after the instruments: the wear of the tape, a compressor and the master level. */
 export const createOutput = (context: BaseAudioContext, noise: AudioBuffer): Output => {
   const input = context.createGain();
   const saturation = context.createWaveShaper();
   const cutoff = context.createBiquadFilter();
   const level = context.createGain();
+  const melodyInput = context.createDelay();
+  const melodyCutoff = context.createBiquadFilter();
+  const wobble = context.createOscillator();
+  const wobbleDepth = context.createGain();
   const hiss = context.createBufferSource();
   const hissCutoff = context.createBiquadFilter();
   const hissLevel = context.createGain();
@@ -39,6 +49,9 @@ export const createOutput = (context: BaseAudioContext, noise: AudioBuffer): Out
   let kit: Kit | undefined;
   let isPlaying = false;
 
+  melodyInput.delayTime.value = WOBBLE_DELAY_SECONDS;
+  wobble.frequency.value = WOBBLE_HERTZ;
+  wobbleDepth.gain.value = 0;
   hiss.buffer = noise;
   hiss.loop = true;
   hissCutoff.frequency.value = HISS_CUTOFF_HERTZ;
@@ -46,9 +59,12 @@ export const createOutput = (context: BaseAudioContext, noise: AudioBuffer): Out
   master.gain.value = MASTER_LEVEL;
 
   input.connect(saturation).connect(cutoff).connect(level).connect(compressor);
+  melodyInput.connect(melodyCutoff).connect(compressor);
+  wobble.connect(wobbleDepth).connect(melodyInput.delayTime);
   hiss.connect(hissCutoff).connect(hissLevel).connect(compressor);
   compressor.connect(master).connect(context.destination);
   hiss.start();
+  wobble.start();
 
   const fade = (gain: AudioParam, value: number) => {
     gain.cancelScheduledValues(context.currentTime);
@@ -57,8 +73,11 @@ export const createOutput = (context: BaseAudioContext, noise: AudioBuffer): Out
 
   const applyTape = (tape: Tape | undefined) => {
     saturation.curve = tape ? createSaturationCurve(tape.drive) : null;
-    // Without tape, the filter stays open at the highest frequency there is.
-    cutoff.frequency.value = tape?.cutoffHertz ?? context.sampleRate / 2;
+    // Without tape, the filters stay open at the highest frequency there is.
+    const highestHertz = context.sampleRate / 2;
+    cutoff.frequency.value = tape?.cutoffHertz ?? highestHertz;
+    melodyCutoff.frequency.value = tape?.melodyCutoffHertz ?? highestHertz;
+    wobbleDepth.gain.value = tape?.wobbleSeconds ?? 0;
     input.gain.value = tape?.inputLevel ?? 1;
     level.gain.value = tape?.outputLevel ?? 1;
   };
@@ -67,6 +86,7 @@ export const createOutput = (context: BaseAudioContext, noise: AudioBuffer): Out
 
   return {
     input,
+    melodyInput,
     setKit: (nextKit) => {
       if (nextKit === kit) return;
       kit = nextKit;
