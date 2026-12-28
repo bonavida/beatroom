@@ -146,7 +146,7 @@ at a lower level.
 - Generate patterns with AI from a description, such as "slow funk with a syncopated kick".
 - Version history, and remixing public projects.
 - More of the Claude Code setup:
-  - [ ] Specific `CLAUDE.md` files in `backend/` and `frontend/`.
+  - [x] Specific `CLAUDE.md` files in `backend/` and `frontend/`.
   - [ ] `.claude/settings.json` with narrow permissions, and hooks that run Ruff or Oxlint after edits.
   - [ ] `.claude/skills/` for repeated tasks, such as adding an endpoint with its tests.
 

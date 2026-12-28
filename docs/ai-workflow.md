@@ -27,3 +27,10 @@ older version. The frontend uses TypeScript 7, and the generator is isolated.
 **Lesson:** a conflict in one tool was treated as a constraint on the whole project. `CLAUDE.md` now
 asks to check whether a conflict can be isolated first. See
 [decision 2](decisions/0002-isolated-api-type-generator.md).
+
+### Phase 1: code structure
+
+Claude had started the backend with folders by technical layer. Asked to explain the structure before
+going further, it compared both options and recommended organizing by domain, which was accepted. The
+code style rules come from the author's own guidelines, and Oxlint checks as many as it can.
+See [decision 4](decisions/0004-code-structure.md).
