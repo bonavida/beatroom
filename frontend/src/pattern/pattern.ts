@@ -1,3 +1,4 @@
+import { clamp } from "@/utils/clamp";
 import type { ScaleId } from "./scales";
 
 export const STEP_COUNT = 16;
@@ -62,8 +63,6 @@ export interface Pattern {
   readonly tracks: Readonly<Record<TrackId, Track>>;
   readonly melody: Readonly<Record<MelodyTrackId, MelodyTrack>>;
 }
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 const createEmptySteps = () => Array.from({ length: STEP_COUNT }, () => false);
 

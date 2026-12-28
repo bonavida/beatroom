@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import { OptionPicker } from "@/components/OptionPicker";
 import type { ScaleId } from "@/pattern/scales";
-import { OptionPicker } from "./OptionPicker";
-import { useSequencerStore } from "./store";
+import { useBeatStore } from "@/store/beatStore";
 
 const SCALE_LABELS: Readonly<Record<ScaleId, string>> = {
   minor: "Minor",
@@ -10,8 +10,8 @@ const SCALE_LABELS: Readonly<Record<ScaleId, string>> = {
 };
 
 export const ScalePicker = (): ReactNode => {
-  const scale = useSequencerStore(({ pattern }) => pattern.scale);
-  const setScale = useSequencerStore((state) => state.setScale);
+  const scale = useBeatStore(({ pattern }) => pattern.scale);
+  const setScale = useBeatStore((state) => state.setScale);
 
   return (
     <div className="flex items-center gap-3 md:block">

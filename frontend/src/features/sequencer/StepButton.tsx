@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useSequencerStore } from "./store";
+import { useBeatStore } from "@/store/beatStore";
 import type { CellProps } from "./useGridNavigation";
 
 interface StepButtonProps {
@@ -24,7 +24,7 @@ export const StepButton = ({
   children,
 }: StepButtonProps): ReactNode => {
   // Selecting the comparison, not the step, renders only the column that changes.
-  const isCurrent = useSequencerStore(({ currentStep }) => currentStep === step);
+  const isCurrent = useBeatStore(({ currentStep }) => currentStep === step);
 
   return (
     <button

@@ -4,8 +4,6 @@ import { createExamplePattern } from "@/pattern/example";
 import {
   clearSteps,
   getMix,
-  type KitId,
-  type MelodyTrackId,
   type Pattern,
   setKit,
   setMuted,
@@ -15,38 +13,11 @@ import {
   setVolume,
   toggleNote,
   toggleStep,
-  type TrackId,
 } from "@/pattern/pattern";
-import type { ScaleId } from "@/pattern/scales";
 import { loadDraft, saveDraft } from "./draft";
+import type { BeatActions, BeatState } from "./types";
 
-interface SequencerState {
-  pattern: Pattern;
-  isPlaying: boolean;
-  /** The step being heard. Kept out of the pattern, because it changes many times a second. */
-  currentStep?: number;
-  /** What _Undo_ brings back. Any other change to the pattern discards it. */
-  patternBeforeClear?: Pattern;
-}
-
-interface SequencerActions {
-  toggleStep: (trackId: TrackId, step: number) => void;
-  /** Adds, moves or removes the note of a step. */
-  toggleNote: (trackId: MelodyTrackId, step: number, note: number) => void;
-  toggleMuted: (trackId: TrackId | MelodyTrackId) => void;
-  setVolume: (trackId: TrackId | MelodyTrackId, volume: number) => void;
-  setTempo: (tempo: number) => void;
-  setSwing: (swing: number) => void;
-  setKit: (kit: KitId) => void;
-  setScale: (scale: ScaleId) => void;
-  clear: () => void;
-  undoClear: () => void;
-  togglePlaying: () => void;
-  /** Copies the position of the audio engine to the state. */
-  syncCurrentStep: () => void;
-}
-
-export const useSequencerStore = create<SequencerState & SequencerActions>()((set, get) => {
+export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
   const engine = createAudioEngine(() => get().pattern);
 
   const edit = (change: (pattern: Pattern) => Pattern) =>
@@ -100,6 +71,6 @@ export const useSequencerStore = create<SequencerState & SequencerActions>()((se
   };
 });
 
-useSequencerStore.subscribe(({ pattern }, previous) => {
+useBeatStore.subscribe(({ pattern }, previous) => {
   if (pattern !== previous.pattern) saveDraft(pattern);
 });

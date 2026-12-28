@@ -1,10 +1,10 @@
 import { useEffect } from "react";
-import { useSequencerStore } from "./store";
+import { useBeatStore } from "./beatStore";
 
 /** Keeps the highlighted step in time with the audio, once per frame, while the pattern plays. */
 export const usePlayhead = (): void => {
-  const isPlaying = useSequencerStore((state) => state.isPlaying);
-  const syncCurrentStep = useSequencerStore((state) => state.syncCurrentStep);
+  const isPlaying = useBeatStore((state) => state.isPlaying);
+  const syncCurrentStep = useBeatStore((state) => state.syncCurrentStep);
 
   useEffect(() => {
     if (!isPlaying) return;

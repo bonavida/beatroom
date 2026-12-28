@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { AudioEngine } from "@/audio/engine";
 import { Sequencer } from "@/features/sequencer/Sequencer";
-import { useSequencerStore } from "@/features/sequencer/store";
+import { useBeatStore } from "@/store/beatStore";
 
 /** Browsers' audio does not exist in jsdom. The engine is tested on its own. */
 const engine = vi.hoisted(() => ({
@@ -17,7 +17,7 @@ vi.mock("@/audio/engine", () => ({ createAudioEngine: () => engine }));
 
 beforeEach(() => {
   vi.resetAllMocks();
-  useSequencerStore.setState(useSequencerStore.getInitialState(), true);
+  useBeatStore.setState(useBeatStore.getInitialState(), true);
   render(<Sequencer />);
 });
 

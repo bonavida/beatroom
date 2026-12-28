@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { TrackId } from "@/pattern/pattern";
+import { useBeatStore } from "@/store/beatStore";
 import { BEATS } from "./beats";
 import { MixControls } from "./MixControls";
 import { StepButton } from "./StepButton";
-import { useSequencerStore } from "./store";
 import { TRACK_LABELS } from "./tracks";
 import { TrackShape } from "./TrackShape";
 import type { CellProps } from "./useGridNavigation";
@@ -14,8 +14,8 @@ interface TrackRowProps {
 }
 
 export const TrackRow = ({ trackId, getStepProps }: TrackRowProps): ReactNode => {
-  const { steps, muted } = useSequencerStore(({ pattern }) => pattern.tracks[trackId]);
-  const toggleStep = useSequencerStore((state) => state.toggleStep);
+  const { steps, muted } = useBeatStore(({ pattern }) => pattern.tracks[trackId]);
+  const toggleStep = useBeatStore((state) => state.toggleStep);
   const label = TRACK_LABELS[trackId];
 
   return (

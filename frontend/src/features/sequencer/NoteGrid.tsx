@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
+import { OptionPicker } from "@/components/OptionPicker";
 import { type MelodyTrackId, NOTE_COUNT, STEP_COUNT } from "@/pattern/pattern";
+import { useBeatStore } from "@/store/beatStore";
 import { BEATS } from "./beats";
 import { getNoteName } from "./noteNames";
-import { OptionPicker } from "./OptionPicker";
 import { StepButton } from "./StepButton";
-import { useSequencerStore } from "./store";
 import { TRACK_LABELS } from "./tracks";
 import { useGridNavigation } from "./useGridNavigation";
 
@@ -30,9 +30,9 @@ interface NoteGridProps {
 
 /** One row per note of the scale. Narrow screens show half of the steps, so that they stay easy to tap. */
 export const NoteGrid = ({ trackId }: NoteGridProps): ReactNode => {
-  const { notes, muted } = useSequencerStore(({ pattern }) => pattern.melody[trackId]);
-  const scale = useSequencerStore(({ pattern }) => pattern.scale);
-  const toggleNote = useSequencerStore((state) => state.toggleNote);
+  const { notes, muted } = useBeatStore(({ pattern }) => pattern.melody[trackId]);
+  const scale = useBeatStore(({ pattern }) => pattern.scale);
+  const toggleNote = useBeatStore((state) => state.toggleNote);
   const { tabStop, setTabStop, getCellProps } = useGridNavigation(NOTE_COUNT);
 
   const visibleHalf = getHalf(tabStop.step);
