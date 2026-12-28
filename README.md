@@ -45,6 +45,7 @@ To start only the database: `docker compose up -d db`.
 | React with Vite                      | The app runs almost entirely in the browser                  | Next.js: a second server with little benefit |
 | Types generated from OpenAPI         | CI catches API changes that the frontend has not picked up   | Types written by hand                        |
 | Type generator in a separate package | It needs TypeScript 5, while the frontend stays on version 7 | TypeScript 5 everywhere                      |
+| Steps scheduled on the audio clock   | The beat stays steady while the page is busy                 | `setInterval`, Tone.js                       |
 | Code organized by domain             | A change to one domain stays in one folder, on both sides    | Folders by technical layer                   |
 
 The full reasoning is in [docs/decisions](docs/decisions/).
