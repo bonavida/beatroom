@@ -25,7 +25,7 @@ docker compose up --build
 ## Develop
 
 To run the checks on your machine you also need [uv](https://docs.astral.sh/uv/), Node.js 22
-(22.22.2 or later) and Make.
+(22.22.2 or later), [pnpm](https://pnpm.io/) and Make.
 
 | Command          | What it does                                                          |
 | ---------------- | --------------------------------------------------------------------- |

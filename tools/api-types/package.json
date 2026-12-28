@@ -1,6 +1,7 @@
 {
   "name": "api-types",
   "private": true,
+  "packageManager": "pnpm@12.31.0",
   "description": "Generates the frontend API types from the backend OpenAPI schema",
   "scripts": {
     "generate": "openapi-typescript ../../backend/openapi.json -o ../../frontend/src/api/schema.d.ts"

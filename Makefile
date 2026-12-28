@@ -5,8 +5,8 @@ dev: ## Start the database, API and frontend
 
 install: ## Install dependencies on the host
 	cd backend && uv sync --locked
-	cd frontend && npm ci
-	cd tools/api-types && npm ci
+	cd frontend && pnpm install --frozen-lockfile
+	cd tools/api-types && pnpm install --frozen-lockfile
 
 check: check-backend check-frontend ## Run every check except the API types drift check
 
@@ -17,16 +17,16 @@ check-backend: ## Needs the database: docker compose up -d db
 	cd backend && uv run pytest
 
 check-frontend:
-	cd frontend && npm run format:check
-	cd frontend && npm run lint
-	cd frontend && npm run typecheck
-	cd frontend && npm test
-	cd frontend && npm run build
+	cd frontend && pnpm run format:check
+	cd frontend && pnpm run lint
+	cd frontend && pnpm run typecheck
+	cd frontend && pnpm test
+	cd frontend && pnpm run build
 
 format: ## Format the code in place
 	cd backend && uv run ruff format .
-	cd frontend && npm run format
+	cd frontend && pnpm run format
 
 api-types: ## Regenerate the OpenAPI schema and the frontend types
 	cd backend && uv run python -m app.openapi > openapi.json
-	cd tools/api-types && npm run generate
+	cd tools/api-types && pnpm run generate
