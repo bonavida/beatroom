@@ -26,6 +26,7 @@ const createAudio = (getPattern: () => Pattern) => {
     getTime: () => context.currentTime,
     timer: createWorkerTimer(),
     getTempo: () => getPattern().tempo,
+    getSwing: () => getPattern().swing,
     playStep: (step, time) => {
       const pattern = getPattern();
       const kit = KITS[pattern.kit];
