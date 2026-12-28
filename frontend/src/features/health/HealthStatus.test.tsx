@@ -3,14 +3,14 @@ import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { HealthStatus } from "./HealthStatus";
 
-function renderWithResponse(respond: () => Promise<Response>) {
+const renderWithResponse = (respond: () => Promise<Response>) => {
   vi.stubGlobal("fetch", vi.fn(respond));
   render(
     <QueryClientProvider client={new QueryClient()}>
       <HealthStatus />
     </QueryClientProvider>,
   );
-}
+};
 
 test("shows that everything is running", async () => {
   renderWithResponse(async () => Response.json({ status: "ok", database: "up" }));
