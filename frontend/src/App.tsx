@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
-import { HealthStatus } from "@/features/health/HealthStatus";
+import { Sequencer } from "@/features/sequencer/Sequencer";
+import { ThemePicker } from "@/features/theme/ThemePicker";
 
 export const App = (): ReactNode => (
-  <main className="grid min-h-dvh place-items-center bg-zinc-950 p-6 text-zinc-50">
-    <div className="flex max-w-md flex-col gap-4">
-      <h1 className="text-4xl font-semibold tracking-tight">Beatroom</h1>
-      <p className="text-pretty text-zinc-400">
-        A step sequencer for making beats together in the browser. The sequencer itself comes next.
-      </p>
-      <HealthStatus />
-    </div>
-  </main>
+  <div className="mx-auto grid max-w-310 gap-4 px-4 py-4 text-[1.0625rem] sm:px-[3vw]">
+    <header className="flex items-end justify-between gap-3">
+      <h1 className="text-[clamp(2.25rem,8vw,5.25rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
+        beatroom
+      </h1>
+      <ThemePicker />
+    </header>
+    <main>
+      <Sequencer />
+    </main>
+  </div>
 );
