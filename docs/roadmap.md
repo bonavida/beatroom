@@ -68,7 +68,9 @@ while no projects are stored in a database.
 
 - A bass track and a lead track, with one note per step.
 - Notes limited to a scale, so that a beat sounds right without knowing music theory.
-- Swing, which delays every second step to loosen the rhythm.
+- Drums, bass and lead are edited one section at a time, so that steps stay large enough on a phone.
+- Swing, which delays every second step to loosen the rhythm. The grid shows it: the width of a step is how
+  long it lasts.
 - The poster also draws the melody, with each note at its pitch.
 - Drafts from phase 1 are upgraded to the new pattern version.
 
