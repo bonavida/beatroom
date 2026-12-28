@@ -47,3 +47,12 @@ is used in the app.
 Claude cannot hear what it builds. The author listened to a lo-fi prototype and said the lead sounded out
 of tune. Claude then measured its pitch, found that it drifted by up to 22 cents, and brought it down to 4.
 The limit of 5 cents is now part of the plan.
+
+### Phase 1: works on my machine
+
+Claude named two modules `poster.ts` and `Poster.tsx`. Every test passed and the demo worked, because
+they run on Linux, but the app did not load on the author's computer: macOS and Windows ignore case, so
+importing one opened the other.
+
+**Lesson:** the tests could not see a difference between operating systems. `make check` now rejects
+names that differ only in case.
