@@ -137,6 +137,12 @@ export const toggleStep = (pattern: Pattern, trackId: TrackId, step: number): Pa
     pattern.tracks[trackId].steps.map((isOn, index) => (index === step ? !isOn : isOn)),
   );
 
+export const setNotes = (
+  pattern: Pattern,
+  trackId: MelodyTrackId,
+  notes: readonly (number | null)[],
+): Pattern => updateMelodyTrack(pattern, trackId, { notes });
+
 /** Puts a note on a step, in place of the one it had. The same note again leaves the step silent. */
 export const toggleNote = (
   pattern: Pattern,
@@ -144,12 +150,14 @@ export const toggleNote = (
   step: number,
   note: number,
 ): Pattern =>
-  updateMelodyTrack(pattern, trackId, {
-    notes: pattern.melody[trackId].notes.map((current, index) => {
+  setNotes(
+    pattern,
+    trackId,
+    pattern.melody[trackId].notes.map((current, index) => {
       if (index !== step) return current;
       return current === note ? null : note;
     }),
-  });
+  );
 
 export const getMix = (pattern: Pattern, trackId: TrackId | MelodyTrackId): Mix =>
   isMelodyTrackId(trackId) ? pattern.melody[trackId] : pattern.tracks[trackId];
@@ -187,7 +195,7 @@ export const clearSteps = (pattern: Pattern): Pattern => {
     pattern,
   );
   return MELODY_TRACK_IDS.reduce(
-    (cleared, trackId) => updateMelodyTrack(cleared, trackId, { notes: createEmptyNotes() }),
+    (cleared, trackId) => setNotes(cleared, trackId, createEmptyNotes()),
     withoutDrums,
   );
 };

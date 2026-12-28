@@ -216,9 +216,7 @@ describe("notes", () => {
 
 describe("clear", () => {
   test("empties every section, and undo brings them back", () => {
-    openSection("Bass");
-    click("Bass, A1, step 1");
-    openSection("Drums");
+    // The example beat has a bass note there.
     click("Clear");
     openSection("Bass");
     expect(getButton("Bass, A1, step 1")).toHaveAttribute("aria-pressed", "false");
