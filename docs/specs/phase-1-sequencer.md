@@ -13,6 +13,8 @@ any instructions, and it is still there when they come back.
 ### Grid
 
 - 6 tracks of 16 steps: kick, snare, clap, closed hat, open hat and low tom.
+- Three kits change how the six tracks sound: a classic electronic one, a dry funk one and a lo-fi one.
+  Changing the kit keeps the steps and the mix, and works while playing.
 - Clicking or tapping a step turns it on or off. Turning a step on while stopped previews its sound.
 - Steps are grouped in fours, with the beats numbered 1 to 4, and the step being played is highlighted.
 - The first visit starts with an example beat, so pressing play is never silent.
@@ -62,13 +64,14 @@ any instructions, and it is still there when they come back.
 
 ### Pattern
 
-Pure functions over plain data, so the same shape can be stored by the API in phase 2 and sent to other
-people in phase 3.
+Pure functions over plain data, so the same shape can be stored by the API in phase 3 and sent to other
+people in phase 4.
 
 ```ts
 interface Pattern {
   version: 1;
   tempo: number;
+  kit: KitId;
   tracks: Record<TrackId, Track>;
 }
 
@@ -89,8 +92,8 @@ The engine lives in `src/audio` and does not import React.
 - **Late wake-ups:** if the timer wakes too late, missed steps are skipped, never played in a burst.
 - **Edits:** the scheduler reads the current pattern when it schedules each step, so an edit is heard at
   most about 100 ms later.
-- **Sounds:** each one is synthesized from oscillators and filtered noise. There are no audio files to
-  download or license.
+- **Sounds:** each one is synthesized from oscillators and filtered noise, and a kit is a set of parameters
+  for the same six voices. There are no audio files to download or license.
 - **Highlight:** the grid follows the audio clock rather than the timer, so sound and image stay together.
 - The audio context is created on the first click, because browsers block sound before that.
 
@@ -108,21 +111,21 @@ components never mention a color, and adding a theme means adding one set.
 Text has a contrast of at least 4.5:1 on the background, and inks at least 3:1 on an empty step.
 
 The poster is an SVG drawn from the pattern by a pure function, so the same drawing can be exported in
-phase 4.
+phase 6.
 
 ### Interface
 
 - A Zustand store holds the pattern and whether it is playing. The engine subscribes to it.
 - The step being played changes many times a second, so it is kept out of the pattern and only the
   affected column renders again.
-- The API status leaves the page until phase 2, because the public demo has no backend yet.
+- The API status leaves the page until phase 3, because the public demo has no backend yet.
 
 ## Tests
 
 | Level       | Cases                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Unit        | Step times; tempo change while playing; loop from step 16 to 1; late wake-ups; pattern changes; draft validation; poster shapes and number |
-| Integration | Toggling steps with mouse and keyboard; mute and volume; clear and undo; damaged draft; theme choice                                       |
+| Integration | Toggling steps with mouse and keyboard; mute and volume; clear and undo; damaged draft; changing the kit; theme choice                     |
 | End-to-end  | One flow: create a pattern, play it, see the highlight move, stop, reload and find the pattern there                                       |
 
 The scheduler takes its clock and its timer as arguments, so unit tests control time and need no real
@@ -133,7 +136,7 @@ audio. Before the release, timing is also measured in a real browser while editi
 Each item is one pull request:
 
 1. Pattern model and example beat.
-2. Scheduler and sounds.
+2. Scheduler, sounds and kits.
 3. Grid and controls with the three themes, playing sound.
 4. Poster.
 5. Draft, keyboard support and phone layout.
@@ -141,5 +144,8 @@ Each item is one pull request:
 
 ## Out of scope
 
-Accounts, sharing, recording, uploading sounds, swing, several patterns or songs, and more than 16 steps.
-Editing on the poster, painting steps by dragging and downloading the poster come in phase 4.
+- Phase 2: bass, lead and swing.
+- Phase 3: accounts and sharing.
+- Phase 5: recording and uploading sounds.
+- Phase 6: editing on the poster, painting steps by dragging and downloading the poster.
+- Not planned: several patterns or songs, and more than 16 steps.

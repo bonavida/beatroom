@@ -8,9 +8,11 @@ A collaborative step sequencer: several people make a beat together in real time
 | ---------------------- | --------------------------------------- | -------- |
 | 0. Foundation          | A project that runs, with quality gates | None     |
 | 1. Sequencer           | Create and play a beat in the browser   | `v0.1.0` |
-| 2. Accounts and saving | Save projects and share them            | `v0.2.0` |
-| 3. Collaboration       | Edit a beat with other people           | `v0.3.0` |
-| 4. Polish              | A complete, presentable version         | `v1.0.0` |
+| 2. Melody              | Add bass, a lead and swing              | `v0.2.0` |
+| 3. Accounts and saving | Save projects and share them            | `v0.3.0` |
+| 4. Collaboration       | Edit a beat with other people           | `v0.4.0` |
+| 5. Your own sounds     | Use short sounds of your own            | `v0.5.0` |
+| 6. Polish              | A complete, presentable version         | `v1.0.0` |
 
 A phase is done when:
 
@@ -41,7 +43,7 @@ Details in the [phase 1 spec](specs/phase-1-sequencer.md).
 
 **Scope**
 
-- A 16-step grid with 4 to 6 sounds.
+- A 16-step grid with 6 drum tracks, and three kits that change how they sound.
 - Play, stop, tempo, and volume and mute per track.
 - An audio engine separate from React, scheduling ahead on the Web Audio clock.
 - A poster drawn from the beat, and three themes: Light, Dark and Yellow.
@@ -55,9 +57,29 @@ Details in the [phase 1 spec](specs/phase-1-sequencer.md).
 - Timing stays steady while editing the grid and changing the tempo.
 - Tests for the scheduling logic, and one end-to-end test that creates a pattern and plays it.
 
-**Out of scope:** accounts, recording, uploading sounds.
+**Out of scope:** melody, accounts, recording, uploading sounds.
 
-## Phase 2: Accounts and saving
+## Phase 2: Melody
+
+Kept small on purpose: it comes before accounts because it changes the shape of the pattern, which is easier
+while no projects are stored in a database.
+
+**Scope**
+
+- A bass track and a lead track, with one note per step.
+- Notes limited to a scale, so that a beat sounds right without knowing music theory.
+- Swing, which delays every second step to loosen the rhythm.
+- The poster also draws the melody, with each note at its pitch.
+- Drafts from phase 1 are upgraded to the new pattern version.
+
+**Exit criteria**
+
+- A draft made in `v0.1.0` opens with its beat unchanged.
+- Drums, bass and lead can all be edited on a phone.
+
+**Out of scope:** chords, note lengths, free choice of notes outside the scale, MIDI.
+
+## Phase 3: Accounts and saving
 
 **Scope**
 
@@ -78,7 +100,7 @@ Details in the [phase 1 spec](specs/phase-1-sequencer.md).
 
 **Out of scope:** Google or GitHub sign-in, password recovery by email.
 
-## Phase 3: Real-time collaboration
+## Phase 4: Real-time collaboration
 
 **Scope**
 
@@ -97,7 +119,26 @@ Details in the [phase 1 spec](specs/phase-1-sequencer.md).
 **Accepted limit:** a single server instance. Scaling out (for example, with Redis) is documented, not
 built.
 
-## Phase 4: Polish and v1.0
+## Phase 5: Your own sounds
+
+**Scope**
+
+- Upload or record a short sound, up to about 2 seconds, and use it on a drum track.
+- The server checks the real type, size and length of each file, and limits storage per account.
+- A sound is private to its owner, and can be heard by whoever can open a project that uses it.
+- Deleting a sound that a project uses leaves that track with the sound of its kit.
+
+**Exit criteria**
+
+- Integration tests: files that are too long, too large or not audio are rejected.
+- Permission tests: a sound cannot be read without access to it or to a project that uses it.
+
+**Out of scope:** full songs and recorded melodies. They would have to be stretched to each tempo, bring
+copyright problems to a public demo, and cannot be edited note by note with other people.
+
+If time runs short, this phase is cut before collaboration.
+
+## Phase 6: Polish and v1.0
 
 **Scope**
 
@@ -128,7 +169,7 @@ built.
 | End-to-end  | Critical flows only, in a real browser                                 | Playwright                          |
 
 End-to-end tests are slow and costly to maintain, so there is one per critical flow: play a beat
-(phase 1), save and reopen a project (phase 2), and edit together (phase 3). Anything else is tested
+(phase 1), save and reopen a project (phase 3), and edit together (phase 4). Anything else is tested
 at a lower level.
 
 ## Way of working
@@ -140,8 +181,9 @@ at a lower level.
 
 ## Open decisions
 
-- Confirm Northflank for the backend, and choose where PostgreSQL runs, at the start of phase 2. See
+- Confirm Northflank for the backend, and choose where PostgreSQL runs, at the start of phase 3. See
   [decision 3](decisions/0003-hosting.md).
+- Choose where sound files are stored at the start of phase 5.
 
 ## After v1.0
 
