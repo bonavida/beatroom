@@ -92,11 +92,12 @@ Details in the [phase 2 spec](specs/phase-2-melody.md).
 - Sign up, sign in and sign out, with `HttpOnly` cookies and hashed passwords.
 - Create, list, rename, duplicate and delete projects.
 - A public read-only link.
-- Turn the local draft into a project on sign-up.
+- Turn the local draft into a project when saving it.
+- A limit on failed sign-ins.
 - Deployment of the backend and database.
 
-**Initial model:** `users`, `sessions`, `projects` (pattern stored as JSONB with a schema version),
-`share_links`. Migrations use Alembic.
+**Initial model:** `users`, `sessions` and `projects` (pattern stored as JSONB with a schema version).
+Migrations use Alembic.
 
 **Exit criteria**
 
@@ -105,6 +106,8 @@ Details in the [phase 2 spec](specs/phase-2-melody.md).
 - Migrations apply from scratch in CI.
 
 **Out of scope:** Google or GitHub sign-in, password recovery by email.
+
+Details in the [phase 3 spec](specs/phase-3-accounts.md).
 
 ## Phase 4: Real-time collaboration
 
@@ -187,8 +190,9 @@ at a lower level.
 
 ## Open decisions
 
-- Confirm Northflank for the backend, and choose where PostgreSQL runs, at the start of phase 3. See
+- Confirm Northflank for the backend with the first deployment of phase 3. See
   [decision 3](decisions/0003-hosting.md).
+- Choose how the browser opens WebSocket connections at the start of phase 4.
 - Choose where sound files are stored at the start of phase 5.
 
 ## After v1.0
