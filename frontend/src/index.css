@@ -35,6 +35,16 @@
   --color-content: var(--content);
   --color-empty: var(--empty);
   --font-sans: "Jost Variable", Futura, system-ui, sans-serif;
+  --animate-flash: flash 240ms ease-out forwards;
+
+  @keyframes flash {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
