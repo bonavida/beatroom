@@ -56,3 +56,12 @@ importing one opened the other.
 
 **Lesson:** the tests could not see a difference between operating systems. `make check` now rejects
 names that differ only in case.
+
+### Phase 2: a feature that looked like a bug
+
+The spec said that the width of a step shows how long it lasts. The author approved it, and later moved the
+swing control, saw the cells change width and asked whether it was a bug. Claude was about to remove it,
+but once the reason was explained, the author chose to keep it.
+
+**Lesson:** a sentence in a spec can be approved without being pictured. Changes in how the interface
+behaves are better shown working than described.
