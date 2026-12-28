@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { AudioEngine } from "@/audio/engine";
 import { Sequencer } from "@/features/sequencer/Sequencer";
@@ -25,6 +25,10 @@ const getSlider = (name: string) => screen.getByRole("slider", { name });
 const click = (name: string) => fireEvent.click(getButton(name));
 const countActiveSteps = () =>
   screen.getAllByRole("button", { name: /, step \d+$/, pressed: true }).length;
+
+const focus = (name: string) => act(() => getButton(name).focus());
+const press = (key: string, options = {}) =>
+  fireEvent.keyDown(document.activeElement ?? document.body, { key, ...options });
 
 /** Loads the modules again, as opening the page does. Only the storage is kept. */
 const visitAgain = async () => {
@@ -112,6 +116,34 @@ describe("clear", () => {
 
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
     expect(countActiveSteps()).toBe(1);
+  });
+});
+
+describe("keyboard", () => {
+  test("arrow keys move between steps", () => {
+    focus("Kick, step 1");
+    press("ArrowRight");
+    press("ArrowDown");
+    expect(getButton("Snare, step 2")).toHaveFocus();
+
+    press("End");
+    expect(getButton("Snare, step 16")).toHaveFocus();
+  });
+
+  test("leaves browser shortcuts alone", () => {
+    focus("Kick, step 5");
+    press("ArrowLeft", { altKey: true });
+
+    expect(getButton("Kick, step 5")).toHaveFocus();
+  });
+
+  test("the grid is a single tab stop, at the last step used", () => {
+    focus("Clap, step 3");
+    const tabStops = screen
+      .getAllByRole("button", { name: /, step \d+$/ })
+      .filter(({ tabIndex }) => tabIndex === 0);
+
+    expect(tabStops).toEqual([getButton("Clap, step 3")]);
   });
 });
 

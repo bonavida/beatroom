@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { TrackId } from "@/pattern/pattern";
+import type { GridCell } from "./gridNavigation";
 import { StepButton } from "./StepButton";
 import { useSequencerStore } from "./store";
 import { TRACK_LABELS } from "./tracks";
@@ -31,9 +32,12 @@ const MuteIcon = ({ isMuted }: MuteIconProps) => (
 
 interface TrackRowProps {
   trackId: TrackId;
+  /** The step of this track where the Tab key stops, if the grid has it here. */
+  tabStop: number | undefined;
+  onStepFocus: (cell: GridCell) => void;
 }
 
-export const TrackRow = ({ trackId }: TrackRowProps): ReactNode => {
+export const TrackRow = ({ trackId, tabStop, onStepFocus }: TrackRowProps): ReactNode => {
   const { steps, volume, muted } = useSequencerStore(({ pattern }) => pattern.tracks[trackId]);
   const setVolume = useSequencerStore((state) => state.setVolume);
   const toggleMuted = useSequencerStore((state) => state.toggleMuted);
@@ -70,7 +74,14 @@ export const TrackRow = ({ trackId }: TrackRowProps): ReactNode => {
         {BEATS.map((beat) => (
           <div key={beat[0]} className="grid grid-cols-4 gap-0.75">
             {beat.map((step) => (
-              <StepButton key={step} trackId={trackId} step={step} isOn={steps[step] ?? false} />
+              <StepButton
+                key={step}
+                trackId={trackId}
+                step={step}
+                isOn={steps[step] ?? false}
+                isTabStop={step === tabStop}
+                onFocus={onStepFocus}
+              />
             ))}
           </div>
         ))}
