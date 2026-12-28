@@ -31,7 +31,7 @@ export type KitId = (typeof KIT_IDS)[number];
 export const DEFAULT_KIT: KitId = "classic";
 export const DEFAULT_SCALE: ScaleId = "minor";
 
-interface Mix {
+export interface Mix {
   readonly volume: number;
   readonly muted: boolean;
 }
@@ -150,6 +150,9 @@ export const toggleNote = (
       return current === note ? null : note;
     }),
   });
+
+export const getMix = (pattern: Pattern, trackId: TrackId | MelodyTrackId): Mix =>
+  isMelodyTrackId(trackId) ? pattern.melody[trackId] : pattern.tracks[trackId];
 
 export const setVolume = (
   pattern: Pattern,

@@ -1,31 +1,31 @@
-import { STEP_COUNT, TRACK_IDS, type TrackId } from "@/pattern/pattern";
+import { STEP_COUNT } from "@/pattern/pattern";
 
 export interface GridCell {
-  trackId: TrackId;
+  /** Counted from the top. */
+  row: number;
   step: number;
 }
 
 const LAST_STEP = STEP_COUNT - 1;
 
-const moveTrack = ({ trackId, step }: GridCell, offset: number): GridCell => ({
-  trackId: TRACK_IDS[TRACK_IDS.indexOf(trackId) + offset] ?? trackId,
-  step,
-});
-
-const moveStep = ({ trackId, step }: GridCell, offset: number): GridCell => ({
-  trackId,
-  step: Math.min(LAST_STEP, Math.max(0, step + offset)),
-});
-
+/** Without limits: a cell may end up outside the grid. */
 const MOVES = new Map<string, (cell: GridCell) => GridCell>([
-  ["ArrowUp", (cell) => moveTrack(cell, -1)],
-  ["ArrowDown", (cell) => moveTrack(cell, 1)],
-  ["ArrowLeft", (cell) => moveStep(cell, -1)],
-  ["ArrowRight", (cell) => moveStep(cell, 1)],
-  ["Home", (cell) => ({ ...cell, step: 0 })],
-  ["End", (cell) => ({ ...cell, step: LAST_STEP })],
+  ["ArrowUp", ({ row, step }) => ({ row: row - 1, step })],
+  ["ArrowDown", ({ row, step }) => ({ row: row + 1, step })],
+  ["ArrowLeft", ({ row, step }) => ({ row, step: step - 1 })],
+  ["ArrowRight", ({ row, step }) => ({ row, step: step + 1 })],
+  ["Home", ({ row }) => ({ row, step: 0 })],
+  ["End", ({ row }) => ({ row, step: LAST_STEP })],
 ]);
 
+const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value));
+
 /** Where a key leads from a cell, staying inside the grid. Nothing if the key does not move. */
-export const getNextCell = (key: string, cell: GridCell): GridCell | undefined =>
-  MOVES.get(key)?.(cell);
+export const getNextCell = (
+  key: string,
+  cell: GridCell,
+  rowCount: number,
+): GridCell | undefined => {
+  const next = MOVES.get(key)?.(cell);
+  return next && { row: clamp(next.row, rowCount - 1), step: clamp(next.step, LAST_STEP) };
+};

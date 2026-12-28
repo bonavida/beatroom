@@ -3,7 +3,9 @@ import { createAudioEngine } from "@/audio/engine";
 import { createExamplePattern } from "@/pattern/example";
 import {
   clearSteps,
+  getMix,
   type KitId,
+  type MelodyTrackId,
   type Pattern,
   setKit,
   setMuted,
@@ -26,8 +28,8 @@ interface SequencerState {
 
 interface SequencerActions {
   toggleStep: (trackId: TrackId, step: number) => void;
-  toggleMuted: (trackId: TrackId) => void;
-  setVolume: (trackId: TrackId, volume: number) => void;
+  toggleMuted: (trackId: TrackId | MelodyTrackId) => void;
+  setVolume: (trackId: TrackId | MelodyTrackId, volume: number) => void;
   setTempo: (tempo: number) => void;
   setSwing: (swing: number) => void;
   setKit: (kit: KitId) => void;
@@ -55,7 +57,7 @@ export const useSequencerStore = create<SequencerState & SequencerActions>()((se
       if (steps[step] && !muted && !isPlaying) engine.preview(trackId);
     },
     toggleMuted: (trackId) =>
-      edit((pattern) => setMuted(pattern, trackId, !pattern.tracks[trackId].muted)),
+      edit((pattern) => setMuted(pattern, trackId, !getMix(pattern, trackId).muted)),
     setVolume: (trackId, volume) => edit((pattern) => setVolume(pattern, trackId, volume)),
     setTempo: (tempo) => edit((pattern) => setTempo(pattern, tempo)),
     setSwing: (swing) => edit((pattern) => setSwing(pattern, swing)),
