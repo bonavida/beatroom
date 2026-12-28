@@ -25,7 +25,11 @@ interface TrackShapeProps {
 }
 
 export const TrackShape = ({ trackId }: TrackShapeProps): ReactNode => (
-  <svg viewBox="0 0 32 32" aria-hidden="true" className={`size-6.5 ${SHAPES[trackId].ink}`}>
+  <svg
+    viewBox="0 0 32 32"
+    aria-hidden="true"
+    className={`h-6.5 w-full max-w-6.5 ${SHAPES[trackId].ink}`}
+  >
     <path d={SHAPES[trackId].path} />
   </svg>
 );
