@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createScheduler, type Timer } from "./scheduler";
+import { createScheduler, type Timer } from "@/audio/scheduler";
 
 const TICK_SECONDS = 0.025;
 /** At 100 BPM a sixteenth note lasts 150 ms. */

@@ -11,7 +11,7 @@ import {
   STEP_COUNT,
   toggleStep,
   TRACK_IDS,
-} from "./pattern";
+} from "@/pattern/pattern";
 
 describe("createPattern", () => {
   test.each(TRACK_IDS)("gives %s 16 steps, all off", (trackId) => {

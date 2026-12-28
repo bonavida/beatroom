@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { createExamplePattern } from "./example";
-import { STEP_COUNT, TRACK_IDS } from "./pattern";
+import { createExamplePattern } from "@/pattern/example";
+import { STEP_COUNT, TRACK_IDS } from "@/pattern/pattern";
 
 test.each(TRACK_IDS)("the example beat uses the %s track", (trackId) => {
   const { steps } = createExamplePattern().tracks[trackId];
