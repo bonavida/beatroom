@@ -46,7 +46,10 @@ describe("getPosterNumber", () => {
         ...Object.fromEntries(Object.entries(example.tracks).toReversed()),
         ...example.tracks,
       },
+      melody: { lead: example.melody.lead, bass: example.melody.bass },
+      scale: example.scale,
       kit: example.kit,
+      swing: example.swing,
       tempo: example.tempo,
       version: example.version,
     };

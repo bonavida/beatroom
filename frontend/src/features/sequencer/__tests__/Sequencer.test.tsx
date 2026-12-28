@@ -159,6 +159,17 @@ describe("the next visit", () => {
     expect(getSlider("Tempo")).toHaveValue("140");
   });
 
+  test("finds a beat that was saved by v0.1.0", async () => {
+    click("Clear");
+    click("Low tom, step 3");
+    const { tempo, kit, tracks } = JSON.parse(localStorage.getItem("beatroom:draft") ?? "");
+    localStorage.setItem("beatroom:draft", JSON.stringify({ version: 1, tempo, kit, tracks }));
+    await visitAgain();
+
+    expect(countActiveSteps()).toBe(1);
+    expect(getButton("Low tom, step 3")).toHaveAttribute("aria-pressed", "true");
+  });
+
   test.each(["{", '{"version":99}'])(
     "starts with the example if the draft is %s",
     async (draft) => {
