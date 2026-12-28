@@ -1,17 +1,17 @@
 import { type CSSProperties, type ReactNode, useState } from "react";
+import { useBeatStore } from "@/store/beatStore";
+import { usePlayhead } from "@/store/usePlayhead";
 import { getBeatColumns } from "./beats";
 import { KitPicker } from "./KitPicker";
 import { MelodyEditor } from "./MelodyEditor";
 import { getTabId, type Section, SECTION_PANEL_ID } from "./sections";
 import { SectionTabs } from "./SectionTabs";
 import { StepGrid } from "./StepGrid";
-import { useSequencerStore } from "./store";
 import { Transport } from "./Transport";
-import { usePlayhead } from "./usePlayhead";
 
 export const Sequencer = (): ReactNode => {
   const [section, setSection] = useState<Section>("drums");
-  const swing = useSequencerStore(({ pattern }) => pattern.swing);
+  const swing = useBeatStore(({ pattern }) => pattern.swing);
   usePlayhead();
 
   return (

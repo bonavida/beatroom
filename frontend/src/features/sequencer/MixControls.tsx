@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { getMix, type MelodyTrackId, type TrackId } from "@/pattern/pattern";
-import { useSequencerStore } from "./store";
+import { useBeatStore } from "@/store/beatStore";
 import { TRACK_LABELS } from "./tracks";
 
 const VOLUME_PERCENT = 100;
@@ -26,9 +26,9 @@ interface MixControlsProps {
 
 /** Volume and mute of a track. They have no box of their own, so each place lays them out. */
 export const MixControls = ({ trackId }: MixControlsProps): ReactNode => {
-  const { volume, muted } = useSequencerStore(({ pattern }) => getMix(pattern, trackId));
-  const setVolume = useSequencerStore((state) => state.setVolume);
-  const toggleMuted = useSequencerStore((state) => state.toggleMuted);
+  const { volume, muted } = useBeatStore(({ pattern }) => getMix(pattern, trackId));
+  const setVolume = useBeatStore((state) => state.setVolume);
+  const toggleMuted = useBeatStore((state) => state.toggleMuted);
   const label = TRACK_LABELS[trackId];
 
   return (

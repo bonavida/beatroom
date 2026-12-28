@@ -1,4 +1,5 @@
 import { STEP_COUNT } from "@/pattern/pattern";
+import { clamp } from "@/utils/clamp";
 
 export interface GridCell {
   /** Counted from the top. */
@@ -18,8 +19,6 @@ const MOVES = new Map<string, (cell: GridCell) => GridCell>([
   ["End", ({ row }) => ({ row, step: LAST_STEP })],
 ]);
 
-const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value));
-
 /** Where a key leads from a cell, staying inside the grid. Nothing if the key does not move. */
 export const getNextCell = (
   key: string,
@@ -27,5 +26,5 @@ export const getNextCell = (
   rowCount: number,
 ): GridCell | undefined => {
   const next = MOVES.get(key)?.(cell);
-  return next && { row: clamp(next.row, rowCount - 1), step: clamp(next.step, LAST_STEP) };
+  return next && { row: clamp(next.row, 0, rowCount - 1), step: clamp(next.step, 0, LAST_STEP) };
 };

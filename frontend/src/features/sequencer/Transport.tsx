@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { MAX_SWING, MAX_TEMPO, MIN_SWING, MIN_TEMPO } from "@/pattern/pattern";
-import { useSequencerStore } from "./store";
+import { useBeatStore } from "@/store/beatStore";
 
 const PLAY_ICON = "M3 1l12 7-12 7z";
 const STOP_ICON = "M2 2h12v12H2z";
@@ -16,8 +16,8 @@ const getSwingLabel = (swing: number) => {
 };
 
 const PlayButton = () => {
-  const isPlaying = useSequencerStore((state) => state.isPlaying);
-  const togglePlaying = useSequencerStore((state) => state.togglePlaying);
+  const isPlaying = useBeatStore((state) => state.isPlaying);
+  const togglePlaying = useBeatStore((state) => state.togglePlaying);
 
   return (
     <button
@@ -34,8 +34,8 @@ const PlayButton = () => {
 };
 
 const TempoSlider = () => {
-  const tempo = useSequencerStore(({ pattern }) => pattern.tempo);
-  const setTempo = useSequencerStore((state) => state.setTempo);
+  const tempo = useBeatStore(({ pattern }) => pattern.tempo);
+  const setTempo = useBeatStore((state) => state.setTempo);
 
   return (
     <label className="flex max-w-75 min-w-0 flex-1 items-center gap-2.5 font-semibold">
@@ -57,8 +57,8 @@ const TempoSlider = () => {
 };
 
 const SwingSlider = () => {
-  const swing = useSequencerStore(({ pattern }) => pattern.swing);
-  const setSwing = useSequencerStore((state) => state.setSwing);
+  const swing = useBeatStore(({ pattern }) => pattern.swing);
+  const setSwing = useBeatStore((state) => state.setSwing);
   const label = getSwingLabel(swing);
 
   return (
@@ -82,9 +82,9 @@ const SwingSlider = () => {
 };
 
 const ClearButton = () => {
-  const canUndo = useSequencerStore((state) => state.patternBeforeClear !== undefined);
-  const clear = useSequencerStore((state) => state.clear);
-  const undoClear = useSequencerStore((state) => state.undoClear);
+  const canUndo = useBeatStore((state) => state.patternBeforeClear !== undefined);
+  const clear = useBeatStore((state) => state.clear);
+  const undoClear = useBeatStore((state) => state.undoClear);
 
   return (
     <button

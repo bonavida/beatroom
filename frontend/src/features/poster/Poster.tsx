@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { useSequencerStore } from "@/features/sequencer/store";
 import { STEP_COUNT } from "@/pattern/pattern";
+import { useBeatStore } from "@/store/beatStore";
 import {
   type BassBar,
   getBassBars,
@@ -83,7 +83,7 @@ interface FlashProps {
 
 /** Lights up what is being heard. On its own, so the rest of the poster is not drawn at every step. */
 const Flash = ({ shapes, bars }: FlashProps) => {
-  const currentStep = useSequencerStore((state) => state.currentStep);
+  const currentStep = useBeatStore((state) => state.currentStep);
 
   return (
     <>
@@ -107,7 +107,7 @@ const Flash = ({ shapes, bars }: FlashProps) => {
 
 /** Hidden from assistive technology, because the grid already holds the same information. */
 export const Poster = (): ReactNode => {
-  const pattern = useSequencerStore((state) => state.pattern);
+  const pattern = useBeatStore((state) => state.pattern);
   const bars = getBassBars(pattern);
   const drums = getDrumShapes(pattern);
   const dots = getLeadDots(pattern);
