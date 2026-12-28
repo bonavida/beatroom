@@ -119,7 +119,8 @@ phase 6.
 
 ### Interface
 
-- A Zustand store holds the pattern and whether it is playing. The engine subscribes to it.
+- A Zustand store holds the pattern and whether it is playing. The engine reads the pattern at every
+  step, so it needs no notifications.
 - The step being played changes many times a second, so it is kept out of the pattern and only the
   affected column renders again.
 - The API status leaves the page until phase 3, because the public demo has no backend yet.

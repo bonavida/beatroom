@@ -2,7 +2,8 @@
 
 A step sequencer for making beats together, in real time, in the browser.
 
-> **Status:** early development. You can already make a beat; saving it and playing with others come later.
+> **Status:** early development. You can already make a beat, and it is still there when you come back.
+> Sharing it and playing with others come later.
 > See the [roadmap](docs/roadmap.md).
 
 ## Stack

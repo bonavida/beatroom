@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { AudioEngine } from "@/audio/engine";
 import { Sequencer } from "@/features/sequencer/Sequencer";
@@ -25,6 +25,18 @@ const getSlider = (name: string) => screen.getByRole("slider", { name });
 const click = (name: string) => fireEvent.click(getButton(name));
 const countActiveSteps = () =>
   screen.getAllByRole("button", { name: /, step \d+$/, pressed: true }).length;
+
+/** Loads the modules again, as opening the page does. Only the storage is kept. */
+const visitAgain = async () => {
+  cleanup();
+  vi.resetModules();
+  const { Sequencer: NewSequencer } = await import("@/features/sequencer/Sequencer");
+  render(<NewSequencer />);
+};
+
+const blockStorage = () => {
+  throw new DOMException("Blocked", "SecurityError");
+};
 
 describe("steps", () => {
   test("a click turns a step on, and another turns it off", () => {
@@ -100,6 +112,43 @@ describe("clear", () => {
 
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
     expect(countActiveSteps()).toBe(1);
+  });
+});
+
+describe("the next visit", () => {
+  test("finds the beat as it was", async () => {
+    click("Clear");
+    click("Low tom, step 3");
+    fireEvent.change(getSlider("Tempo"), { target: { value: "140" } });
+    await visitAgain();
+
+    expect(countActiveSteps()).toBe(1);
+    expect(getButton("Low tom, step 3")).toHaveAttribute("aria-pressed", "true");
+    expect(getSlider("Tempo")).toHaveValue("140");
+  });
+
+  test.each(["{", '{"version":99}'])(
+    "starts with the example if the draft is %s",
+    async (draft) => {
+      const exampleSteps = countActiveSteps();
+      click("Clear");
+      localStorage.setItem("beatroom:draft", draft);
+      await visitAgain();
+
+      expect(countActiveSteps()).toBe(exampleSteps);
+    },
+  );
+
+  test("still works when storage is blocked", async () => {
+    const spies = [
+      vi.spyOn(Storage.prototype, "getItem").mockImplementation(blockStorage),
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(blockStorage),
+    ];
+    await visitAgain();
+    click("Kick, step 2");
+
+    expect(getButton("Kick, step 2")).toHaveAttribute("aria-pressed", "true");
+    spies.forEach((spy) => spy.mockRestore());
   });
 });
 

@@ -12,6 +12,7 @@ import {
   toggleStep,
   type TrackId,
 } from "@/pattern/pattern";
+import { loadDraft, saveDraft } from "./draft";
 
 interface SequencerState {
   pattern: Pattern;
@@ -42,7 +43,7 @@ export const useSequencerStore = create<SequencerState & SequencerActions>()((se
     set(({ pattern }) => ({ pattern: change(pattern), patternBeforeClear: undefined }));
 
   return {
-    pattern: createExamplePattern(),
+    pattern: loadDraft() ?? createExamplePattern(),
     isPlaying: false,
 
     toggleStep: (trackId, step) => {
@@ -79,4 +80,8 @@ export const useSequencerStore = create<SequencerState & SequencerActions>()((se
       if (currentStep !== get().currentStep) set({ currentStep });
     },
   };
+});
+
+useSequencerStore.subscribe(({ pattern }, previous) => {
+  if (pattern !== previous.pattern) saveDraft(pattern);
 });
