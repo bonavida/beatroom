@@ -1,0 +1,29 @@
+# How AI is used in this project
+
+This project is built with [Claude Code](https://claude.com/claude-code). This page records how that
+works in practice, with real cases only, including the ones that went wrong.
+
+## Process
+
+1. Each phase has a scope and exit criteria in the [roadmap](roadmap.md) before any code is written.
+2. Claude proposes an approach, which is questioned and corrected before it is built.
+3. Automated checks run on every change: formatting, lint, types, tests and build.
+4. Significant choices are recorded in [decisions](decisions/).
+5. When a mistake could happen again, a rule goes into [`CLAUDE.md`](../CLAUDE.md).
+
+## Log
+
+### Phase 0: choosing the backend
+
+Claude suggested Node with Fastify. It was replaced with Python and FastAPI.
+See [decision 1](decisions/0001-stack.md).
+
+### Phase 0: TypeScript 5.9 or 7
+
+Claude decided to use TypeScript 5.9 in the whole project, because the API type generator does not
+support version 7. Asked why, it tested the alternative and found that only the generator needed the
+older version. The frontend uses TypeScript 7, and the generator is isolated.
+
+**Lesson:** a conflict in one tool was treated as a constraint on the whole project. `CLAUDE.md` now
+asks to check whether a conflict can be isolated first. See
+[decision 2](decisions/0002-isolated-api-type-generator.md).

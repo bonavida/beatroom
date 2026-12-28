@@ -1,0 +1,58 @@
+# Beatroom
+
+A step sequencer for making beats together, in real time, in the browser.
+
+> **Status:** early development. The project foundation is in place; the sequencer comes next.
+> See the [roadmap](docs/roadmap.md).
+
+## Stack
+
+- **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Docker Compose, GitHub Actions
+
+## Run it
+
+You need Docker with Compose.
+
+```bash
+docker compose up --build
+```
+
+- App: <http://localhost:5173>
+- API docs: <http://localhost:8000/docs>
+
+## Develop
+
+To run the checks on your machine you also need [uv](https://docs.astral.sh/uv/), Node.js 22
+(22.22.2 or later) and Make.
+
+| Command          | What it does                                                          |
+| ---------------- | --------------------------------------------------------------------- |
+| `make dev`       | Starts the database, API and frontend, reloading on source changes    |
+| `make install`   | Installs dependencies on your machine                                 |
+| `make check`     | Runs formatting, lint, types, tests and build (needs the database)    |
+| `make format`    | Formats the code                                                      |
+| `make api-types` | Regenerates the OpenAPI schema and frontend types after an API change |
+
+To start only the database: `docker compose up -d db`.
+
+## Technical decisions
+
+| Choice                               | Why                                                          | Rejected                                     |
+| ------------------------------------ | ------------------------------------------------------------ | -------------------------------------------- |
+| FastAPI                              | WebSocket support, and an OpenAPI schema for typed clients   | Node with Fastify                            |
+| React with Vite                      | The app runs almost entirely in the browser                  | Next.js: a second server with little benefit |
+| Types generated from OpenAPI         | CI catches API changes that the frontend has not picked up   | Types written by hand                        |
+| Type generator in a separate package | It needs TypeScript 5, while the frontend stays on version 7 | TypeScript 5 everywhere                      |
+
+The full reasoning is in [docs/decisions](docs/decisions/).
+
+## Documentation
+
+- [Roadmap](docs/roadmap.md)
+- [How AI is used in this project](docs/ai-workflow.md)
+
+## License
+
+[MIT](LICENSE)
