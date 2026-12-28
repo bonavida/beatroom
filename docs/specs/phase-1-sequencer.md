@@ -14,9 +14,26 @@ any instructions, and it is still there when they come back.
 
 - 6 tracks of 16 steps: kick, snare, clap, closed hat, open hat and low tom.
 - Clicking or tapping a step turns it on or off. Turning a step on while stopped previews its sound.
-- Steps are grouped in fours, and the step being played is highlighted.
+- Steps are grouped in fours, with the beats numbered 1 to 4, and the step being played is highlighted.
 - The first visit starts with an example beat, so pressing play is never silent.
 - _Clear_ empties the grid and offers _Undo_ until the next change.
+
+### Poster
+
+- The beat prints its own poster, which changes with every edit. Each instrument has its own shape, in one
+  of two inks that mix where they overlap.
+- Volume changes the size of a shape and tempo changes the tilt of the composition, so similar beats still
+  give different posters. A muted track is not printed.
+- Each poster has a number derived from the pattern: the same beat always gives the same number.
+- Shapes flash when they sound.
+- The grid is where the work happens, so it comes first: on a 1280 × 720 screen, the poster, the controls
+  and the whole grid are visible without scrolling.
+- The poster is decorative for assistive technology, because the grid already holds the same information.
+
+### Themes
+
+- Three themes: Light, Dark and Yellow. The first visit follows the light or dark setting of the device.
+- A choice made in the app is remembered, and is applied before the first paint so the page does not flash.
 
 ### Playback
 
@@ -77,6 +94,22 @@ The engine lives in `src/audio` and does not import React.
 - **Highlight:** the grid follows the audio clock rather than the timer, so sound and image stay together.
 - The audio context is created on the first click, because browsers block sound before that.
 
+### Visual design
+
+Type is Jost, served by the app itself. Each theme is a set of CSS variables with the same names, so
+components never mention a color, and adding a theme means adding one set.
+
+| Theme  | Background | Ink A     | Ink B     | Text      | Empty step |
+| ------ | ---------- | --------- | --------- | --------- | ---------- |
+| Light  | `#ffffff`  | `#0a66f0` | `#ee2a7b` | `#15131a` | `#efedf2`  |
+| Dark   | `#101a52`  | `#ffdc3d` | `#ff7ab2` | `#ffffff` | `#21307d`  |
+| Yellow | `#ffd60a`  | `#1f3bff` | `#ff3b6b` | `#14110a` | `#ffffff`  |
+
+Text has a contrast of at least 4.5:1 on the background, and inks at least 3:1 on an empty step.
+
+The poster is an SVG drawn from the pattern by a pure function, so the same drawing can be exported in
+phase 4.
+
 ### Interface
 
 - A Zustand store holds the pattern and whether it is playing. The engine subscribes to it.
@@ -86,11 +119,11 @@ The engine lives in `src/audio` and does not import React.
 
 ## Tests
 
-| Level       | Cases                                                                                                            |
-| ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| Unit        | Step times; tempo change while playing; loop from step 16 to 1; late wake-ups; pattern changes; draft validation |
-| Integration | Toggling steps with mouse and keyboard; mute and volume; clear and undo; damaged draft                           |
-| End-to-end  | One flow: create a pattern, play it, see the highlight move, stop, reload and find the pattern there             |
+| Level       | Cases                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit        | Step times; tempo change while playing; loop from step 16 to 1; late wake-ups; pattern changes; draft validation; poster shapes and number |
+| Integration | Toggling steps with mouse and keyboard; mute and volume; clear and undo; damaged draft; theme choice                                       |
+| End-to-end  | One flow: create a pattern, play it, see the highlight move, stop, reload and find the pattern there                                       |
 
 The scheduler takes its clock and its timer as arguments, so unit tests control time and need no real
 audio. Before the release, timing is also measured in a real browser while editing and changing tempo.
@@ -101,10 +134,12 @@ Each item is one pull request:
 
 1. Pattern model and example beat.
 2. Scheduler and sounds.
-3. Grid and controls, playing sound.
-4. Draft, keyboard support and phone layout.
-5. End-to-end test in CI, public demo, README with GIF, and release.
+3. Grid and controls with the three themes, playing sound.
+4. Poster.
+5. Draft, keyboard support and phone layout.
+6. End-to-end test in CI, public demo, README with GIF, and release.
 
 ## Out of scope
 
 Accounts, sharing, recording, uploading sounds, swing, several patterns or songs, and more than 16 steps.
+Editing on the poster, painting steps by dragging and downloading the poster come in phase 4.

@@ -44,6 +44,7 @@ Details in the [phase 1 spec](specs/phase-1-sequencer.md).
 - A 16-step grid with 4 to 6 sounds.
 - Play, stop, tempo, and volume and mute per track.
 - An audio engine separate from React, scheduling ahead on the Web Audio clock.
+- A poster drawn from the beat, and three themes: Light, Dark and Yellow.
 - A draft saved in the browser.
 - Keyboard support and a layout that works on phones.
 - A public demo on Vercel, frontend only, with its link and a GIF at the top of the README.
@@ -100,7 +101,8 @@ built.
 
 **Scope**
 
-- WAV export.
+- WAV export, and download of the poster as an image.
+- Editing on the poster itself, and painting several steps by dragging, with mouse and touch.
 - A review of accessibility, performance, errors and empty states.
 - Rate limiting on sensitive routes, and structured logs.
 - Final README review: demo, GIF, architecture diagram and technical decisions.
