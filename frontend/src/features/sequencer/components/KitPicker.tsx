@@ -1,13 +1,7 @@
 import type { ReactNode } from "react";
 import { OptionPicker } from "@/components/OptionPicker";
-import type { KitId } from "@/pattern/pattern";
+import { KIT_LABELS } from "@/features/sequencer/constants";
 import { useBeatStore } from "@/store/beatStore";
-
-const KIT_LABELS: Readonly<Record<KitId, string>> = {
-  classic: "Classic",
-  funk: "Funk",
-  lofi: "Lo-fi",
-};
 
 export const KitPicker = (): ReactNode => {
   const kit = useBeatStore(({ pattern }) => pattern.kit);

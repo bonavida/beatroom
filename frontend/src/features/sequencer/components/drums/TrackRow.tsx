@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
+import { MixControls } from "@/features/sequencer/components/grid/MixControls";
+import { StepButton } from "@/features/sequencer/components/grid/StepButton";
+import { BEATS, TRACK_LABELS } from "@/features/sequencer/constants";
+import type { CellProps } from "@/features/sequencer/types";
 import type { TrackId } from "@/pattern/pattern";
 import { useBeatStore } from "@/store/beatStore";
-import { BEATS } from "./beats";
-import { MixControls } from "./MixControls";
-import { StepButton } from "./StepButton";
-import { TRACK_LABELS } from "./tracks";
 import { TrackShape } from "./TrackShape";
-import type { CellProps } from "./useGridNavigation";
 
 interface TrackRowProps {
   trackId: TrackId;

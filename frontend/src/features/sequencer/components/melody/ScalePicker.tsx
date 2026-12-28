@@ -1,13 +1,7 @@
 import type { ReactNode } from "react";
 import { OptionPicker } from "@/components/OptionPicker";
-import type { ScaleId } from "@/pattern/scales";
+import { SCALE_LABELS } from "@/features/sequencer/constants";
 import { useBeatStore } from "@/store/beatStore";
-
-const SCALE_LABELS: Readonly<Record<ScaleId, string>> = {
-  minor: "Minor",
-  major: "Major",
-  japanese: "Japanese",
-};
 
 export const ScalePicker = (): ReactNode => {
   const scale = useBeatStore(({ pattern }) => pattern.scale);

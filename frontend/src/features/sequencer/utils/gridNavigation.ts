@@ -1,13 +1,6 @@
-import { STEP_COUNT } from "@/pattern/pattern";
+import { LAST_STEP } from "@/features/sequencer/constants";
+import type { GridCell } from "@/features/sequencer/types";
 import { clamp } from "@/utils/clamp";
-
-export interface GridCell {
-  /** Counted from the top. */
-  row: number;
-  step: number;
-}
-
-const LAST_STEP = STEP_COUNT - 1;
 
 /** Without limits: a cell may end up outside the grid. */
 const MOVES = new Map<string, (cell: GridCell) => GridCell>([

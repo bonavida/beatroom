@@ -1,13 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { getTabId, type Section, SECTION_LABELS, SECTION_PANEL_ID, SECTIONS } from "./sections";
-
-/** Which tab a key leads to, given the position of the current one. After the last comes the first. */
-const MOVES = new Map<string, (index: number) => number>([
-  ["ArrowLeft", (index) => index - 1],
-  ["ArrowRight", (index) => (index + 1) % SECTIONS.length],
-  ["Home", () => 0],
-  ["End", () => -1],
-]);
+import { SECTION_LABELS, SECTION_PANEL_ID, SECTIONS } from "@/features/sequencer/constants";
+import type { Section } from "@/features/sequencer/types";
+import { getNextSection, getTabId } from "@/features/sequencer/utils/sections";
 
 interface SectionTabsProps {
   selected: Section;
@@ -18,8 +12,7 @@ export const SectionTabs = ({ selected, onSelect }: SectionTabsProps): ReactNode
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
-    const nextIndex = MOVES.get(event.key)?.(SECTIONS.indexOf(selected));
-    const section = nextIndex === undefined ? undefined : SECTIONS.at(nextIndex);
+    const section = getNextSection(event.key, selected);
     if (!section) return;
 
     event.preventDefault();

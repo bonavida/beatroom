@@ -1,13 +1,15 @@
 import { type CSSProperties, type ReactNode, useState } from "react";
+import { StepGrid } from "@/features/sequencer/components/drums/StepGrid";
+import { MelodyEditor } from "@/features/sequencer/components/melody/MelodyEditor";
+import { Transport } from "@/features/sequencer/components/transport/Transport";
+import { SECTION_PANEL_ID } from "@/features/sequencer/constants";
+import type { Section } from "@/features/sequencer/types";
+import { getBeatColumns } from "@/features/sequencer/utils/beats";
+import { getTabId } from "@/features/sequencer/utils/sections";
 import { useBeatStore } from "@/store/beatStore";
 import { usePlayhead } from "@/store/usePlayhead";
-import { getBeatColumns } from "./beats";
 import { KitPicker } from "./KitPicker";
-import { MelodyEditor } from "./MelodyEditor";
-import { getTabId, type Section, SECTION_PANEL_ID } from "./sections";
 import { SectionTabs } from "./SectionTabs";
-import { StepGrid } from "./StepGrid";
-import { Transport } from "./Transport";
 
 export const Sequencer = (): ReactNode => {
   const [section, setSection] = useState<Section>("drums");

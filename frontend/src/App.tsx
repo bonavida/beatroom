@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Wordmark } from "@/components/Wordmark";
 import { Poster } from "@/features/poster/Poster";
 import { PosterNumber } from "@/features/poster/PosterNumber";
-import { Sequencer } from "@/features/sequencer/Sequencer";
+import { Sequencer } from "@/features/sequencer/components/Sequencer";
 import { ThemePicker } from "@/features/theme/ThemePicker";
 
 export const App = (): ReactNode => (
