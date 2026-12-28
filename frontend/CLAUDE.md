@@ -8,6 +8,7 @@ Use pnpm. Rules marked with ✓ are checked by Oxlint or TypeScript.
 - `src/pattern/` and `src/audio/` never import React or features. ✓
 - Import with `@/` across folders and `./` within one. ✓ No `index.ts` files that re-export. ✓
 - camelCase for modules, PascalCase for components, `useX` for hooks. ✓ (casing)
+- Two modules in a folder never differ only in case, because macOS and Windows confuse them. ✓ (`make check-names`)
 - Tests go in a `__tests__` folder inside the folder they cover, named after the file they test.
 
 ## Code

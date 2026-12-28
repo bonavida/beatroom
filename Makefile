@@ -1,4 +1,4 @@
-.PHONY: dev install check check-backend check-frontend e2e format api-types
+.PHONY: dev install check check-backend check-frontend check-names e2e format api-types
 
 dev: ## Start the database, API and frontend
 	docker compose up --build
@@ -16,7 +16,11 @@ check-backend: ## Needs the database: docker compose up -d db
 	cd backend && uv run mypy
 	cd backend && uv run pytest
 
-check-frontend:
+check-names: ## macOS and Windows open the wrong module if two names differ only in case
+	@! git ls-files 'frontend/src/*.ts' 'frontend/src/*.tsx' | sed -E 's/\.tsx?$$//' \
+		| tr '[:upper:]' '[:lower:]' | sort | uniq -d | grep .
+
+check-frontend: check-names
 	cd frontend && pnpm run format:check
 	cd frontend && pnpm run lint
 	cd frontend && pnpm run typecheck
