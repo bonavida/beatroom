@@ -1,1 +1,94 @@
 @import "tailwindcss";
+@import "@fontsource-variable/jost";
+
+/* Components only use these names, so a new theme is one more block of values. */
+:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --ink-a: #0a66f0;
+  --ink-b: #ee2a7b;
+  --content: #15131a;
+  --empty: #efedf2;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #101a52;
+  --ink-a: #ffdc3d;
+  --ink-b: #ff7ab2;
+  --content: #ffffff;
+  --empty: #21307d;
+}
+
+[data-theme="yellow"] {
+  --ground: #ffd60a;
+  --ink-a: #1f3bff;
+  --ink-b: #ff3b6b;
+  --content: #14110a;
+  --empty: #ffffff;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ink-a: var(--ink-a);
+  --color-ink-b: var(--ink-b);
+  --color-content: var(--content);
+  --color-empty: var(--empty);
+  --font-sans: "Jost Variable", Futura, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--content);
+  }
+
+  button,
+  label,
+  input[type="range"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--content);
+    outline-offset: 2px;
+  }
+
+  /* Browsers only let a slider be restyled through their own pseudo-elements. */
+  input[type="range"] {
+    appearance: none;
+    height: 1.75rem;
+    background: none;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: currentColor;
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: currentColor;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    background: var(--ground);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    background: var(--ground);
+  }
+}
