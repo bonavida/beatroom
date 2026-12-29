@@ -8,16 +8,20 @@ interface PrintedShapeProps {
   className: string;
 }
 
-/** Its size follows the height of the poster, so steps spread or overlap but shapes are never distorted. */
+/**
+ * Its size follows the height of the poster, so steps spread or overlap but shapes are never distorted.
+ * The width only has to be larger than that of the box, which otherwise would limit the size.
+ */
 export const PrintedShape = ({
   shape: { path, step, y, scale },
   className,
 }: PrintedShapeProps): ReactNode => (
   <svg
     x={getCenter(step)}
-    width={1}
+    width="100%"
     height="100%"
     viewBox={`0 0 1 ${POSTER_HEIGHT}`}
+    preserveAspectRatio="xMinYMid"
     overflow="visible"
     className={className}
   >
