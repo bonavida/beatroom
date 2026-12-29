@@ -3,11 +3,14 @@ from fastapi.responses import JSONResponse
 
 from app.auth.errors import InvalidCredentials, NotSignedIn, TooManyAttempts, UsernameTaken
 from app.core.errors import DomainError, ErrorResponse
+from app.projects.errors import ProjectNotFound, TooManyProjects
 
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
     InvalidCredentials: status.HTTP_401_UNAUTHORIZED,
     NotSignedIn: status.HTTP_401_UNAUTHORIZED,
+    ProjectNotFound: status.HTTP_404_NOT_FOUND,
     TooManyAttempts: status.HTTP_429_TOO_MANY_REQUESTS,
+    TooManyProjects: status.HTTP_409_CONFLICT,
     UsernameTaken: status.HTTP_409_CONFLICT,
 }
 

@@ -3,7 +3,9 @@ import asyncio
 from alembic import context
 from sqlalchemy import Connection
 
-import app.auth.models  # noqa: F401  (adds its tables to the metadata)
+# Importing the models adds their tables to the metadata.
+import app.auth.models
+import app.projects.models  # noqa: F401
 from app.core.config import Settings
 from app.core.db import Base, create_engine
 
