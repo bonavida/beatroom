@@ -16,13 +16,15 @@ a predictable place for each piece of code before that happens.
   `constants.ts`. Props stay next to their component, because nothing else uses them.
 - **Frontend features never import each other.** What several need, such as the store of the beat, goes in a
   shared folder. Oxlint enforces it.
+- **Pages put features together**, in `src/pages`. A page can use any feature, and no feature knows the pages.
 - **Pattern and audio stay outside the features**, in `src/pattern` and `src/audio`. Several features use
   them, and they do not depend on React. Oxlint enforces it.
 - **Backend services are functions that use SQLAlchemy directly.** Routers only deal with HTTP. Services
   raise domain errors, which are turned into responses in one place.
 - **Components reach the API through hooks** built with TanStack Query, in the `api.ts` file of each
   feature. The hooks use the client typed from the OpenAPI schema.
-- **TanStack Router** will handle routes from phase 3, when there is more than one page.
+- **TanStack Router** handles the pages, with all the routes in `src/router.ts`. Its option of taking routes
+  from the names of the files needs a generator, which is not worth it for a few pages.
 
 | State                        | Lives in       |
 | ---------------------------- | -------------- |

@@ -5,6 +5,7 @@ Use pnpm. Rules marked with ✓ are checked by Oxlint or TypeScript.
 ## Structure
 
 - `src/features/<feature>/` has `components/`, `hooks/`, `utils/`, `types.ts` and `constants.ts`, each only when needed. Group components in subfolders when there are many.
+- `src/pages/` has one component per page, which puts features together, and `src/router.ts` gives each one its address. Every page calls `usePageTitle` and has an `h1` with `tabIndex={-1}`, which takes the focus after a navigation. What only pages share goes in `src/pages/components/` and `src/pages/hooks/`.
 - Features never import each other. ✓ What they share goes in `src/store/`, `src/components/` or `src/utils/`, which never import features. ✓ A new feature needs its own override in `.oxlintrc.json`.
 - `src/pattern/` and `src/audio/` never import React, the store or features. ✓
 - In `src/audio/`, `playback/` decides what sounds and when, `sound/` makes it, and `kits/` has one file per kit.

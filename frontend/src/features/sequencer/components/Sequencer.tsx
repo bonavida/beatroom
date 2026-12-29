@@ -3,6 +3,7 @@ import { StepGrid } from "@/features/sequencer/components/drums/StepGrid";
 import { MelodyEditor } from "@/features/sequencer/components/melody/MelodyEditor";
 import { Transport } from "@/features/sequencer/components/transport/Transport";
 import { SECTION_PANEL_ID } from "@/features/sequencer/constants";
+import { useStopOnLeave } from "@/features/sequencer/hooks/useStopOnLeave";
 import type { Section } from "@/features/sequencer/types";
 import { getBeatColumns } from "@/features/sequencer/utils/beats";
 import { getTabId } from "@/features/sequencer/utils/sections";
@@ -15,6 +16,7 @@ export const Sequencer = (): ReactNode => {
   const [section, setSection] = useState<Section>("drums");
   const swing = useBeatStore(({ pattern }) => pattern.swing);
   usePlayhead();
+  useStopOnLeave();
 
   return (
     <section aria-label="Sequencer" className="grid gap-3">

@@ -4,6 +4,7 @@
     {
       "source": "/api/:path*",
       "destination": "https://p01--api--qnwjzm2w4fqg.code.run/api/:path*"
-    }
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

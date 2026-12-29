@@ -330,6 +330,15 @@ describe("playback", () => {
     expect(getButton("Play")).toBeInTheDocument();
   });
 
+  test("stops when going to another page", () => {
+    click("Play");
+
+    cleanup();
+
+    expect(engine.stop).toHaveBeenCalledOnce();
+    expect(useBeatStore.getState().isPlaying).toBe(false);
+  });
+
   test("highlights the step being heard on every track, until it stops", () => {
     engine.getCurrentStep.mockReturnValue(4);
     click("Play");
