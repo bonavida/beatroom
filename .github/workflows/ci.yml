@@ -33,6 +33,11 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: cd backend && uv sync --locked
       - run: make check-backend
+      - name: The production image starts and reaches the database
+        run: |
+          docker build --tag beatroom-api backend
+          docker run --detach --network host beatroom-api
+          curl --fail --silent --retry 20 --retry-delay 1 --retry-connrefused localhost:8000/api/health
 
   frontend:
     runs-on: ubuntu-latest
