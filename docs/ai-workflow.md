@@ -65,3 +65,26 @@ but once the reason was explained, the author chose to keep it.
 
 **Lesson:** a sentence in a spec can be approved without being pictured. Changes in how the interface
 behaves are better shown working than described.
+
+### Phase 3: a region that was not there
+
+Claude planned to host the API in Frankfurt, next to the database. When the author opened the form to create
+the service, the free plan only offered London. The numbers were still good enough, so the plan changed
+instead of the service. See [decision 3](decisions/0003-hosting.md).
+
+**Lesson:** what a provider offers is confirmed on its own screens before a plan depends on it.
+
+### Phase 3: the screens before the code
+
+Before building the pages, Claude made a clickable prototype of all eight. The author moved the logo so that
+it is always in the same place, which left room for the name of the beat as the title of the page. Changing
+it took minutes, because nothing was built on top yet.
+
+### Phase 3: tests that pass for the wrong reason
+
+Claude breaks the important parts of the code on purpose, and checks that a test fails. That is how it found
+that a test for the order of the projects passed by luck. When saving was built, 5 of 24 faults went
+unnoticed. One of them would have let the draft overwrite a beat that was already closed. The code was right, but nothing
+would have warned about breaking it later. One of the tests added for them found a real error.
+
+**Lesson:** tests written together with the code tend to confirm it. Breaking the code shows what they miss.
