@@ -14,8 +14,10 @@ import {
 } from "@/pattern/editPattern";
 import { createExamplePattern } from "@/pattern/example";
 import type { Pattern } from "@/pattern/types";
-import { loadDraft, saveDraft } from "./draft";
+import { loadDraft, loadDraftName, saveDraft, saveDraftName } from "./draft";
 import type { BeatActions, BeatState } from "./types";
+
+const getDraft = ({ draft, pattern }: BeatState) => draft ?? pattern;
 
 export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
   const engine = createAudioEngine(() => get().pattern);
@@ -26,6 +28,7 @@ export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
   return {
     pattern: loadDraft() ?? createExamplePattern(),
     isPlaying: false,
+    draftName: loadDraftName(),
 
     toggleStep: (trackId, step) => {
       edit((pattern) => toggleStep(pattern, trackId, step));
@@ -68,9 +71,30 @@ export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
       const currentStep = engine.getCurrentStep();
       if (currentStep !== get().currentStep) set({ currentStep });
     },
+
+    openProject: (project) =>
+      set((state) => ({
+        pattern: project,
+        patternBeforeClear: undefined,
+        draft: getDraft(state),
+      })),
+    openDraft: () =>
+      set((state) => ({
+        pattern: getDraft(state),
+        patternBeforeClear: undefined,
+        draft: undefined,
+      })),
+    setDraftName: (draftName) => set({ draftName }),
+    replaceDraft: () =>
+      set(({ draft }) => ({
+        [draft ? "draft" : "pattern"]: createExamplePattern(),
+        draftName: "",
+      })),
   };
 });
 
-useBeatStore.subscribe(({ pattern }, previous) => {
-  if (pattern !== previous.pattern) saveDraft(pattern);
+// A project is saved by its page.
+useBeatStore.subscribe((state, previous) => {
+  if (getDraft(state) !== getDraft(previous)) saveDraft(getDraft(state));
+  if (state.draftName !== previous.draftName) saveDraftName(state.draftName);
 });

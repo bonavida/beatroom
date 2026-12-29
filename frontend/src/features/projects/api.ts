@@ -1,0 +1,101 @@
+import {
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  type UseMutationResult,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { api } from "@/api/client";
+import { checkDone, getData } from "@/api/request";
+import type { components } from "@/api/schema";
+import type { Pattern } from "@/pattern/types";
+import { PROJECTS_STALE_TIME, SAVE_TIMEOUT } from "./constants";
+import type { NewProject, Project, ProjectChanges } from "./types";
+
+// oxlint-disable-next-line typescript/explicit-module-boundary-types -- the inferred type has the data
+export const projectsQuery = () =>
+  queryOptions({
+    queryKey: ["projects"],
+    queryFn: async () => getData(await api.GET("/api/projects")),
+    staleTime: PROJECTS_STALE_TIME,
+  });
+
+// oxlint-disable-next-line typescript/explicit-module-boundary-types -- the inferred type has the data
+export const projectQuery = (projectId: string) =>
+  queryOptions({
+    queryKey: ["project", projectId],
+    queryFn: async () =>
+      getData(
+        await api.GET("/api/projects/{project_id}", {
+          params: { path: { project_id: projectId } },
+        }),
+      ),
+    staleTime: PROJECTS_STALE_TIME,
+  });
+
+/** The same data. The generated type only differs in that its lists could be changed. */
+const toBody = (pattern: Pattern) => pattern as components["schemas"]["Pattern"];
+
+/** Every change makes a project the last edited, which is the first of the list. */
+const remember = (queryClient: QueryClient, project: Project) => {
+  queryClient.setQueryData(projectQuery(project.id).queryKey, project);
+  queryClient.setQueryData(
+    projectsQuery().queryKey,
+    (projects) => projects && [project, ...projects.filter(({ id }) => id !== project.id)],
+  );
+};
+
+export const createProject = async (
+  queryClient: QueryClient,
+  { name, pattern }: NewProject,
+): Promise<Project> => {
+  const project = getData(
+    await api.POST("/api/projects", { body: { name, pattern: toBody(pattern) } }),
+  );
+  remember(queryClient, project);
+  return project;
+};
+
+export const updateProject = async (
+  queryClient: QueryClient,
+  projectId: string,
+  { name, pattern }: ProjectChanges,
+): Promise<void> => {
+  const answer = await api.PATCH("/api/projects/{project_id}", {
+    params: { path: { project_id: projectId } },
+    body: { name, pattern: pattern && toBody(pattern) },
+    signal: AbortSignal.timeout(SAVE_TIMEOUT),
+    // Lets the browser finish it after the page is closed.
+    keepalive: true,
+  });
+  remember(queryClient, getData(answer));
+};
+
+export const useCreateProject = (): UseMutationResult<Project, Error, NewProject> => {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: (project) => createProject(queryClient, project) });
+};
+
+export const useRenameProject = (projectId: string): UseMutationResult<void, Error, string> => {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: (name) => updateProject(queryClient, projectId, { name }) });
+};
+
+export const useDeleteProject = (projectId: string): UseMutationResult<void, Error, void> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () =>
+      checkDone(
+        await api.DELETE("/api/projects/{project_id}", {
+          params: { path: { project_id: projectId } },
+        }),
+      ),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: projectQuery(projectId).queryKey });
+      queryClient.setQueryData(projectsQuery().queryKey, (projects) =>
+        projects?.filter(({ id }) => id !== projectId),
+      );
+    },
+  });
+};
