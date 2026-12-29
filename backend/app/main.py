@@ -5,8 +5,12 @@ from fastapi import FastAPI, Request, Response
 from fastapi.routing import APIRoute
 from starlette.middleware.base import RequestResponseEndpoint
 
+from app.auth.limiter import SignInLimiter
+from app.auth.router import router as auth_router
 from app.core.config import Settings
 from app.core.db import create_engine
+from app.core.errors import DomainError
+from app.error_handler import handle_domain_error
 from app.health.router import router as health_router
 
 
@@ -37,8 +41,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         generate_unique_id_function=operation_id,
     )
+    app.state.sign_in_limiter = SignInLimiter()
     app.middleware("http")(forbid_caching)
+    app.add_exception_handler(DomainError, handle_domain_error)
     app.include_router(health_router, prefix="/api")
+    app.include_router(auth_router, prefix="/api")
     return app
 
 
