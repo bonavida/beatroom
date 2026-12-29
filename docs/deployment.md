@@ -23,8 +23,11 @@ One combined service, which builds and runs the last stage of `backend/Dockerfil
 | Port | `8000`, HTTP, public |
 | Instances | 1 |
 | Runtime variable | `BEATROOM_DATABASE_URL`, the direct address from Neon |
+| Health check | Readiness, TCP, port `8000` |
 
-Do not add a health check on `/api/health`: it queries the database, which would never sleep.
+The container applies the pending migrations and then starts the API, which takes about 20 seconds on the
+smallest plan. The readiness check keeps the previous version answering until then. It must not use
+`/api/health`, which queries the database and would never let it sleep.
 
 ## Neon
 

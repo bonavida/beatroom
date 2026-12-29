@@ -11,7 +11,7 @@ A step sequencer for making beats together, in real time, in the browser.
 
 ## Stack
 
-- **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL
+- **Backend:** Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, Zustand, Web Audio
 - **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Playwright, Docker Compose, GitHub Actions, Vercel
 
