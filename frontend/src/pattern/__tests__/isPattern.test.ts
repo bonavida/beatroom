@@ -1,54 +1,49 @@
 import { expect, test } from "vitest";
 import { createExamplePattern } from "@/pattern/example";
 import { isPattern } from "@/pattern/isPattern";
+// oxlint-disable-next-line no-restricted-imports -- the alias does not reach the backend
+import cases from "../../../../backend/tests/projects/pattern_cases.json";
 
 const example = createExamplePattern();
-const { kick, ...tracksWithoutKick } = example.tracks;
+const { kick: _kick, ...tracksWithoutKick } = example.tracks;
 
-const withKick = (changes: object) => ({
-  ...example,
-  tracks: { ...example.tracks, kick: { ...kick, ...changes } },
-});
-
-const withBass = (changes: object) => ({
-  ...example,
-  melody: { ...example.melody, bass: { ...example.melody.bass, ...changes } },
-});
-
-const createNotes = (note: unknown) => Array.from({ length: 16 }, () => note);
+/** Replaces one value of the example, such as `tracks.kick.volume`. */
+const changePattern = (path: string, value: unknown): unknown => {
+  const keys = path.split(".");
+  const parents = keys.slice(0, -1);
+  const pattern: unknown = structuredClone(cases.pattern);
+  const target = parents.reduce<unknown>(
+    (parent, key) => Reflect.get(Object(parent), key),
+    pattern,
+  );
+  Reflect.set(Object(target), keys.at(-1) ?? "", value);
+  return pattern;
+};
 
 test("accepts a pattern that was saved as JSON", () => {
   expect(isPattern(JSON.parse(JSON.stringify(example)))).toBe(true);
 });
 
-test.each([0, 7, null])("accepts the note %s", (note) => {
-  expect(isPattern(withBass({ notes: createNotes(note) }))).toBe(true);
+// The API is tested with the same cases, so both sides accept the same patterns.
+test("accepts the example that the API accepts", () => {
+  expect(isPattern(cases.pattern)).toBe(true);
+});
+
+test.each(cases.valid)("accepts $name, like the API", ({ path, value }) => {
+  expect(isPattern(changePattern(path, value))).toBe(true);
+});
+
+test.each(cases.invalid)("rejects $name, like the API", ({ path, value }) => {
+  expect(isPattern(changePattern(path, value))).toBe(false);
 });
 
 test.each<[string, unknown]>([
   ["nothing", null],
   ["text", "pattern"],
   ["an empty object", {}],
-  ["another version", { ...example, version: 3 }],
-  ["a tempo out of range", { ...example, tempo: 1000 }],
-  ["a tempo with decimals", { ...example, tempo: 99.5 }],
-  ["a tempo that is text", { ...example, tempo: "100" }],
-  ["a swing out of range", { ...example, swing: 1.5 }],
-  ["an unknown scale", { ...example, scale: "blues" }],
-  ["an unknown kit", { ...example, kit: "jazz" }],
   ["no tracks", { ...example, tracks: null }],
-  ["a missing track", { ...example, tracks: tracksWithoutKick }],
-  ["too few steps", withKick({ steps: [true] })],
-  ["steps that are not on or off", withKick({ steps: Array.from({ length: 16 }, () => 1) })],
-  ["a volume out of range", withKick({ volume: 2 })],
-  ["a mute that is not on or off", withKick({ muted: "no" })],
-  ["no melody", { ...example, melody: undefined }],
-  ["a missing melody track", { ...example, melody: { lead: example.melody.lead } }],
-  ["too few notes", withBass({ notes: [0] })],
-  ["a note above the grid", withBass({ notes: createNotes(8) })],
-  ["a note below the grid", withBass({ notes: createNotes(-1) })],
-  ["a note between two rows", withBass({ notes: createNotes(1.5) })],
-  ["a melody volume out of range", withBass({ volume: -1 })],
+  ["a track that is not there", { ...example, tracks: tracksWithoutKick }],
+  ["a melody track that is not there", { ...example, melody: { lead: example.melody.lead } }],
 ])("rejects %s", (_, value) => {
   expect(isPattern(value)).toBe(false);
 });
