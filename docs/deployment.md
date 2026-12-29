@@ -1,0 +1,32 @@
+# Deployment
+
+Every change to `main` is published. [Decision 3](decisions/0003-hosting.md) explains why these hosts.
+
+```text
+Browser → Vercel (frontend, forwards /api) → Northflank (API) → Neon (PostgreSQL)
+```
+
+## Vercel
+
+Builds the `frontend` folder. `frontend/vercel.json` holds the address of the API.
+
+## Northflank
+
+One combined service, which builds and runs the last stage of `backend/Dockerfile`:
+
+| Setting | Value |
+|---|---|
+| Region | Europe - West |
+| Branch | `main` |
+| Build context | `/backend` |
+| Dockerfile | `/backend/Dockerfile` |
+| Port | `8000`, HTTP, public |
+| Instances | 1 |
+| Runtime variable | `BEATROOM_DATABASE_URL`, the direct address from Neon |
+
+Do not add a health check on `/api/health`: it queries the database, which would never sleep.
+
+## Neon
+
+One PostgreSQL 17 database in Frankfurt. Use the direct address, without `-pooler` in its host: the pooler can
+break the prepared statements of asyncpg.
