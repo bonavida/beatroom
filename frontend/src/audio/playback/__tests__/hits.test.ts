@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { getHits } from "@/audio/hits";
+import { getHits } from "@/audio/playback/hits";
 import { createPattern } from "@/pattern/createPattern";
 import { setKit, setMuted, setVolume, toggleStep } from "@/pattern/editPattern";
 import type { Pattern } from "@/pattern/types";
