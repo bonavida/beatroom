@@ -12,6 +12,8 @@ from app.core.db import create_engine
 from app.core.errors import DomainError
 from app.error_handler import handle_domain_error
 from app.health.router import router as health_router
+from app.projects.router import router as projects_router
+from app.projects.router import shared_router
 
 
 def operation_id(route: APIRoute) -> str:
@@ -46,6 +48,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(DomainError, handle_domain_error)
     app.include_router(health_router, prefix="/api")
     app.include_router(auth_router, prefix="/api")
+    app.include_router(projects_router, prefix="/api")
+    app.include_router(shared_router, prefix="/api")
     return app
 
 
