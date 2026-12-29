@@ -27,6 +27,7 @@ services:
     volumes:
       # Only the source is mounted; other changes need `make dev` again.
       - ./backend/app:/app/app:ro
+      - ./backend/migrations:/app/migrations:ro
     depends_on:
       db:
         condition: service_healthy
