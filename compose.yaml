@@ -17,7 +17,9 @@ services:
       retries: 15
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: development
     environment:
       BEATROOM_DATABASE_URL: postgresql+asyncpg://beatroom:beatroom@db:5432/beatroom
     ports:
