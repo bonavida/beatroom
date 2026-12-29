@@ -1,22 +1,26 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { TEXT_LINK_CLASSES } from "@/components/constants";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
 import { AccountLayout } from "./components/AccountLayout";
 import { usePageTitle } from "./hooks/usePageTitle";
+import { useSaveDraft } from "./hooks/useSaveDraft";
 
 export const SignUpPage = (): ReactNode => {
   usePageTitle("Create an account");
   const navigate = useNavigate();
+  const search = useSearch({ from: "/sign-up" });
+  const { mutateAsync: saveDraft } = useSaveDraft();
+
+  // There is an account even if saving fails. The draft is still there, and its page says what happened.
+  const keepBeat = () => saveDraft().catch(() => navigate({ to: "/" }));
 
   return (
     <AccountLayout title="Keep this beat.">
-      <SignUpForm onDone={() => void navigate({ to: "/" })} />
+      <SignUpForm onDone={keepBeat} />
       <p>
         Already have an account?{" "}
-        <Link
-          to="/sign-in"
-          className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4"
-        >
+        <Link to="/sign-in" search={search} className={TEXT_LINK_CLASSES}>
           Sign in
         </Link>
       </p>

@@ -35,6 +35,7 @@ Use pnpm. Rules marked with ✓ are checked by Oxlint or TypeScript.
 
 - Function components with typed props, no `React.FC`. Keep them small, and move reusable logic into hooks.
 - State: local first, derive instead of storing, and Context only for state that is really shared. The pattern and playback live in Zustand, because the audio engine reads them from outside React.
+- Requests throw an `ApiError` when they fail, through `getData` or `checkDone` in `src/api/request.ts`. A page that needs data loads it in its route, which also handles a missing session or project.
 - Components never call the API directly. Each feature has an `api.ts` with TanStack Query hooks, which use `src/api/client.ts` and types from the generated schema.
 - Memoize only for a measured performance problem, or when a stable reference matters.
 - Never use the index as key in lists that can reorder. ✓

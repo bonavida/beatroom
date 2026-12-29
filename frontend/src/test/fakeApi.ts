@@ -1,0 +1,91 @@
+import { vi } from "vitest";
+import type { NewProject, Project, ProjectChanges } from "@/features/projects/types";
+import { createExamplePattern } from "@/pattern/example";
+
+interface FakeApi {
+  /** Who is signed in. */
+  username: string | null;
+  projects: Project[];
+  /** What was asked, such as `PATCH /api/projects/1`, with its body. */
+  requests: { route: string; body: unknown }[];
+  /** Statuses for the routes that have to fail, or 0 for no connection. */
+  failures: Record<string, number>;
+}
+
+export const createProjectOf = (id: string, name: string): Project => ({
+  id,
+  name,
+  pattern: createExamplePattern() as Project["pattern"],
+  shareToken: null,
+  updatedAt: "2026-12-29T10:00:00Z",
+});
+
+const respond = (status: number, body?: unknown) =>
+  status === 204 ? new Response(null, { status }) : Response.json(body ?? {}, { status });
+
+const answer = (state: FakeApi, method: string, path: string, body: unknown): Response => {
+  const id = path.split("/")[3];
+  const project = state.projects.find((candidate) => candidate.id === id);
+  const others = state.projects.filter((candidate) => candidate !== project);
+
+  const routes: Record<string, () => Response> = {
+    "GET users": () => Response.json(state.username && { username: state.username }),
+    "POST users": () => {
+      state.username = (body as { username: string }).username;
+      return respond(201, { username: state.username });
+    },
+    "POST session": () => {
+      state.username = (body as { username: string }).username;
+      return respond(200, { username: state.username });
+    },
+    "DELETE session": () => {
+      state.username = null;
+      return respond(204);
+    },
+    "POST projects": () => {
+      const { name, pattern } = body as NewProject;
+      const created = {
+        ...createProjectOf(`new-${state.projects.length + 1}`, name),
+        pattern: pattern as Project["pattern"],
+      };
+      state.projects = [created, ...state.projects];
+      return respond(201, created);
+    },
+    "GET projects": () => {
+      if (!id) return respond(200, state.projects);
+      return project ? respond(200, project) : respond(404);
+    },
+    "PATCH projects": () => {
+      if (!project) return respond(404);
+      const changed = { ...project, ...(body as ProjectChanges) } as Project;
+      state.projects = [changed, ...others];
+      return respond(200, changed);
+    },
+    "DELETE projects": () => {
+      state.projects = others;
+      return respond(204);
+    },
+  };
+  const resource = path.split("/")[2];
+  if (resource === "projects" && !state.username) return respond(401);
+  return routes[`${method} ${resource}`]?.() ?? respond(404);
+};
+
+/** Takes the place of `fetch`, and behaves like the API with its data in memory. */
+export const startFakeApi = (initial: Partial<FakeApi> = {}): FakeApi => {
+  const state: FakeApi = { username: null, projects: [], requests: [], failures: {}, ...initial };
+
+  vi.stubGlobal("fetch", async (request: Request) => {
+    const path = new URL(request.url).pathname;
+    const route = `${request.method} ${path}`;
+    const text = await request.text();
+    const body: unknown = text ? JSON.parse(text) : undefined;
+    state.requests.push({ route, body });
+
+    const failure = state.failures[route];
+    if (failure === 0) throw new TypeError("Failed to fetch");
+    return failure ? respond(failure) : answer(state, request.method, path, body);
+  });
+
+  return state;
+};

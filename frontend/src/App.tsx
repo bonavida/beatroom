@@ -8,8 +8,8 @@ interface AppProps {
 }
 
 export const App = ({ history }: AppProps): ReactNode => {
-  const [router] = useState(() => createAppRouter(history));
   const [queryClient] = useState(() => new QueryClient());
+  const [router] = useState(() => createAppRouter(queryClient, history));
 
   return (
     <QueryClientProvider client={queryClient}>

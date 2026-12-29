@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { TITLE_CLASSES } from "@/components/constants";
+import { Poster } from "@/features/poster/components/Poster";
+import { PosterNumber } from "@/features/poster/components/PosterNumber";
+import { Sequencer } from "@/features/sequencer/components/Sequencer";
+import { useBeatStore } from "@/store/beatStore";
+import { TopBar } from "./TopBar";
+
+interface EditorLayoutProps {
+  link: ReactNode;
+  name: ReactNode;
+  actions: ReactNode;
+  error?: string;
+}
+
+/** The same frame for the draft and for a project, so saving the draft only changes the actions. */
+export const EditorLayout = ({ link, name, actions, error }: EditorLayoutProps): ReactNode => {
+  const pattern = useBeatStore((state) => state.pattern);
+
+  return (
+    <div className="mx-auto grid max-w-310 gap-3 px-4 py-4 text-[1.0625rem] sm:px-[3vw]">
+      <header>
+        <TopBar>{link}</TopBar>
+        <div className="flex items-end justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
+          <h1 tabIndex={-1} className={`min-w-0 flex-1 sm:-mb-[0.6rem] ${TITLE_CLASSES}`}>
+            {name}
+          </h1>
+          <div className="flex gap-x-4 gap-y-2 max-sm:items-center max-sm:justify-between sm:flex-col sm:items-end">
+            <PosterNumber />
+            {actions}
+          </div>
+        </div>
+        <div role="alert">
+          {error && <p className="bg-content text-ground mt-4 px-3.5 py-3 font-bold">{error}</p>}
+        </div>
+      </header>
+      <main className="grid gap-3">
+        <Poster pattern={pattern} className="h-[clamp(6.25rem,18vw,12.5rem)] w-full" />
+        <Sequencer />
+      </main>
+    </div>
+  );
+};
