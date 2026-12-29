@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SWING_INCREMENT } from "@/features/sequencer/constants";
 import { getSwingLabel } from "@/features/sequencer/utils/swingLabel";
-import { MAX_SWING, MIN_SWING } from "@/pattern/pattern";
+import { MAX_SWING, MIN_SWING } from "@/pattern/constants";
 import { useBeatStore } from "@/store/beatStore";
 
 export const SwingSlider = (): ReactNode => {

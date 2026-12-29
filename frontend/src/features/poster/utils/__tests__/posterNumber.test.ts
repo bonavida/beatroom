@@ -1,8 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { getPosterNumber } from "@/features/poster/utils/posterNumber";
-import { createExamplePattern } from "@/pattern/example";
 import {
-  type Pattern,
   setKit,
   setMuted,
   setScale,
@@ -11,7 +9,9 @@ import {
   setVolume,
   toggleNote,
   toggleStep,
-} from "@/pattern/pattern";
+} from "@/pattern/editPattern";
+import { createExamplePattern } from "@/pattern/example";
+import type { Pattern } from "@/pattern/types";
 
 describe("getPosterNumber", () => {
   const example = createExamplePattern();

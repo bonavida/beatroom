@@ -1,4 +1,4 @@
-import type { MelodyTrackId, TrackId } from "@/pattern/pattern";
+import type { MelodyTrackId, TrackId } from "@/pattern/types";
 
 export type Ink = "a" | "b";
 

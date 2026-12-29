@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { getNoteName } from "@/features/sequencer/utils/noteNames";
-import type { MelodyTrackId } from "@/pattern/pattern";
-import type { ScaleId } from "@/pattern/scales";
+import type { MelodyTrackId, ScaleId } from "@/pattern/types";
 
 test.each<[MelodyTrackId, ScaleId, number, string]>([
   ["bass", "minor", 0, "A1"],

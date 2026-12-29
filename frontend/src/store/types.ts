@@ -1,5 +1,4 @@
-import type { KitId, MelodyTrackId, Pattern, TrackId } from "@/pattern/pattern";
-import type { ScaleId } from "@/pattern/scales";
+import type { KitId, MelodyTrackId, Pattern, ScaleId, TrackId } from "@/pattern/types";
 
 export interface BeatState {
   pattern: Pattern;

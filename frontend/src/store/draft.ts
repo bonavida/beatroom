@@ -1,5 +1,5 @@
 import { isPattern } from "@/pattern/isPattern";
-import type { Pattern } from "@/pattern/pattern";
+import type { Pattern } from "@/pattern/types";
 import { upgradePattern } from "@/pattern/upgradePattern";
 import { DRAFT_STORAGE_KEY } from "./constants";
 

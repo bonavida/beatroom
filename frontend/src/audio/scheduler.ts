@@ -1,4 +1,4 @@
-import { STEP_COUNT } from "@/pattern/pattern";
+import { STEP_COUNT } from "@/pattern/constants";
 import { getSwingDelay } from "@/pattern/swing";
 
 /** How far ahead steps are handed to the audio clock. It has to outlast a late timer. */

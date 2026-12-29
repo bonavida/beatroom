@@ -1,5 +1,5 @@
 import { POSTER_HEIGHT } from "@/features/poster/constants";
-import { STEP_COUNT } from "@/pattern/pattern";
+import { STEP_COUNT } from "@/pattern/constants";
 
 /** Horizontally, everything sits at a percentage of the width, so the poster fills any screen. */
 export const toWidth = (steps: number): string => `${(steps / STEP_COUNT) * 100}%`;

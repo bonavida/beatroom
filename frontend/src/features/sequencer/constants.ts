@@ -1,11 +1,5 @@
-import {
-  type KitId,
-  type MelodyTrackId,
-  NOTE_COUNT,
-  STEP_COUNT,
-  type TrackId,
-} from "@/pattern/pattern";
-import type { ScaleId } from "@/pattern/scales";
+import { NOTE_COUNT, STEP_COUNT } from "@/pattern/constants";
+import type { KitId, MelodyTrackId, ScaleId, TrackId } from "@/pattern/types";
 import type { Half, Section, TrackShapeArt } from "./types";
 
 export const TRACK_LABELS: Readonly<Record<TrackId | MelodyTrackId, string>> = {

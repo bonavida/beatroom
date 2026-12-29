@@ -1,84 +1,25 @@
 import { clamp } from "@/utils/clamp";
-import type { ScaleId } from "./scales";
-
-export const STEP_COUNT = 16;
-/** Rows of the note grid. */
-export const NOTE_COUNT = 8;
-export const MIN_TEMPO = 60;
-export const MAX_TEMPO = 200;
-export const DEFAULT_TEMPO = 100;
-export const MIN_SWING = 0;
-export const MAX_SWING = 1;
-export const DEFAULT_SWING = MIN_SWING;
-export const MIN_VOLUME = 0;
-export const MAX_VOLUME = 1;
-export const DEFAULT_VOLUME = 0.8;
-
-/** Every drum track, in the order the grid shows them. */
-export const TRACK_IDS = ["kick", "snare", "clap", "closedHat", "openHat", "lowTom"] as const;
-
-export type TrackId = (typeof TRACK_IDS)[number];
-
-/** Tracks that play notes instead of hits. */
-export const MELODY_TRACK_IDS = ["bass", "lead"] as const;
-
-export type MelodyTrackId = (typeof MELODY_TRACK_IDS)[number];
-
-/** Sets of sounds for the same tracks. */
-export const KIT_IDS = ["classic", "funk", "lofi"] as const;
-
-export type KitId = (typeof KIT_IDS)[number];
-
-export const DEFAULT_KIT: KitId = "classic";
-export const DEFAULT_SCALE: ScaleId = "minor";
-
-export interface Mix {
-  readonly volume: number;
-  readonly muted: boolean;
-}
-
-export interface Track extends Mix {
-  /** Always `STEP_COUNT` long. */
-  readonly steps: readonly boolean[];
-}
-
-export interface MelodyTrack extends Mix {
-  /**
-   * Always `STEP_COUNT` long. A note is its row in the scale rather than a pitch, so changing the scale
-   * keeps the melody. A silent step is `null`, because JSON has no `undefined`.
-   */
-  readonly notes: readonly (number | null)[];
-}
-
-/** Plain data, so it can be stored and sent as JSON. Changes return a new pattern. */
-export interface Pattern {
-  readonly version: 2;
-  /** Beats per minute. */
-  readonly tempo: number;
-  /** How late every second step is, from not at all to the most there is. */
-  readonly swing: number;
-  readonly kit: KitId;
-  /** Shared by the melody tracks, so that they always fit together. */
-  readonly scale: ScaleId;
-  readonly tracks: Readonly<Record<TrackId, Track>>;
-  readonly melody: Readonly<Record<MelodyTrackId, MelodyTrack>>;
-}
-
-const createEmptySteps = () => Array.from({ length: STEP_COUNT }, () => false);
-
-const createEmptyNotes = () => Array.from({ length: STEP_COUNT }, () => null);
-
-const createTrack = (): Track => ({
-  steps: createEmptySteps(),
-  volume: DEFAULT_VOLUME,
-  muted: false,
-});
-
-const createMelodyTrack = (): MelodyTrack => ({
-  notes: createEmptyNotes(),
-  volume: DEFAULT_VOLUME,
-  muted: false,
-});
+import {
+  MAX_SWING,
+  MAX_TEMPO,
+  MAX_VOLUME,
+  MELODY_TRACK_IDS,
+  MIN_SWING,
+  MIN_TEMPO,
+  MIN_VOLUME,
+  TRACK_IDS,
+} from "./constants";
+import { createEmptyNotes, createEmptySteps } from "./createPattern";
+import type {
+  KitId,
+  MelodyTrack,
+  MelodyTrackId,
+  Mix,
+  Pattern,
+  ScaleId,
+  Track,
+  TrackId,
+} from "./types";
 
 const updateTrack = (pattern: Pattern, trackId: TrackId, changes: Partial<Track>): Pattern => ({
   ...pattern,
@@ -105,26 +46,6 @@ const updateMix = (
   isMelodyTrackId(trackId)
     ? updateMelodyTrack(pattern, trackId, changes)
     : updateTrack(pattern, trackId, changes);
-
-export const createPattern = (): Pattern => ({
-  version: 2,
-  tempo: DEFAULT_TEMPO,
-  swing: DEFAULT_SWING,
-  kit: DEFAULT_KIT,
-  scale: DEFAULT_SCALE,
-  tracks: {
-    kick: createTrack(),
-    snare: createTrack(),
-    clap: createTrack(),
-    closedHat: createTrack(),
-    openHat: createTrack(),
-    lowTom: createTrack(),
-  },
-  melody: {
-    bass: createMelodyTrack(),
-    lead: createMelodyTrack(),
-  },
-});
 
 export const setSteps = (pattern: Pattern, trackId: TrackId, steps: readonly boolean[]): Pattern =>
   updateTrack(pattern, trackId, { steps });

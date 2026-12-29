@@ -8,8 +8,9 @@ import {
   VOLUME_SCALE,
 } from "@/features/poster/constants";
 import type { BassBar, DrumShape, PosterShape } from "@/features/poster/types";
-import { type MelodyTrackId, type Pattern, TRACK_IDS } from "@/pattern/pattern";
+import { TRACK_IDS } from "@/pattern/constants";
 import { getSemitones } from "@/pattern/scales";
+import type { MelodyTrackId, Pattern } from "@/pattern/types";
 
 const getScale = (volume: number) => SMALLEST_SCALE + volume * VOLUME_SCALE;
 

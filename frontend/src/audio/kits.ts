@@ -1,4 +1,4 @@
-import type { KitId, MelodyTrackId, TrackId } from "@/pattern/pattern";
+import type { KitId, MelodyTrackId, TrackId } from "@/pattern/types";
 
 interface LayerTiming {
   /** Loudness of this layer within its sound. */

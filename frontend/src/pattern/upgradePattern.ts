@@ -1,5 +1,5 @@
-import { isRecord } from "./isPattern";
-import { createPattern } from "./pattern";
+import { isRecord } from "@/utils/isRecord";
+import { createPattern } from "./createPattern";
 
 /** Version 1, released in `v0.1.0`, had no melody and no swing. */
 const upgradeFromVersion1 = (pattern: Record<string, unknown>) => {

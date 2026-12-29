@@ -1,13 +1,8 @@
 import { expect, test } from "vitest";
-import {
-  createPattern,
-  type Pattern,
-  setKit,
-  setMuted,
-  setVolume,
-  toggleStep,
-} from "@/pattern/pattern";
 import { getHits } from "@/audio/hits";
+import { createPattern } from "@/pattern/createPattern";
+import { setKit, setMuted, setVolume, toggleStep } from "@/pattern/editPattern";
+import type { Pattern } from "@/pattern/types";
 
 const turnOn = (pattern: Pattern, step: number) =>
   toggleStep(toggleStep(pattern, "kick", step), "closedHat", step);

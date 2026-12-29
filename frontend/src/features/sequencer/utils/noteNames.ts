@@ -1,7 +1,7 @@
 import { PITCH_NAMES, ROOT_OCTAVES, ROOT_OFFSET } from "@/features/sequencer/constants";
 import type { NoteName } from "@/features/sequencer/types";
-import type { MelodyTrackId } from "@/pattern/pattern";
-import { getSemitones, type ScaleId } from "@/pattern/scales";
+import { getSemitones } from "@/pattern/scales";
+import type { MelodyTrackId, ScaleId } from "@/pattern/types";
 
 /** The name of a row of the note grid. */
 export const getNoteName = (trackId: MelodyTrackId, scale: ScaleId, note: number): NoteName => {

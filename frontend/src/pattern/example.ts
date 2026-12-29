@@ -1,15 +1,7 @@
-import {
-  createPattern,
-  MELODY_TRACK_IDS,
-  type MelodyTrackId,
-  type Pattern,
-  setKit,
-  setNotes,
-  setSteps,
-  setSwing,
-  TRACK_IDS,
-  type TrackId,
-} from "./pattern";
+import { MELODY_TRACK_IDS, TRACK_IDS } from "./constants";
+import { createPattern } from "./createPattern";
+import { setKit, setNotes, setSteps, setSwing } from "./editPattern";
+import type { MelodyTrackId, Pattern, TrackId } from "./types";
 
 const STEP_ON = "x";
 const SILENT_STEP = "-";

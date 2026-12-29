@@ -1,5 +1,6 @@
 import { HASH_FACTOR, NUMBER_DIGITS, NUMBER_LIMIT } from "@/features/poster/constants";
-import { MELODY_TRACK_IDS, type Pattern, TRACK_IDS } from "@/pattern/pattern";
+import { MELODY_TRACK_IDS, TRACK_IDS } from "@/pattern/constants";
+import type { Pattern } from "@/pattern/types";
 
 /** The same beat always gets the same number, whatever the order of the keys in the object. */
 export const getPosterNumber = ({ tempo, swing, kit, scale, tracks, melody }: Pattern): string => {

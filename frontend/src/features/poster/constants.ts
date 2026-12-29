@@ -1,4 +1,4 @@
-import type { MelodyTrackId, TrackId } from "@/pattern/pattern";
+import type { MelodyTrackId, TrackId } from "@/pattern/types";
 import type { Ink, MelodyArt, TrackArt } from "./types";
 
 /** Height of the drawing, in the units of the paths below. The width is up to whoever draws it. */

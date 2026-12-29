@@ -3,7 +3,7 @@ import { MixControls } from "@/features/sequencer/components/grid/MixControls";
 import { StepButton } from "@/features/sequencer/components/grid/StepButton";
 import { BEATS, TRACK_LABELS } from "@/features/sequencer/constants";
 import type { CellProps } from "@/features/sequencer/types";
-import type { TrackId } from "@/pattern/pattern";
+import type { TrackId } from "@/pattern/types";
 import { useBeatStore } from "@/store/beatStore";
 import { TrackShape } from "./TrackShape";
 

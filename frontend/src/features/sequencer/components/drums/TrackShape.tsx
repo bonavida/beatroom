@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { TRACK_SHAPES } from "@/features/sequencer/constants";
-import type { TrackId } from "@/pattern/pattern";
+import type { TrackId } from "@/pattern/types";
 
 interface TrackShapeProps {
   trackId: TrackId;

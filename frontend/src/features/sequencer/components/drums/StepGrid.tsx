@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { BEATS } from "@/features/sequencer/constants";
 import { useGridNavigation } from "@/features/sequencer/hooks/useGridNavigation";
-import { TRACK_IDS } from "@/pattern/pattern";
+import { TRACK_IDS } from "@/pattern/constants";
 import { TrackRow } from "./TrackRow";
 
 export const StepGrid = (): ReactNode => {
