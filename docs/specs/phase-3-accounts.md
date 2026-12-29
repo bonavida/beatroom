@@ -65,7 +65,7 @@ Someone who made a beat without an account can keep it, find it on another devic
 | Route                                       | Use                                    |
 | ------------------------------------------- | -------------------------------------- |
 | `POST /api/users`                           | Sign up, and start a session           |
-| `GET /api/users/me`                         | Who is signed in                       |
+| `GET /api/users/me`                         | Who is signed in, or `null`            |
 | `POST`, `DELETE /api/session`               | Sign in and sign out                   |
 | `GET`, `POST /api/projects`                 | List and create                        |
 | `GET`, `PATCH`, `DELETE /api/projects/{id}` | Open, rename or save, and delete       |
@@ -99,7 +99,8 @@ development, so the cookie needs no special setup. See [decision 3](../decisions
 
 - Pages: `/` for the draft, `/sign-up`, `/sign-in`, `/beats`, `/beats/{id}` and `/shared/{token}`.
 - The sequencer keeps reading the pattern from its store. What changes is where the pattern is saved: the
-  browser for the draft, and the API for a project.
+  browser for the draft, and the API for a project. The store puts the draft aside while a project is open.
+- Saving sends one request at a time, so an old version never arrives after a new one.
 
 ### New dependencies
 

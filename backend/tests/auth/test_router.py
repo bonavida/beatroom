@@ -67,7 +67,7 @@ def test_signs_in_ignoring_the_case_of_the_username(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"username": "Ana_1"}
-    assert client.get("/api/users/me").status_code == 200
+    assert client.get("/api/users/me").json() is not None
 
 
 def test_a_wrong_password_and_an_unknown_username_look_the_same(client: TestClient) -> None:
@@ -101,7 +101,7 @@ def test_signing_out_ends_the_session_on_the_server(client: TestClient) -> None:
 
     assert "session" not in client.cookies
     client.cookies.set("session", token)
-    assert client.get("/api/users/me").status_code == 401
+    assert client.get("/api/users/me").json() is None
 
 
 def test_signing_out_without_a_session_is_not_an_error(client: TestClient) -> None:
@@ -117,7 +117,7 @@ def test_signing_out_keeps_the_sessions_of_other_devices(client: TestClient) -> 
     client.delete("/api/session")
 
     client.cookies.set("session", other_device)
-    assert client.get("/api/users/me").status_code == 200
+    assert client.get("/api/users/me").json() == {"username": "Ana_1"}
 
 
 @pytest.mark.parametrize("token", [None, "made-up"])
@@ -125,10 +125,11 @@ def test_asks_to_sign_in_without_a_valid_session(client: TestClient, token: str 
     if token:
         client.cookies.set("session", token)
 
-    response = client.get("/api/users/me")
+    response = client.get("/api/projects")
 
     assert response.status_code == 401
     assert response.json() == {"detail": "Sign in to continue"}
+    assert client.get("/api/users/me").json() is None
 
 
 def test_a_session_expires(client: TestClient) -> None:
@@ -136,4 +137,4 @@ def test_a_session_expires(client: TestClient) -> None:
 
     execute("UPDATE sessions SET expires_at = now()")
 
-    assert client.get("/api/users/me").status_code == 401
+    assert client.get("/api/users/me").json() is None

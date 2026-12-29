@@ -31,3 +31,13 @@ async def get_current_user(db: DbDep, token: SessionTokenDep) -> User:
 
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+
+async def get_optional_user(db: DbDep, token: SessionTokenDep) -> User | None:
+    try:
+        return await get_current_user(db, token)
+    except NotSignedIn:
+        return None
+
+
+OptionalUserDep = Annotated[User | None, Depends(get_optional_user)]
