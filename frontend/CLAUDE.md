@@ -7,7 +7,8 @@ Use pnpm. Rules marked with ✓ are checked by Oxlint or TypeScript.
 - `src/features/<feature>/` has `components/`, `hooks/`, `utils/`, `types.ts` and `constants.ts`, each only when needed. Group components in subfolders when there are many.
 - Features never import each other. ✓ What they share goes in `src/store/`, `src/components/` or `src/utils/`, which never import features. ✓ A new feature needs its own override in `.oxlintrc.json`.
 - `src/pattern/` and `src/audio/` never import React, the store or features. ✓
-- One component per file. Its props stay next to it; every other type goes in `types.ts`, and constants in `constants.ts`. Two exceptions stay next to the function that uses them: lookup tables of functions, and the fine tuning of a sound.
+- In `src/audio/`, `playback/` decides what sounds and when, `sound/` makes it, and `kits/` has one file per kit.
+- One component per file. Its props stay next to it; every other type goes in `types.ts`, and constants in `constants.ts`. Three exceptions stay where they are: lookup tables of functions, the fine tuning of a sound, and modules that are mostly data, such as a kit or the example beat.
 - Import with `@/` across folders and `./` within one. ✓ No `index.ts` files that re-export. ✓
 - camelCase for modules, PascalCase for components, `useX` for hooks. ✓ (casing)
 - Two modules in a folder never differ only in case, because macOS and Windows confuse them. ✓ (`make check-names`)
