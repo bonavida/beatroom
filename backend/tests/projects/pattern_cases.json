@@ -1,0 +1,423 @@
+{
+  "pattern": {
+    "version": 2,
+    "tempo": 100,
+    "swing": 0.2,
+    "kit": "funk",
+    "scale": "minor",
+    "tracks": {
+      "kick": {
+        "steps": [
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "volume": 0.8,
+        "muted": false
+      },
+      "snare": {
+        "steps": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "volume": 0.8,
+        "muted": false
+      },
+      "clap": {
+        "steps": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "volume": 0.8,
+        "muted": false
+      },
+      "closedHat": {
+        "steps": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "volume": 0.8,
+        "muted": false
+      },
+      "openHat": {
+        "steps": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "volume": 0.8,
+        "muted": false
+      },
+      "lowTom": {
+        "steps": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "volume": 0.8,
+        "muted": false
+      }
+    },
+    "melody": {
+      "bass": {
+        "notes": [
+          0,
+          null,
+          null,
+          0,
+          null,
+          null,
+          3,
+          null,
+          0,
+          null,
+          null,
+          0,
+          null,
+          4,
+          2,
+          null
+        ],
+        "volume": 0.8,
+        "muted": false
+      },
+      "lead": {
+        "notes": [
+          null,
+          null,
+          null,
+          null,
+          5,
+          null,
+          4,
+          null,
+          null,
+          null,
+          7,
+          null,
+          5,
+          null,
+          null,
+          null
+        ],
+        "volume": 0.8,
+        "muted": false
+      }
+    }
+  },
+  "valid": [
+    {
+      "name": "the slowest tempo",
+      "path": "tempo",
+      "value": 60
+    },
+    {
+      "name": "the fastest tempo",
+      "path": "tempo",
+      "value": 200
+    },
+    {
+      "name": "no swing",
+      "path": "swing",
+      "value": 0
+    },
+    {
+      "name": "the most swing",
+      "path": "swing",
+      "value": 1
+    },
+    {
+      "name": "the classic kit",
+      "path": "kit",
+      "value": "classic"
+    },
+    {
+      "name": "the funk kit",
+      "path": "kit",
+      "value": "funk"
+    },
+    {
+      "name": "the lofi kit",
+      "path": "kit",
+      "value": "lofi"
+    },
+    {
+      "name": "the minor scale",
+      "path": "scale",
+      "value": "minor"
+    },
+    {
+      "name": "the major scale",
+      "path": "scale",
+      "value": "major"
+    },
+    {
+      "name": "the japanese scale",
+      "path": "scale",
+      "value": "japanese"
+    },
+    {
+      "name": "silence",
+      "path": "tracks.kick.volume",
+      "value": 0
+    },
+    {
+      "name": "full volume",
+      "path": "melody.lead.volume",
+      "value": 1
+    },
+    {
+      "name": "a muted track",
+      "path": "melody.bass.muted",
+      "value": true
+    },
+    {
+      "name": "the highest note",
+      "path": "melody.lead.notes.0",
+      "value": 7
+    },
+    {
+      "name": "an empty step",
+      "path": "melody.bass.notes.0",
+      "value": null
+    }
+  ],
+  "invalid": [
+    {
+      "name": "an old version",
+      "path": "version",
+      "value": 1
+    },
+    {
+      "name": "a tempo too slow",
+      "path": "tempo",
+      "value": 59
+    },
+    {
+      "name": "a tempo too fast",
+      "path": "tempo",
+      "value": 201
+    },
+    {
+      "name": "half a beat per minute",
+      "path": "tempo",
+      "value": 100.5
+    },
+    {
+      "name": "a tempo as text",
+      "path": "tempo",
+      "value": "100"
+    },
+    {
+      "name": "negative swing",
+      "path": "swing",
+      "value": -0.1
+    },
+    {
+      "name": "too much swing",
+      "path": "swing",
+      "value": 1.1
+    },
+    {
+      "name": "an unknown kit",
+      "path": "kit",
+      "value": "trap"
+    },
+    {
+      "name": "an unknown scale",
+      "path": "scale",
+      "value": "blues"
+    },
+    {
+      "name": "a volume too low",
+      "path": "tracks.kick.volume",
+      "value": -0.1
+    },
+    {
+      "name": "a volume too high",
+      "path": "melody.lead.volume",
+      "value": 1.1
+    },
+    {
+      "name": "muted as a number",
+      "path": "tracks.kick.muted",
+      "value": 1
+    },
+    {
+      "name": "a step as a number",
+      "path": "tracks.snare.steps.0",
+      "value": 1
+    },
+    {
+      "name": "too few steps",
+      "path": "tracks.clap.steps",
+      "value": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "too many steps",
+      "path": "tracks.clap.steps",
+      "value": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "a note too high",
+      "path": "melody.lead.notes.0",
+      "value": 8
+    },
+    {
+      "name": "a note too low",
+      "path": "melody.bass.notes.0",
+      "value": -1
+    },
+    {
+      "name": "half a note",
+      "path": "melody.bass.notes.0",
+      "value": 1.5
+    },
+    {
+      "name": "too few notes",
+      "path": "melody.lead.notes",
+      "value": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "a missing track",
+      "path": "tracks.lowTom",
+      "value": null
+    },
+    {
+      "name": "a missing melody",
+      "path": "melody",
+      "value": null
+    }
+  ]
+}
