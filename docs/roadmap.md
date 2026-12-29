@@ -190,8 +190,6 @@ at a lower level.
 
 ## Open decisions
 
-- Confirm Northflank for the backend with the first deployment of phase 3. See
-  [decision 3](decisions/0003-hosting.md).
 - Choose how the browser opens WebSocket connections at the start of phase 4.
 - Choose where sound files are stored at the start of phase 5.
 

@@ -1,7 +1,6 @@
 # 3. Hosting
 
-**Status:** accepted for the frontend and the database; provisional for the API, to confirm with its first
-deployment
+**Status:** accepted, and confirmed with the first deployment of the API
 
 ## Context
 
@@ -38,8 +37,12 @@ phase 4, the backend holds long-lived WebSocket connections and keeps each room 
 - Northflank asks for a payment method, and its free plan is not meant for production. It promises no
   unexpected charges, but does not say what happens over the free limits. A billing alert and a single small
   service keep the usage low.
-- **To confirm with the first deployment:** that cookies pass through Vercel in both directions, and how long
-  Northflank keeps a WebSocket open, which its documentation does not say.
+- The free plan of Northflank has one region in Europe, in the United Kingdom, and the database is in
+  Frankfurt. A request with one small query takes about 60 ms in the server.
+- Cookies pass through Vercel in both directions.
+- A WebSocket with a message every 20 seconds stayed open for the 25 minutes of the test. A silent one was cut
+  after 21 minutes without notice, and each deployment closes them all. In phase 4 the browser must send a
+  regular signal and reconnect by itself.
 - Vercel does not document WebSockets through this kind of forwarding. In phase 4 the browser may have to
   connect to Northflank directly, where the session cookie is not sent.
 - The backend stays a standard container with a standard PostgreSQL, so it can move to another host.
