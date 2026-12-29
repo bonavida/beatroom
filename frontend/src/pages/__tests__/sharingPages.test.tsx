@@ -1,0 +1,153 @@
+import { createMemoryHistory } from "@tanstack/react-router";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, expect, test, vi } from "vitest";
+import type { AudioEngine } from "@/audio/types";
+import { App } from "@/App";
+import { setTempo } from "@/pattern/editPattern";
+import { useBeatStore } from "@/store/beatStore";
+import { createProjectOf, startFakeApi } from "@/test/fakeApi";
+
+/** Browsers' audio does not exist in jsdom. */
+const engine = vi.hoisted(() => ({
+  start: vi.fn<AudioEngine["start"]>(),
+  stop: vi.fn<AudioEngine["stop"]>(),
+  preview: vi.fn<AudioEngine["preview"]>(),
+  previewNote: vi.fn<AudioEngine["previewNote"]>(),
+  getCurrentStep: vi.fn<AudioEngine["getCurrentStep"]>(),
+}));
+
+vi.mock("@/audio/engine", () => ({ createAudioEngine: () => engine }));
+
+const LINK = `${window.location.origin}/shared/token-1`;
+
+const openPage = async (path: string) => {
+  const history = createMemoryHistory({ initialEntries: [path] });
+  render(<App history={history} />);
+  await screen.findByRole("heading", { level: 1 });
+  return history;
+};
+
+const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const signedIn = () => ({ username: "ana", projects: [createProjectOf("1", "Night bus")] });
+const shared = () => ({
+  projects: [{ ...createProjectOf("1", "Night bus"), shareToken: "token-1" }],
+});
+
+const stubClipboard = (writeText: (text: string) => Promise<void>) =>
+  vi.stubGlobal("navigator", { ...window.navigator, clipboard: { writeText } });
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.resetAllMocks();
+  useBeatStore.setState(useBeatStore.getInitialState(), true);
+  vi.stubGlobal("scrollTo", vi.fn());
+});
+
+test("creates a link, copies it, and turns it off", async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
+  stubClipboard(writeText);
+  const api = startFakeApi(signedIn());
+  await openPage("/beats/1");
+
+  press("Share");
+  expect(screen.getByRole("dialog", { name: "Share this beat" })).toBeVisible();
+  screen.getByRole("button", { name: "Create link" }).focus();
+  press("Create link");
+
+  const dialog = await screen.findByRole("dialog", { name: "Anyone with the link can listen" });
+  expect(within(dialog).getByRole("heading")).toHaveFocus();
+  expect(screen.getByRole("textbox", { name: "Link" })).toHaveValue(LINK);
+  press("Copy");
+  expect(await screen.findByText("Copied")).toBeVisible();
+  expect(writeText).toHaveBeenCalledExactlyOnceWith(LINK);
+
+  press("Turn off the link");
+  expect(await screen.findByRole("dialog", { name: "Share this beat" })).toBeVisible();
+  expect(api.projects[0]?.shareToken).toBeNull();
+});
+
+test("selects the link when the browser does not allow copying", async () => {
+  stubClipboard(() => Promise.reject(new DOMException("Blocked", "NotAllowedError")));
+  startFakeApi({ ...signedIn(), ...shared() });
+  await openPage("/beats/1");
+  press("Share");
+  press("Copy");
+
+  expect(await screen.findByText(/The link is selected/)).toBeVisible();
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Link" });
+  expect([input.selectionStart, input.selectionEnd]).toEqual([0, LINK.length]);
+});
+
+test.each([
+  ["Create link", signedIn(), "PUT /api/projects/1/share"],
+  ["Turn off the link", { ...signedIn(), ...shared() }, "DELETE /api/projects/1/share"],
+])("%s explains when it fails", async (button, state, route) => {
+  startFakeApi({ ...state, failures: { [route]: 500 } });
+  await openPage("/beats/1");
+  press("Share");
+  press(button);
+
+  expect(await screen.findByText("It did not work. Try again in a moment.")).toBeVisible();
+  expect(screen.getByRole("button", { name: button })).toBeVisible();
+});
+
+test("the wall shows what is shared, and warns before deleting it", async () => {
+  startFakeApi({
+    username: "ana",
+    projects: [createProjectOf("2", "Third floor"), createProjectOf("1", "Night bus")],
+  });
+  await openPage("/beats");
+  expect(screen.queryByText(/, shared/)).not.toBeInTheDocument();
+  press("Options for Night bus");
+  press("Share");
+  press("Create link");
+  await screen.findByRole("textbox", { name: "Link" });
+  press("Done");
+
+  const cards = within(screen.getByRole("main")).getAllByRole("link");
+  expect(cards.map((link) => link.textContent)).toEqual(["Third floor", "Night bus"]);
+  expect(screen.getByText(/, shared/)).toBeVisible();
+
+  press("Options for Night bus");
+  press("Delete");
+  expect(screen.getByText(/Its link will stop working too/)).toBeVisible();
+});
+
+test("anyone can open a link and play the beat, which stops on leaving", async () => {
+  const { projects } = shared();
+  const [project] = projects;
+  if (!project) throw new Error("Missing project");
+  const api = startFakeApi({
+    projects: [{ ...project, pattern: setTempo(project.pattern, 77) as typeof project.pattern }],
+  });
+  await openPage("/shared/token-1");
+
+  expect(screen.getByRole("heading", { name: "Night bus" })).toBeVisible();
+  expect(document.title).toBe("Night bus - Beatroom");
+  expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+  press("Play");
+  expect(engine.start).toHaveBeenCalledOnce();
+  expect(useBeatStore.getState().pattern.tempo).toBe(77);
+
+  fireEvent.click(screen.getByRole("link", { name: "Make your own" }));
+  expect(await screen.findByRole("slider", { name: "Tempo" })).toHaveValue("100");
+  expect(engine.stop).toHaveBeenCalledOnce();
+  expect(localStorage.getItem("beatroom:draft")).toBeNull();
+  expect(api.requests.map(({ route }) => route)).not.toContain("GET /api/projects");
+});
+
+test("a link that was turned off says so, and offers to make a beat", async () => {
+  startFakeApi();
+  await openPage("/shared/gone");
+
+  expect(screen.getByRole("heading", { name: "This link no longer works." })).toBeVisible();
+  await waitFor(() => expect(document.title).toBe("Broken link - Beatroom"));
+  expect(screen.getByRole("link", { name: "Make a beat" })).toHaveAttribute("href", "/");
+});
+
+test("a link that does not load is not taken for a broken one", async () => {
+  startFakeApi({ failures: { "GET /api/shared/token-1": 0 } });
+  await openPage("/shared/token-1");
+
+  expect(screen.getByRole("heading", { name: "This page did not load." })).toBeVisible();
+});

@@ -3,6 +3,8 @@ import type { Pattern } from "@/pattern/types";
 
 export type Project = components["schemas"]["OwnProject"];
 
+export type SharedProject = components["schemas"]["SharedProject"];
+
 export interface NewProject {
   name: string;
   pattern: Pattern;
