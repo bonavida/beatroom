@@ -5,11 +5,12 @@ import { getFormErrors } from "@/features/auth/utils/authError";
 import { CredentialsForm } from "./CredentialsForm";
 
 interface SignUpFormProps {
-  onDone: () => void;
+  /** The form stays busy until it ends. */
+  onDone: () => Promise<void>;
 }
 
 export const SignUpForm = ({ onDone }: SignUpFormProps): ReactNode => {
-  const { mutate, error, isPending } = useSignUp();
+  const { mutate, error, isPending } = useSignUp(onDone);
 
   return (
     <CredentialsForm
@@ -19,7 +20,7 @@ export const SignUpForm = ({ onDone }: SignUpFormProps): ReactNode => {
       passwordHint={`At least ${MIN_PASSWORD_LENGTH} characters. There is no email here, so it cannot be recovered if you forget it.`}
       errors={getFormErrors(error)}
       isPending={isPending}
-      onSubmit={(credentials) => mutate(credentials, { onSuccess: onDone })}
+      onSubmit={mutate}
     />
   );
 };

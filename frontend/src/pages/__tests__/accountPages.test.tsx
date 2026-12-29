@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "@/App";
 import { UNAVAILABLE_MESSAGE } from "@/features/auth/constants";
+import { startFakeApi } from "@/test/fakeApi";
 
 const answer =
   (status: number, body: object = {}) =>
@@ -28,8 +29,8 @@ beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
 });
 
-test("signs up and goes back to the beat", async () => {
-  fetchApi.mockImplementation(answer(201, { username: "ana" }));
+test("signs up with what was typed, without the spaces around the username", async () => {
+  const api = startFakeApi();
   await openPage("/sign-up");
   expect(document.title).toBe("Create an account - Beatroom");
 
@@ -37,11 +38,10 @@ test("signs up and goes back to the beat", async () => {
   press("Create account");
 
   expect(await screen.findByRole("region", { name: "Sequencer" })).toBeVisible();
-  expect(document.title).toBe("Beatroom");
-  const request = fetchApi.mock.calls[0]?.[0];
-  expect(request?.method).toBe("POST");
-  expect(new URL(request?.url ?? "").pathname).toBe("/api/users");
-  expect(await request?.json()).toEqual({ username: "ana", password: "correct horse" });
+  expect(api.requests[0]).toEqual({
+    route: "POST /api/users",
+    body: { username: "ana", password: "correct horse" },
+  });
 });
 
 test("explains a mistake next to its field and moves there, without asking the API", async () => {

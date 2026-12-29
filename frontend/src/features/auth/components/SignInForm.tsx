@@ -4,11 +4,12 @@ import { getFormErrors } from "@/features/auth/utils/authError";
 import { CredentialsForm } from "./CredentialsForm";
 
 interface SignInFormProps {
-  onDone: () => void;
+  /** The form stays busy until it ends. */
+  onDone: () => Promise<void>;
 }
 
 export const SignInForm = ({ onDone }: SignInFormProps): ReactNode => {
-  const { mutate, error, isPending } = useSignIn();
+  const { mutate, error, isPending } = useSignIn(onDone);
 
   return (
     <CredentialsForm
@@ -16,7 +17,7 @@ export const SignInForm = ({ onDone }: SignInFormProps): ReactNode => {
       passwordAutoComplete="current-password"
       errors={getFormErrors(error)}
       isPending={isPending}
-      onSubmit={(credentials) => mutate(credentials, { onSuccess: onDone })}
+      onSubmit={mutate}
     />
   );
 };

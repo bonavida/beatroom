@@ -3,14 +3,22 @@ import type { ReactNode } from "react";
 import { Wordmark } from "@/components/Wordmark";
 import { ThemePicker } from "@/features/theme/components/ThemePicker";
 
-export const TopBar = (): ReactNode => (
+interface TopBarProps {
+  /** A link next to the logo. */
+  children?: ReactNode;
+}
+
+export const TopBar = ({ children }: TopBarProps): ReactNode => (
   <div className="flex items-center justify-between gap-3">
-    <Link
-      to="/"
-      className="inline-flex min-h-11 items-center text-2xl leading-none font-extrabold tracking-[-0.045em] sm:text-3xl"
-    >
-      <Wordmark />
-    </Link>
+    <div className="flex items-center gap-x-5">
+      <Link
+        to="/"
+        className="inline-flex min-h-11 items-center text-2xl leading-none font-extrabold tracking-[-0.045em] sm:text-3xl"
+      >
+        <Wordmark />
+      </Link>
+      {children}
+    </div>
     <ThemePicker />
   </div>
 );
