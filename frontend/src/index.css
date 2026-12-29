@@ -71,6 +71,11 @@
     outline-offset: 2px;
   }
 
+  /* Takes the focus after a navigation, but there is nothing to do with it. */
+  h1:focus-visible {
+    outline: none;
+  }
+
   /* Browsers only let a slider be restyled through their own pseudo-elements. */
   input[type="range"] {
     appearance: none;

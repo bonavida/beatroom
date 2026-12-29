@@ -8,7 +8,8 @@ Browser → Vercel (frontend, forwards /api) → Northflank (API) → Neon (Post
 
 ## Vercel
 
-Builds the `frontend` folder. `frontend/vercel.json` holds the address of the API.
+Builds the `frontend` folder. `frontend/vercel.json` holds the address of the API, and sends every other address
+to the app, which decides what page it is.
 
 ## Northflank
 
