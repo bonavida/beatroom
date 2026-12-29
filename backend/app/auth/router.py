@@ -3,7 +3,7 @@ from fastapi import APIRouter, Response, status
 from app.auth import service
 from app.auth.dependencies import (
     SESSION_COOKIE,
-    CurrentUserDep,
+    OptionalUserDep,
     SessionTokenDep,
     SignInLimiterDep,
 )
@@ -41,12 +41,9 @@ async def sign_up(credentials: Credentials, db: DbDep, response: Response) -> Us
     return user
 
 
-@router.get(
-    "/users/me",
-    response_model=SignedInUser,
-    responses={status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse}},
-)
-async def get_me(user: CurrentUserDep) -> User:
+@router.get("/users/me", response_model=SignedInUser | None)
+async def get_me(user: OptionalUserDep) -> User | None:
+    """Nobody being signed in is an answer, not an error: the home page asks on every visit."""
     return user
 
 

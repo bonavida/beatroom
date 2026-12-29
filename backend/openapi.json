@@ -93,6 +93,7 @@
           "auth"
         ],
         "summary": "Get Me",
+        "description": "Nobody being signed in is an answer, not an error: the home page asks on every visit.",
         "operationId": "get_me",
         "responses": {
           "200": {
@@ -100,17 +101,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignedInUser"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SignedInUser"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Me"
                 }
               }
             }
