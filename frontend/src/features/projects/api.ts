@@ -33,6 +33,19 @@ export const projectQuery = (projectId: string) =>
     staleTime: PROJECTS_STALE_TIME,
   });
 
+/** What anyone with the link can see. Always asked for again, because its owner can change it. */
+// oxlint-disable-next-line typescript/explicit-module-boundary-types -- the inferred type has the data
+export const sharedProjectQuery = (shareToken: string) =>
+  queryOptions({
+    queryKey: ["shared", shareToken],
+    queryFn: async () =>
+      getData(
+        await api.GET("/api/shared/{share_token}", {
+          params: { path: { share_token: shareToken } },
+        }),
+      ),
+  });
+
 /** The same data. The generated type only differs in that its lists could be changed. */
 const toBody = (pattern: Pattern) => pattern as components["schemas"]["Pattern"];
 
@@ -97,5 +110,48 @@ export const useDeleteProject = (projectId: string): UseMutationResult<void, Err
         projects?.filter(({ id }) => id !== projectId),
       );
     },
+  });
+};
+
+/** Sharing is not an edit, so the project keeps its place in the list. */
+const rememberShareToken = (
+  queryClient: QueryClient,
+  projectId: string,
+  shareToken: string | null,
+) => {
+  queryClient.setQueryData(
+    projectQuery(projectId).queryKey,
+    (project) => project && { ...project, shareToken },
+  );
+  queryClient.setQueryData(projectsQuery().queryKey, (projects) =>
+    projects?.map((project) => (project.id === projectId ? { ...project, shareToken } : project)),
+  );
+};
+
+export const useShareProject = (projectId: string): UseMutationResult<Project, Error, void> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () =>
+      getData(
+        await api.PUT("/api/projects/{project_id}/share", {
+          params: { path: { project_id: projectId } },
+        }),
+      ),
+    onSuccess: ({ shareToken }) => rememberShareToken(queryClient, projectId, shareToken),
+  });
+};
+
+export const useStopSharing = (projectId: string): UseMutationResult<void, Error, void> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () =>
+      checkDone(
+        await api.DELETE("/api/projects/{project_id}/share", {
+          params: { path: { project_id: projectId } },
+        }),
+      ),
+    onSuccess: () => rememberShareToken(queryClient, projectId, null),
   });
 };

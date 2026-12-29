@@ -16,10 +16,13 @@ export const Dialog = ({ title, onClose, children }: DialogProps): ReactNode => 
   useLayoutEffect(() => {
     const element = dialog.current;
     element?.showModal();
-    // Not the first button, which could be pressed without reading anything.
-    heading.current?.focus();
     return () => element?.close();
   }, []);
+
+  // Not the first button, which could be pressed without reading anything. A new title means other
+  // content, where the button that was pressed may be gone.
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies -- the title is the reason to run
+  useLayoutEffect(() => heading.current?.focus(), [title]);
 
   return (
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the keyboard has Escape
@@ -32,7 +35,7 @@ export const Dialog = ({ title, onClose, children }: DialogProps): ReactNode => 
       onClick={(event) => event.target === dialog.current && onClose()}
       className="bg-ground text-content backdrop:bg-content/60 m-auto w-[min(30rem,calc(100vw-2rem))] p-0"
     >
-      <div className="grid gap-4 p-6 text-[1.0625rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-6 text-[1.0625rem]">
         <h2
           ref={heading}
           id={titleId}

@@ -8,14 +8,16 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 import { hasStatus } from "@/api/request";
-import { projectQuery, projectsQuery } from "@/features/projects/api";
+import { projectQuery, projectsQuery, sharedProjectQuery } from "@/features/projects/api";
 import { RootLayout } from "@/pages/components/RootLayout";
+import { BrokenLinkPage } from "@/pages/BrokenLinkPage";
 import { ErrorPage } from "@/pages/ErrorPage";
 import { HomePage } from "@/pages/HomePage";
 import { LoadingPage } from "@/pages/LoadingPage";
 import { MyBeatsPage } from "@/pages/MyBeatsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProjectPage } from "@/pages/ProjectPage";
+import { SharedPage } from "@/pages/SharedPage";
 import { SignInPage } from "@/pages/SignInPage";
 import { SignUpPage } from "@/pages/SignUpPage";
 
@@ -69,6 +71,14 @@ const routeTree = rootRoute.addChildren([
     loader: ({ context, params }) =>
       context.queryClient.fetchQuery(projectQuery(params.projectId)).catch(goElsewhere),
     component: ProjectPage,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/shared/$shareToken",
+    loader: ({ context, params }) =>
+      context.queryClient.fetchQuery(sharedProjectQuery(params.shareToken)).catch(goElsewhere),
+    component: SharedPage,
+    notFoundComponent: BrokenLinkPage,
   }),
 ]);
 

@@ -61,7 +61,20 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
       state.projects = [changed, ...others];
       return respond(200, changed);
     },
+    "PUT projects": () => {
+      if (!project) return respond(404);
+      project.shareToken ??= `token-${project.id}`;
+      return respond(200, project);
+    },
+    "GET shared": () => {
+      const shared = state.projects.find(({ shareToken }) => shareToken === id);
+      return shared ? respond(200, { name: shared.name, pattern: shared.pattern }) : respond(404);
+    },
     "DELETE projects": () => {
+      if (path.endsWith("/share")) {
+        if (project) project.shareToken = null;
+        return respond(204);
+      }
       state.projects = others;
       return respond(204);
     },
