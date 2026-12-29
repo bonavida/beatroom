@@ -7,6 +7,10 @@ export interface BeatState {
   currentStep?: number;
   /** What _Undo_ brings back. Any other change to the pattern discards it. */
   patternBeforeClear?: Pattern;
+  /** The draft, put aside while a project is open. */
+  draft?: Pattern;
+  /** Empty until someone names it. */
+  draftName: string;
 }
 
 export interface BeatActions {
@@ -22,6 +26,12 @@ export interface BeatActions {
   clear: () => void;
   undoClear: () => void;
   togglePlaying: () => void;
+  openProject: (pattern: Pattern) => void;
+  /** Goes back to the draft after closing a project. */
+  openDraft: () => void;
+  setDraftName: (name: string) => void;
+  /** Starts another draft, once this one is a project. */
+  replaceDraft: () => void;
   /** Copies the position of the audio engine to the state. */
   syncCurrentStep: () => void;
 }
