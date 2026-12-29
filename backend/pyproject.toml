@@ -4,6 +4,8 @@ version = "0.0.0"
 description = "API for a collaborative step sequencer"
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
     "asyncpg>=0.32.0",
     "fastapi>=0.169.1",
     "pydantic-settings>=2.16.4",
@@ -26,7 +28,12 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "SIM", "RUF"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["app", "tests"]
+files = ["app", "migrations", "tests"]
+
+[tool.alembic]
+script_location = "%(here)s/migrations"
+prepend_sys_path = ["."]
+file_template = "%%(rev)s_%%(slug)s"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
