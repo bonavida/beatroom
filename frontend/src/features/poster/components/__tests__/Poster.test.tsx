@@ -3,12 +3,16 @@ import { beforeEach, expect, test } from "vitest";
 import { Poster } from "@/features/poster/components/Poster";
 import { useBeatStore } from "@/store/beatStore";
 
+const PosterOfTheStore = () => (
+  <Poster pattern={useBeatStore((state) => state.pattern)} className="" />
+);
+
 const countShapes = (selector = "path, rect, line") =>
   screen.getByTestId("poster").querySelectorAll(selector).length;
 
 beforeEach(() => {
   useBeatStore.setState(useBeatStore.getInitialState(), true);
-  render(<Poster />);
+  render(<PosterOfTheStore />);
 });
 
 test("changes with every edit of the beat", () => {
