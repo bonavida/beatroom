@@ -1,15 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { POSTER_HEIGHT } from "@/features/poster/constants";
 import { getBassBars, getDrumShapes, getLeadDots } from "@/features/poster/utils/posterArt";
-import {
-  createPattern,
-  setMuted,
-  setScale,
-  setVolume,
-  toggleNote,
-  toggleStep,
-} from "@/pattern/pattern";
-import { SCALE_IDS } from "@/pattern/scales";
+import { SCALE_IDS } from "@/pattern/constants";
+import { createPattern } from "@/pattern/createPattern";
+import { setMuted, setScale, setVolume, toggleNote, toggleStep } from "@/pattern/editPattern";
 
 describe("getDrumShapes", () => {
   test("prints one shape for each step that is on", () => {

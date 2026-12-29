@@ -1,33 +1,21 @@
 import { describe, expect, test } from "vitest";
+import { MAX_TEMPO, MIN_TEMPO } from "@/pattern/constants";
+import { createPattern } from "@/pattern/createPattern";
 import {
   clearSteps,
-  createPattern,
-  MAX_TEMPO,
-  MIN_TEMPO,
-  type Pattern,
   setKit,
   setMuted,
   setScale,
   setSwing,
   setTempo,
   setVolume,
-  STEP_COUNT,
   toggleNote,
   toggleStep,
-  TRACK_IDS,
-} from "@/pattern/pattern";
+} from "@/pattern/editPattern";
+import type { Pattern } from "@/pattern/types";
 
 const getBassNotes = (pattern: Pattern) =>
   pattern.melody.bass.notes.flatMap((note, step) => (note === null ? [] : [[step, note]]));
-
-describe("createPattern", () => {
-  test.each(TRACK_IDS)("gives %s 16 steps, all off", (trackId) => {
-    const { steps } = createPattern().tracks[trackId];
-
-    expect(steps).toHaveLength(STEP_COUNT);
-    expect(steps).not.toContain(true);
-  });
-});
 
 describe("toggleStep", () => {
   test("turns on only the given step of the given track", () => {

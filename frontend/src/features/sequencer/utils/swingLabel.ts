@@ -1,4 +1,4 @@
-import { MIN_SWING } from "@/pattern/pattern";
+import { MIN_SWING } from "@/pattern/constants";
 
 /** A word says more than a percentage about something that is felt. */
 export const getSwingLabel = (swing: number): string => {

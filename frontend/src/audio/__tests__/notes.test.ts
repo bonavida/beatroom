@@ -1,14 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { getHertz, getNotes } from "@/audio/notes";
-import {
-  createPattern,
-  type MelodyTrackId,
-  setMuted,
-  setScale,
-  setVolume,
-  toggleNote,
-} from "@/pattern/pattern";
-import type { ScaleId } from "@/pattern/scales";
+import { createPattern } from "@/pattern/createPattern";
+import { setMuted, setScale, setVolume, toggleNote } from "@/pattern/editPattern";
+import type { MelodyTrackId, ScaleId } from "@/pattern/types";
 
 describe("getHertz", () => {
   test.each<[string, MelodyTrackId, ScaleId, number, number]>([

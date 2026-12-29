@@ -1,4 +1,4 @@
-import type { MelodyTrackId } from "@/pattern/pattern";
+import type { MelodyTrackId } from "@/pattern/types";
 import type { Voice } from "./kits";
 import type { Note } from "./notes";
 

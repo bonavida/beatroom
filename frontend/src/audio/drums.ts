@@ -1,4 +1,4 @@
-import type { TrackId } from "@/pattern/pattern";
+import type { TrackId } from "@/pattern/types";
 import type { Kit, Layer, NoiseLayer, ToneLayer } from "./kits";
 
 const NOISE_SECONDS = 2;

@@ -12,7 +12,8 @@ import {
 import { useGridNavigation } from "@/features/sequencer/hooks/useGridNavigation";
 import { getHalf } from "@/features/sequencer/utils/beats";
 import { getNoteName } from "@/features/sequencer/utils/noteNames";
-import { type MelodyTrackId, NOTE_COUNT } from "@/pattern/pattern";
+import { NOTE_COUNT } from "@/pattern/constants";
+import type { MelodyTrackId } from "@/pattern/types";
 import { useBeatStore } from "@/store/beatStore";
 
 interface NoteGridProps {

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
-import { NOTE_COUNT } from "@/pattern/pattern";
-import { getSemitones, type ScaleId } from "@/pattern/scales";
+import { NOTE_COUNT } from "@/pattern/constants";
+import { getSemitones } from "@/pattern/scales";
+import type { ScaleId } from "@/pattern/types";
 
 test.each<[ScaleId, number[]]>([
   ["minor", [0, 3, 5, 7, 10, 12, 15, 17]],

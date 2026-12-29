@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import type { MelodyTrackId } from "@/pattern/pattern";
+import type { MelodyTrackId } from "@/pattern/types";
 
 /** What is edited at a time. The drums share one grid, and each melody track has its own. */
 export type Section = "drums" | MelodyTrackId;

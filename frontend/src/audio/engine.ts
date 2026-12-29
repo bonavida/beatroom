@@ -1,4 +1,4 @@
-import type { MelodyTrackId, Pattern, TrackId } from "@/pattern/pattern";
+import type { MelodyTrackId, Pattern, TrackId } from "@/pattern/types";
 import { createDrums, createNoise } from "./drums";
 import { getHits } from "./hits";
 import { KITS } from "./kits";

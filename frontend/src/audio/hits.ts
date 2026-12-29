@@ -1,4 +1,5 @@
-import { type Pattern, TRACK_IDS, type TrackId } from "@/pattern/pattern";
+import { TRACK_IDS } from "@/pattern/constants";
+import type { Pattern, TrackId } from "@/pattern/types";
 import { KITS } from "./kits";
 
 const STEPS_PER_BEAT = 4;

@@ -1,23 +1,19 @@
+import { isRecord } from "@/utils/isRecord";
 import {
   KIT_IDS,
   MAX_SWING,
   MAX_TEMPO,
   MAX_VOLUME,
   MELODY_TRACK_IDS,
-  type MelodyTrack,
   MIN_SWING,
   MIN_TEMPO,
   MIN_VOLUME,
   NOTE_COUNT,
-  type Pattern,
+  SCALE_IDS,
   STEP_COUNT,
-  type Track,
   TRACK_IDS,
-} from "./pattern";
-import { SCALE_IDS } from "./scales";
-
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
+} from "./constants";
+import type { MelodyTrack, Pattern, Track } from "./types";
 
 const isNumberBetween = (value: unknown, min: number, max: number) =>
   typeof value === "number" && value >= min && value <= max;

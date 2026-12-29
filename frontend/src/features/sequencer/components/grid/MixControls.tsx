@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { TRACK_LABELS, VOLUME_PERCENT } from "@/features/sequencer/constants";
-import { getMix, type MelodyTrackId, type TrackId } from "@/pattern/pattern";
+import { getMix } from "@/pattern/editPattern";
+import type { MelodyTrackId, TrackId } from "@/pattern/types";
 import { useBeatStore } from "@/store/beatStore";
 import { MuteIcon } from "./MuteIcon";
 

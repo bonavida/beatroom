@@ -1,5 +1,6 @@
-import { MELODY_TRACK_IDS, type MelodyTrackId, type Pattern } from "@/pattern/pattern";
-import { getSemitones, type ScaleId } from "@/pattern/scales";
+import { MELODY_TRACK_IDS } from "@/pattern/constants";
+import { getSemitones } from "@/pattern/scales";
+import type { MelodyTrackId, Pattern, ScaleId } from "@/pattern/types";
 
 const SEMITONES_PER_OCTAVE = 12;
 

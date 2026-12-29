@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
+import { createPattern } from "@/pattern/createPattern";
 import { isPattern } from "@/pattern/isPattern";
-import { createPattern } from "@/pattern/pattern";
 import { upgradePattern } from "@/pattern/upgradePattern";
 
 const createTrack = (steps: string, volume = 0.8, muted = false) => ({

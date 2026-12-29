@@ -1,10 +1,8 @@
 import { create } from "zustand";
 import { createAudioEngine } from "@/audio/engine";
-import { createExamplePattern } from "@/pattern/example";
 import {
   clearSteps,
   getMix,
-  type Pattern,
   setKit,
   setMuted,
   setScale,
@@ -13,7 +11,9 @@ import {
   setVolume,
   toggleNote,
   toggleStep,
-} from "@/pattern/pattern";
+} from "@/pattern/editPattern";
+import { createExamplePattern } from "@/pattern/example";
+import type { Pattern } from "@/pattern/types";
 import { loadDraft, saveDraft } from "./draft";
 import type { BeatActions, BeatState } from "./types";
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MAX_TEMPO, MIN_TEMPO } from "@/pattern/pattern";
+import { MAX_TEMPO, MIN_TEMPO } from "@/pattern/constants";
 import { useBeatStore } from "@/store/beatStore";
 
 export const TempoSlider = (): ReactNode => {
