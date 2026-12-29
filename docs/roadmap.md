@@ -115,7 +115,7 @@ Details in the [phase 3 spec](specs/phase-3-accounts.md).
 
 - WebSocket rooms, with an invitation link that allows editing.
 - The server validates and orders changes; the last write to each cell wins.
-- Who is present, and their cursors.
+- Who is present, and the step that each one points at.
 - Reconnection that recovers the current state.
 - Periodic saving of the room state.
 - The pattern is synchronized, not the exact playback moment.
@@ -127,6 +127,8 @@ Details in the [phase 3 spec](specs/phase-3-accounts.md).
 
 **Accepted limit:** a single server instance. Scaling out (for example, with Redis) is documented, not
 built.
+
+Details in the [phase 4 spec](specs/phase-4-collaboration.md).
 
 ## Phase 5: Your own sounds
 

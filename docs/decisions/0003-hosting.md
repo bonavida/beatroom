@@ -43,6 +43,6 @@ phase 4, the backend holds long-lived WebSocket connections and keeps each room 
 - A WebSocket with a message every 20 seconds stayed open for the 25 minutes of the test. A silent one was cut
   after 21 minutes without notice, and each deployment closes them all. In phase 4 the browser must send a
   regular signal and reconnect by itself.
-- Vercel does not document WebSockets through this kind of forwarding. In phase 4 the browser may have to
-  connect to Northflank directly, where the session cookie is not sent.
+- Vercel does not forward WebSockets to another host: the API receives a normal request. In phase 4 the
+  browser connects to Northflank directly, where the session cookie is not sent.
 - The backend stays a standard container with a standard PostgreSQL, so it can move to another host.
