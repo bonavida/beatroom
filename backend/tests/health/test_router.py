@@ -5,9 +5,8 @@ from app.core.config import Settings
 from app.main import create_app
 
 
-def test_reports_ok_when_the_database_is_reachable() -> None:
-    with TestClient(create_app()) as client:
-        response = client.get("/api/health")
+def test_reports_ok_when_the_database_is_reachable(client: TestClient) -> None:
+    response = client.get("/api/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "up"}
