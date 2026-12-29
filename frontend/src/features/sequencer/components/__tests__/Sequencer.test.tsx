@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { AudioEngine } from "@/audio/engine";
+import type { AudioEngine } from "@/audio/types";
 import { Sequencer } from "@/features/sequencer/components/Sequencer";
 import { useBeatStore } from "@/store/beatStore";
 

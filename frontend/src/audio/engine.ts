@@ -1,24 +1,13 @@
-import type { MelodyTrackId, Pattern, TrackId } from "@/pattern/types";
-import { createDrums, createNoise } from "./drums";
-import { getHits } from "./hits";
-import { KITS } from "./kits";
-import { getHertz, getNotes } from "./notes";
-import { createOutput } from "./output";
-import { createScheduler } from "./scheduler";
-import { createVoices } from "./voices";
-import { createWorkerTimer } from "./workerTimer";
-
-export interface AudioEngine {
-  /** Has to be called from a click or a key press, because browsers block sound before one. */
-  start: () => void;
-  stop: () => void;
-  /** Plays the sound of a track once, for example when one of its steps is turned on. */
-  preview: (trackId: TrackId) => void;
-  /** Plays a note once, given by its row in the scale. */
-  previewNote: (trackId: MelodyTrackId, note: number) => void;
-  /** The step being heard now, or `undefined` while stopped. */
-  getCurrentStep: () => number | undefined;
-}
+import type { Pattern } from "@/pattern/types";
+import { KITS } from "@/audio/kits/kits";
+import { getHits } from "@/audio/playback/hits";
+import { getHertz, getNotes } from "@/audio/playback/notes";
+import { createScheduler } from "@/audio/playback/scheduler";
+import { createWorkerTimer } from "@/audio/playback/workerTimer";
+import { createDrums, createNoise } from "@/audio/sound/drums";
+import { createOutput } from "@/audio/sound/output";
+import { createVoices } from "@/audio/sound/voices";
+import type { AudioEngine } from "./types";
 
 const createAudio = (getPattern: () => Pattern) => {
   const context = new AudioContext();

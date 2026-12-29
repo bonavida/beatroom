@@ -1,4 +1,4 @@
-import type { Kit, Tape } from "./kits";
+import type { Kit, Output, Tape } from "@/audio/types";
 
 /** Leaves headroom, because the compressor lets short peaks through. */
 const MASTER_LEVEL = 0.82;
@@ -10,18 +10,6 @@ const WOBBLE_HERTZ = 0.8;
 const WOBBLE_DELAY_SECONDS = 0.001;
 /** Short enough to feel instant, long enough not to click. */
 const FADE_SECONDS = 0.01;
-
-export interface Output {
-  /** Where the drums go in. */
-  input: AudioNode;
-  /** Where bass and lead go in. */
-  melodyInput: AudioNode;
-  setKit: (kit: Kit) => void;
-  /** Opens or closes the output, which also silences steps that are already scheduled. */
-  setOpen: (isOpen: boolean) => void;
-  /** The hiss of the tape is only heard while the pattern plays. */
-  setPlaying: (isPlaying: boolean) => void;
-}
 
 /** Bends loud parts gently towards the maximum, as tape does. */
 const createSaturationCurve = (drive: number) =>

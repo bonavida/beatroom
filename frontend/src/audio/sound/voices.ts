@@ -1,22 +1,11 @@
+import type { Voice, Voices } from "@/audio/types";
 import type { MelodyTrackId } from "@/pattern/types";
-import type { Voice } from "./kits";
-import type { Note } from "./notes";
 
 /** Exponential ramps cannot start or end at zero, so they use a level nobody hears. */
 const SILENCE = 0.0001;
 /** Fast enough to feel instant, slow enough not to click. */
 const ATTACK_SECONDS = 0.006;
 const CUT_OFF_SECONDS = 0.01;
-
-export interface PlayNoteOptions extends Note {
-  voice: Voice;
-  /** When it sounds, on the clock of the audio context. */
-  time: number;
-}
-
-export interface Voices {
-  play: (options: PlayNoteOptions) => void;
-}
 
 const getDuration = ({ partials }: Voice) => Math.max(...partials.map(({ duration }) => duration));
 

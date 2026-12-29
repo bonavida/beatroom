@@ -1,4 +1,4 @@
-import type { Timer } from "./scheduler";
+import type { Timer } from "@/audio/types";
 
 /**
  * Ticks from a worker, because browsers slow down the timers of a page in the background to one per

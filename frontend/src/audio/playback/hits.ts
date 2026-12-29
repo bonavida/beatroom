@@ -1,14 +1,8 @@
+import { STEPS_PER_BEAT } from "@/audio/constants";
+import { KITS } from "@/audio/kits/kits";
+import type { Hit } from "@/audio/types";
 import { TRACK_IDS } from "@/pattern/constants";
-import type { Pattern, TrackId } from "@/pattern/types";
-import { KITS } from "./kits";
-
-const STEPS_PER_BEAT = 4;
-
-export interface Hit {
-  readonly trackId: TrackId;
-  /** From 0 to 1: the volume of the track with the accent of the step. */
-  readonly strength: number;
-}
+import type { Pattern } from "@/pattern/types";
 
 /** What has to sound on a step, leaving out muted and silent tracks. */
 export const getHits = (pattern: Pattern, step: number): readonly Hit[] => {

@@ -1,5 +1,4 @@
-import type { TrackId } from "@/pattern/types";
-import type { Kit, Layer, NoiseLayer, ToneLayer } from "./kits";
+import type { Drums, Layer, NoiseLayer, ToneLayer } from "@/audio/types";
 
 const NOISE_SECONDS = 2;
 /** Exponential fades cannot reach zero, so they end at a level nobody hears. */
@@ -7,18 +6,6 @@ const SILENCE = 0.001;
 /** The pitch of a drum drops at the beginning of its sound. */
 const PITCH_DROP_SHARE = 0.35;
 const CHOKE_SECONDS = 0.008;
-
-export interface PlayOptions {
-  kit: Kit;
-  trackId: TrackId;
-  strength: number;
-  /** When it sounds, on the clock of the audio context. */
-  time: number;
-}
-
-export interface Drums {
-  play: (options: PlayOptions) => void;
-}
 
 /** Also used for the hiss of the tape. */
 export const createNoise = (context: BaseAudioContext): AudioBuffer => {

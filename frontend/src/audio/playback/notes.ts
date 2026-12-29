@@ -1,18 +1,8 @@
-import { MELODY_TRACK_IDS } from "@/pattern/constants";
+import { ROOT_HERTZ } from "@/audio/constants";
+import type { Note } from "@/audio/types";
+import { MELODY_TRACK_IDS, SEMITONES_PER_OCTAVE } from "@/pattern/constants";
 import { getSemitones } from "@/pattern/scales";
 import type { MelodyTrackId, Pattern, ScaleId } from "@/pattern/types";
-
-const SEMITONES_PER_OCTAVE = 12;
-
-/** The lowest note of each track. Both are an A, two octaves apart, to stay out of each other's way. */
-const ROOT_HERTZ: Readonly<Record<MelodyTrackId, number>> = { bass: 55, lead: 220 };
-
-export interface Note {
-  readonly trackId: MelodyTrackId;
-  readonly hertz: number;
-  /** From 0 to 1: the volume of the track. */
-  readonly strength: number;
-}
 
 /** The pitch of a row of the note grid. An octave is twice the frequency, divided into 12 equal steps. */
 export const getHertz = (trackId: MelodyTrackId, scale: ScaleId, note: number): number =>

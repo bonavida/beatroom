@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getHertz, getNotes } from "@/audio/notes";
+import { getHertz, getNotes } from "@/audio/playback/notes";
 import { createPattern } from "@/pattern/createPattern";
 import { setMuted, setScale, setVolume, toggleNote } from "@/pattern/editPattern";
 import type { MelodyTrackId, ScaleId } from "@/pattern/types";
