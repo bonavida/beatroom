@@ -88,3 +88,19 @@ unnoticed. One of them would have let the draft overwrite a beat that was alread
 would have warned about breaking it later. One of the tests added for them found a real error.
 
 **Lesson:** tests written together with the code tend to confirm it. Breaking the code shows what they miss.
+
+### Phase 4: trying collaboration alone
+
+How it feels to share a beat cannot be judged from a drawing. Claude made a prototype of the app with
+simulated people who move around and change steps, with controls to lose the connection or fill the room. The
+author compared three ways to show where the others are, and chose the frame around the step. The real
+server was already built by then, so only the interface was open.
+
+### Phase 4: the pages that were already open
+
+When the beat started to be saved through its room, Claude removed the old way of saving from the API in the
+same change. Reviewing it before the merge, it noticed that a page opened before the deployment would still use
+the old way, and lose changes. It was put back, and removed one deployment later.
+
+**Lesson:** an API has clients of the previous version for as long as someone keeps a tab open. Something is
+removed one deployment after its last use.
