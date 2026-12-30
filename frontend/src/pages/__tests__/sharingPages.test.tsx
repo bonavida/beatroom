@@ -131,7 +131,7 @@ test("anyone can open a link and play the beat, which stops on leaving", async (
   await openPage("/shared/token-1");
 
   expect(screen.getByRole("heading", { name: "Night bus" })).toBeVisible();
-  expect(document.title).toBe("Night bus - Beatroom");
+  await waitFor(() => expect(document.title).toBe("Night bus - Beatroom"));
   expect(screen.queryByRole("slider")).not.toBeInTheDocument();
   press("Play");
   expect(engine.start).toHaveBeenCalledOnce();
