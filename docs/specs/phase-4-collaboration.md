@@ -92,14 +92,15 @@ Sliders send at most 20 changes a second, and only the last value of each.
 
 ### Messages
 
-| From the browser                   | From the server                                                  |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| `join`: the ticket, and who it was | `welcome`: the name, pattern, people, and last known number      |
-| `change`: a number and the change  | `change`: who made it, its number and the change                 |
-| `point`: a section and a step      | `point`: who, and where                                          |
-| `ping`, every 20 seconds           | `pong`                                                           |
-|                                    | `saved`: the last number of this browser that is in the database |
-|                                    | `people` and `renamed`, when they change                         |
+| From the browser                             | From the server                                                                                                                    |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `join`: the ticket, and a secret of the page | `welcome`: the name, pattern, people, and last known number                                                                        |
+| `change`: a number and the change            | `change`: who made it, its number and the change                                                                                   |
+| `place`: a section and a step                | `place`: who, and where                                                                                                            |
+| `ping`, every 20 seconds                     | `pong`                                                                                                                             |
+|                                              | `saved`: the last number of this browser that is in the database                                                                   |
+|                                              | `people` and `renamed`, when they change                                                                                           |
+|                                              | `bye`: why coming back would not help: the room is full, the link was turned off, the project was deleted, or the page is outdated |
 
 They are JSON, described with Pydantic and added to the OpenAPI schema as a webhook. The generator that
 exists already writes their types, and CI fails if they are out of date.
@@ -129,13 +130,16 @@ exists already writes their types, and CI fails if they are out of date.
 
 ### Saving
 
-- The room saves 1 second after a change, or every 5 while they do not stop. It also saves when it closes
-  and when the server shuts down.
+- The room saves 1 second after the first change that is not saved, so at most once a second. It also saves
+  when the last person leaves and when the server shuts down.
+- If the database does not answer, it tries again every 5 seconds, and the changes stay in memory.
 - An open room without changes makes no queries, so the database can sleep.
 
 ### Limits
 
-- 8 people in a room, 100 connections in total, messages of up to 4 KB, and 40 a second for each person.
+- 8 people in a room, 100 connections in total and messages of up to 4 KB.
+- Each person can send 40 messages a second. The rest wait their turn instead of being rejected, because a
+  page that comes back after a while has many to send.
 - Someone too slow to receive the messages is disconnected, instead of slowing down the rest. They reconnect
   on their own.
 
