@@ -2,14 +2,7 @@ import pytest
 
 from app.auth.errors import TooManyAttempts
 from app.auth.limiter import MAX_ATTEMPTS, WINDOW_SECONDS, SignInLimiter
-
-
-class Clock:
-    def __init__(self) -> None:
-        self.now = 1000.0
-
-    def __call__(self) -> float:
-        return self.now
+from tests.clock import Clock
 
 
 def use_every_attempt(limiter: SignInLimiter, username: str) -> None:
