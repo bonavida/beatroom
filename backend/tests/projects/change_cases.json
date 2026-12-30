@@ -1,0 +1,170 @@
+{
+  "valid": [
+    {
+      "name": "a step turned on",
+      "changes": [{"type": "step", "track": "kick", "step": 1, "isOn": true}],
+      "expected": [{"path": "tracks.kick.steps", "value": [true, true, false, true, false, false, true, false, true, false, false, true, false, false, true, false]}]
+    },
+    {
+      "name": "a step turned off",
+      "changes": [{"type": "step", "track": "kick", "step": 0, "isOn": false}],
+      "expected": [{"path": "tracks.kick.steps", "value": [false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false]}]
+    },
+    {"name": "a step that was already on", "changes": [{"type": "step", "track": "kick", "step": 0, "isOn": true}], "expected": []},
+    {
+      "name": "the last step of a track with two words",
+      "changes": [{"type": "step", "track": "closedHat", "step": 15, "isOn": true}],
+      "expected": [{"path": "tracks.closedHat.steps", "value": [true, false, true, false, true, false, true, false, true, false, true, false, true, false, false, true]}]
+    },
+    {
+      "name": "a new note",
+      "changes": [{"type": "note", "track": "bass", "step": 1, "note": 0}],
+      "expected": [{"path": "melody.bass.notes", "value": [0, 0, null, 0, null, null, 3, null, 0, null, null, 0, null, 4, 2, null]}]
+    },
+    {
+      "name": "a note in place of another",
+      "changes": [{"type": "note", "track": "bass", "step": 0, "note": 3}],
+      "expected": [{"path": "melody.bass.notes", "value": [3, null, null, 0, null, null, 3, null, 0, null, null, 0, null, 4, 2, null]}]
+    },
+    {
+      "name": "a note removed",
+      "changes": [{"type": "note", "track": "bass", "step": 0, "note": null}],
+      "expected": [{"path": "melody.bass.notes", "value": [null, null, null, 0, null, null, 3, null, 0, null, null, 0, null, 4, 2, null]}]
+    },
+    {"name": "the volume of a drum", "changes": [{"type": "volume", "track": "lowTom", "volume": 0}], "expected": [{"path": "tracks.lowTom.volume", "value": 0}]},
+    {"name": "the volume of a melody", "changes": [{"type": "volume", "track": "lead", "volume": 0.35}], "expected": [{"path": "melody.lead.volume", "value": 0.35}]},
+    {"name": "a muted drum", "changes": [{"type": "muted", "track": "openHat", "muted": true}], "expected": [{"path": "tracks.openHat.muted", "value": true}]},
+    {"name": "a muted melody", "changes": [{"type": "muted", "track": "bass", "muted": true}], "expected": [{"path": "melody.bass.muted", "value": true}]},
+    {"name": "the tempo", "changes": [{"type": "tempo", "tempo": 140}], "expected": [{"path": "tempo", "value": 140}]},
+    {"name": "the swing", "changes": [{"type": "swing", "swing": 1}], "expected": [{"path": "swing", "value": 1}]},
+    {"name": "the kit", "changes": [{"type": "kit", "kit": "lofi"}], "expected": [{"path": "kit", "value": "lofi"}]},
+    {"name": "the scale", "changes": [{"type": "scale", "scale": "japanese"}], "expected": [{"path": "scale", "value": "japanese"}]},
+    {"name": "the last of two values", "changes": [{"type": "tempo", "tempo": 90}, {"type": "tempo", "tempo": 80}], "expected": [{"path": "tempo", "value": 80}]},
+    {
+      "name": "every step cleared",
+      "changes": [{"type": "clear"}],
+      "expected": [
+        {"path": "tracks.kick.steps", "value": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]},
+        {"path": "tracks.snare.steps", "value": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]},
+        {"path": "tracks.clap.steps", "value": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]},
+        {"path": "tracks.closedHat.steps", "value": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]},
+        {"path": "tracks.openHat.steps", "value": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]},
+        {"path": "tracks.lowTom.steps", "value": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]},
+        {"path": "melody.bass.notes", "value": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]},
+        {"path": "melody.lead.notes", "value": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]}
+      ]
+    },
+    {
+      "name": "a clear undone",
+      "changes": [
+        {"type": "clear"},
+        {
+          "type": "restore",
+          "pattern": {
+            "version": 2,
+            "tempo": 100,
+            "swing": 0.2,
+            "kit": "funk",
+            "scale": "minor",
+            "tracks": {
+              "kick": {"steps": [true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false], "volume": 0.8, "muted": false},
+              "snare": {"steps": [false, false, false, false, true, false, false, false, false, false, false, false, true, false, false, false], "volume": 0.8, "muted": false},
+              "clap": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false], "volume": 0.8, "muted": false},
+              "closedHat": {"steps": [true, false, true, false, true, false, true, false, true, false, true, false, true, false, false, false], "volume": 0.8, "muted": false},
+              "openHat": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false], "volume": 0.8, "muted": false},
+              "lowTom": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true], "volume": 0.8, "muted": false}
+            },
+            "melody": {
+              "bass": {"notes": [0, null, null, 0, null, null, 3, null, 0, null, null, 0, null, 4, 2, null], "volume": 0.8, "muted": false},
+              "lead": {"notes": [null, null, null, null, 5, null, 4, null, null, null, 7, null, 5, null, null, null], "volume": 0.8, "muted": false}
+            }
+          }
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "a clear undone after other changes, which stay",
+      "changes": [
+        {"type": "clear"},
+        {"type": "tempo", "tempo": 70},
+        {"type": "step", "track": "openHat", "step": 0, "isOn": true},
+        {"type": "note", "track": "bass", "step": 0, "note": 3},
+        {"type": "note", "track": "lead", "step": 4, "note": 0},
+        {
+          "type": "restore",
+          "pattern": {
+            "version": 2,
+            "tempo": 100,
+            "swing": 0.2,
+            "kit": "funk",
+            "scale": "minor",
+            "tracks": {
+              "kick": {"steps": [true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false], "volume": 0.8, "muted": false},
+              "snare": {"steps": [false, false, false, false, true, false, false, false, false, false, false, false, true, false, false, false], "volume": 0.8, "muted": false},
+              "clap": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false], "volume": 0.8, "muted": false},
+              "closedHat": {"steps": [true, false, true, false, true, false, true, false, true, false, true, false, true, false, false, false], "volume": 0.8, "muted": false},
+              "openHat": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false], "volume": 0.8, "muted": false},
+              "lowTom": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true], "volume": 0.8, "muted": false}
+            },
+            "melody": {
+              "bass": {"notes": [0, null, null, 0, null, null, 3, null, 0, null, null, 0, null, 4, 2, null], "volume": 0.8, "muted": false},
+              "lead": {"notes": [null, null, null, null, 5, null, 4, null, null, null, 7, null, 5, null, null, null], "volume": 0.8, "muted": false}
+            }
+          }
+        }
+      ],
+      "expected": [
+        {"path": "tempo", "value": 70},
+        {"path": "tracks.openHat.steps", "value": [true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false]},
+        {"path": "melody.bass.notes", "value": [3, null, null, 0, null, null, 3, null, 0, null, null, 0, null, 4, 2, null]},
+        {"path": "melody.lead.notes", "value": [null, null, null, null, 0, null, 4, null, null, null, 7, null, 5, null, null, null]}
+      ]
+    }
+  ],
+  "invalid": [
+    {"name": "an unknown type", "change": {"type": "reverse"}},
+    {"name": "no type", "change": {"tempo": 100}},
+    {"name": "a step after the last one", "change": {"type": "step", "track": "kick", "step": 16, "isOn": true}},
+    {"name": "a step before the first one", "change": {"type": "step", "track": "kick", "step": -1, "isOn": true}},
+    {"name": "a step that is not a whole number", "change": {"type": "step", "track": "kick", "step": 1.5, "isOn": true}},
+    {"name": "a drum that does not exist", "change": {"type": "step", "track": "cowbell", "step": 0, "isOn": true}},
+    {"name": "a step on a melody", "change": {"type": "step", "track": "bass", "step": 0, "isOn": true}},
+    {"name": "a note on a drum", "change": {"type": "note", "track": "kick", "step": 0, "note": 0}},
+    {"name": "a note above the last row", "change": {"type": "note", "track": "bass", "step": 0, "note": 8}},
+    {"name": "a note left out", "change": {"type": "note", "track": "bass", "step": 0}},
+    {"name": "a step that is not on or off", "change": {"type": "step", "track": "kick", "step": 0, "isOn": "yes"}},
+    {"name": "too much volume", "change": {"type": "volume", "track": "kick", "volume": 1.1}},
+    {"name": "a tempo that is too fast", "change": {"type": "tempo", "tempo": 201}},
+    {"name": "a tempo with decimals", "change": {"type": "tempo", "tempo": 99.5}},
+    {"name": "too much swing", "change": {"type": "swing", "swing": 1.1}},
+    {"name": "an unknown kit", "change": {"type": "kit", "kit": "techno"}},
+    {"name": "an unknown scale", "change": {"type": "scale", "scale": "blues"}},
+    {"name": "something else in a change", "change": {"type": "clear", "note": "x"}},
+    {
+      "name": "a restore without a valid pattern",
+      "change": {
+        "type": "restore",
+        "pattern": {
+          "version": 2,
+          "tempo": 1,
+          "swing": 0.2,
+          "kit": "funk",
+          "scale": "minor",
+          "tracks": {
+            "kick": {"steps": [true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false], "volume": 0.8, "muted": false},
+            "snare": {"steps": [false, false, false, false, true, false, false, false, false, false, false, false, true, false, false, false], "volume": 0.8, "muted": false},
+            "clap": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false], "volume": 0.8, "muted": false},
+            "closedHat": {"steps": [true, false, true, false, true, false, true, false, true, false, true, false, true, false, false, false], "volume": 0.8, "muted": false},
+            "openHat": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false], "volume": 0.8, "muted": false},
+            "lowTom": {"steps": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true], "volume": 0.8, "muted": false}
+          },
+          "melody": {
+            "bass": {"notes": [0, null, null, 0, null, null, 3, null, 0, null, null, 0, null, 4, 2, null], "volume": 0.8, "muted": false},
+            "lead": {"notes": [null, null, null, null, 5, null, 4, null, null, null, 7, null, 5, null, null, null], "volume": 0.8, "muted": false}
+          }
+        }
+      }
+    }
+  ]
+}
