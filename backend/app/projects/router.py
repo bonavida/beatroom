@@ -1,15 +1,22 @@
 from collections.abc import Sequence
-from typing import Annotated, Any
+from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Path, status
+from fastapi import APIRouter, status
 
 from app.auth.dependencies import CurrentUserDep
 from app.core.db import DbDep
 from app.core.errors import ErrorResponse
 from app.projects import service
 from app.projects.models import Project
-from app.projects.schemas import OwnProject, ProjectCreate, ProjectUpdate, SharedProject
+from app.projects.schemas import (
+    LinkToken,
+    OwnProject,
+    ProjectCreate,
+    ProjectUpdate,
+    SharedProject,
+)
+from app.rooms.dependencies import LobbyDep
 
 type Responses = dict[int | str, dict[str, Any]]
 
@@ -46,14 +53,19 @@ async def get_project(project_id: UUID, user: CurrentUserDep, db: DbDep) -> Proj
 
 @router.patch("/{project_id}", response_model=OwnProject, responses=NOT_FOUND)
 async def update_project(
-    project_id: UUID, body: ProjectUpdate, user: CurrentUserDep, db: DbDep
+    project_id: UUID, body: ProjectUpdate, user: CurrentUserDep, db: DbDep, lobby: LobbyDep
 ) -> Project:
-    return await service.update_project(db, user.id, project_id, body.name, body.pattern)
+    project = await service.update_project(db, user.id, project_id, body.name, body.pattern)
+    lobby.rename(project_id, project.name)
+    return project
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
-async def delete_project(project_id: UUID, user: CurrentUserDep, db: DbDep) -> None:
+async def delete_project(
+    project_id: UUID, user: CurrentUserDep, db: DbDep, lobby: LobbyDep
+) -> None:
     await service.delete_project(db, user.id, project_id)
+    lobby.remove_project(project_id)
 
 
 @router.put("/{project_id}/share", response_model=OwnProject, responses=NOT_FOUND)
@@ -66,9 +78,21 @@ async def stop_sharing_project(project_id: UUID, user: CurrentUserDep, db: DbDep
     await service.stop_sharing_project(db, user.id, project_id)
 
 
+@router.put("/{project_id}/invite", response_model=OwnProject, responses=NOT_FOUND)
+async def invite_to_project(project_id: UUID, user: CurrentUserDep, db: DbDep) -> Project:
+    return await service.invite_to_project(db, user.id, project_id)
+
+
+@router.delete("/{project_id}/invite", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
+async def stop_inviting_to_project(
+    project_id: UUID, user: CurrentUserDep, db: DbDep, lobby: LobbyDep
+) -> None:
+    """Also removes the guests who are in the room."""
+    await service.stop_inviting_to_project(db, user.id, project_id)
+    lobby.remove_guests(project_id)
+
+
 @shared_router.get("/{share_token}", response_model=SharedProject, responses=NOT_FOUND)
-async def get_shared_project(
-    share_token: Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]+$")], db: DbDep
-) -> Project:
+async def get_shared_project(share_token: LinkToken, db: DbDep) -> Project:
     """For anyone who has the link, without an account."""
     return await service.get_shared_project(db, share_token)

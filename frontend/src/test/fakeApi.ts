@@ -17,6 +17,7 @@ export const createProjectOf = (id: string, name: string): Project => ({
   name,
   pattern: createExamplePattern() as Project["pattern"],
   shareToken: null,
+  inviteToken: null,
   updatedAt: "2026-12-29T10:00:00Z",
 });
 

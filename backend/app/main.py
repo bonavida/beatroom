@@ -14,6 +14,9 @@ from app.error_handler import handle_domain_error
 from app.health.router import router as health_router
 from app.projects.router import router as projects_router
 from app.projects.router import shared_router
+from app.rooms.lobby import Lobby
+from app.rooms.router import messages_router
+from app.rooms.router import router as rooms_router
 
 
 def operation_id(route: APIRoute) -> str:
@@ -34,7 +37,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.engine = create_engine(settings)
+        app.state.lobby = Lobby(app.state.engine)
         yield
+        await app.state.lobby.shut_down()
         await app.state.engine.dispose()
 
     app = FastAPI(
@@ -50,6 +55,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router, prefix="/api")
     app.include_router(projects_router, prefix="/api")
     app.include_router(shared_router, prefix="/api")
+    app.include_router(rooms_router, prefix="/api")
+    app.webhooks.include_router(messages_router)
     return app
 
 

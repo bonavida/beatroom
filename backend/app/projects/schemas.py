@@ -16,6 +16,10 @@ type ProjectName = Annotated[
 ]
 
 
+# Only what a link can have, so that a strange one never reaches the database.
+type LinkToken = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]+$")]
+
+
 class ProjectCreate(CamelModel):
     name: ProjectName
     pattern: Pattern
@@ -38,4 +42,5 @@ class SharedProject(CamelModel):
 class OwnProject(SharedProject):
     id: UUID
     share_token: str | None
+    invite_token: str | None
     updated_at: datetime

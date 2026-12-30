@@ -10,7 +10,7 @@ COPY pyproject.toml uv.lock ./
 FROM base AS development
 RUN uv sync --locked
 COPY . .
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --ws-max-size 4096 --reload"]
 
 # The last stage is what a host builds by default.
 FROM base AS production
@@ -19,5 +19,6 @@ COPY app ./app
 COPY migrations ./migrations
 USER nobody
 EXPOSE 8000
+# No message of a room is bigger than 4 KB.
 # The new version starts only if its migrations work. Until then, the host keeps the old one.
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --ws-max-size 4096"]
