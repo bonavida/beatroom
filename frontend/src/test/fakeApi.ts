@@ -1,6 +1,7 @@
 import { vi } from "vitest";
-import type { NewProject, Project, ProjectChanges } from "@/features/projects/types";
+import type { NewProject, Project } from "@/features/projects/types";
 import { createExamplePattern } from "@/pattern/example";
+import { type FakeRooms, startFakeRooms } from "./fakeRooms";
 
 interface FakeApi {
   /** Who is signed in. */
@@ -10,6 +11,7 @@ interface FakeApi {
   requests: { route: string; body: unknown }[];
   /** Statuses for the routes that have to fail, or 0 for no connection. */
   failures: Record<string, number>;
+  rooms: FakeRooms;
 }
 
 export const createProjectOf = (id: string, name: string): Project => ({
@@ -44,6 +46,7 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
       return respond(204);
     },
     "POST projects": () => {
+      if (path.endsWith("/ticket")) return project ? respond(200, { ticket: id }) : respond(404);
       const { name, pattern } = body as NewProject;
       const created = {
         ...createProjectOf(`new-${state.projects.length + 1}`, name),
@@ -58,8 +61,9 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
     },
     "PATCH projects": () => {
       if (!project) return respond(404);
-      const changed = { ...project, ...(body as ProjectChanges) } as Project;
+      const changed = { ...project, ...(body as Pick<Project, "name">) };
       state.projects = [changed, ...others];
+      state.rooms.sendToAll({ type: "renamed", name: changed.name });
       return respond(200, changed);
     },
     "PUT projects": () => {
@@ -86,8 +90,22 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
 };
 
 /** Takes the place of `fetch`, and behaves like the API with its data in memory. */
-export const startFakeApi = (initial: Partial<FakeApi> = {}): FakeApi => {
-  const state: FakeApi = { username: null, projects: [], requests: [], failures: {}, ...initial };
+export const startFakeApi = (initial: Partial<Omit<FakeApi, "rooms">> = {}): FakeApi => {
+  const state: FakeApi = {
+    username: null,
+    projects: [],
+    requests: [],
+    failures: {},
+    ...initial,
+    rooms: startFakeRooms({
+      load: (id) => state.projects.find((project) => project.id === id),
+      save: (id, pattern) => {
+        state.projects = state.projects.map((project) =>
+          project.id === id ? { ...project, pattern: pattern as Project["pattern"] } : project,
+        );
+      },
+    }),
+  };
 
   vi.stubGlobal("fetch", async (request: Request) => {
     const path = new URL(request.url).pathname;
