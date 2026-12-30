@@ -1,5 +1,6 @@
 import type { components, webhooks } from "@/api/schema";
 import type { Pattern, PatternChange } from "@/pattern/types";
+import type { Person, Place } from "@/store/types";
 
 export type ClientMessage = webhooks["room"]["post"]["requestBody"]["content"]["application/json"];
 
@@ -51,6 +52,8 @@ export interface Room {
    * nothing if it is still as it was opened.
    */
   waitUntilReceived: () => Promise<Pattern | undefined>;
+  /** Shows the others where this page is. */
+  moveTo: (place: Place) => void;
   leave: () => void;
 }
 
@@ -60,6 +63,7 @@ export interface RoomOptions {
   /** With the changes of everyone, also of this page. */
   onPatternChange: (pattern: Pattern) => void;
   onRename: (name: string) => void;
+  onPeopleChange: (people: readonly Person[], ownId?: number) => void;
   onStatusChange: (status: RoomStatus) => void;
   /** Whether there is something that is not in the database yet. */
   onUnsavedChange: (hasUnsavedChanges: boolean) => void;

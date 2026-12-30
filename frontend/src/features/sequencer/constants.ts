@@ -1,6 +1,7 @@
 import { NOTE_COUNT, STEP_COUNT } from "@/pattern/constants";
 import type { KitId, MelodyTrackId, ScaleId, TrackId } from "@/pattern/types";
-import type { Half, Section, TrackShapeArt } from "./types";
+import type { Section } from "@/store/types";
+import type { Half, TrackShapeArt } from "./types";
 
 export const TRACK_LABELS: Readonly<Record<TrackId | MelodyTrackId, string>> = {
   kick: "Kick",

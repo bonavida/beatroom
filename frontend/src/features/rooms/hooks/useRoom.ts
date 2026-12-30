@@ -2,8 +2,9 @@ import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { Room, RoomOptions, RoomStatus } from "@/features/rooms/types";
 import { createRoom } from "@/features/rooms/utils/room";
 import { useBeatStore } from "@/store/beatStore";
+import { usePeopleStore } from "@/store/peopleStore";
 
-interface OpenRoom extends Omit<Room, "change" | "leave"> {
+export interface OpenRoom extends Omit<Room, "change" | "moveTo" | "leave"> {
   status: RoomStatus;
   hasUnsavedChanges: boolean;
 }
@@ -26,10 +27,12 @@ export const useRoom = ({
       getTicket,
       onRename: (name) => receiveName(name),
       onPatternChange: syncProject,
+      onPeopleChange: (people, ownId) => usePeopleStore.setState({ people, ownId }),
       onStatusChange: setStatus,
       onUnsavedChange: setHasUnsavedChanges,
     });
     openProject(pattern, room.change);
+    usePeopleStore.setState({ moveTo: room.moveTo });
     return room;
   });
 
@@ -40,6 +43,7 @@ export const useRoom = ({
 
     return () => {
       room.leave();
+      usePeopleStore.setState(usePeopleStore.getInitialState(), true);
       useBeatStore.getState().openDraft();
     };
   }, []);

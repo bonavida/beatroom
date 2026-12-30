@@ -5,6 +5,7 @@ import { createRoom } from "@/features/rooms/utils/room";
 import { applyChange } from "@/pattern/applyChange";
 import { createExamplePattern } from "@/pattern/example";
 import type { Pattern, PatternChange } from "@/pattern/types";
+import type { Person, Place } from "@/store/types";
 import { type FakeRooms, startFakeRooms } from "@/test/fakeRooms";
 
 const PROJECT = "project";
@@ -21,6 +22,8 @@ const openPage = () => {
     pattern: database.pattern,
     statuses: [] as RoomStatus[],
     names: [] as string[],
+    people: [] as readonly Person[],
+    ownId: undefined as number | undefined,
     hasUnsavedChanges: false,
     change: (change: PatternChange) => {
       page.pattern = applyChange(page.pattern, change);
@@ -32,7 +35,13 @@ const openPage = () => {
       onPatternChange: (pattern) => {
         page.pattern = pattern;
       },
-      onRename: (name) => page.names.push(name),
+      onRename: (name) => {
+        page.names.push(name);
+      },
+      onPeopleChange: (people, ownId) => {
+        page.people = people;
+        page.ownId = ownId;
+      },
       onStatusChange: (status) => page.statuses.push(status),
       onUnsavedChange: (hasUnsavedChanges) => {
         page.hasUnsavedChanges = hasUnsavedChanges;
@@ -62,6 +71,9 @@ const start = (options: { getLatency?: () => number; saveDelay?: number } = {}) 
 
 const getSentChanges = () =>
   rooms.messages.flatMap((message) => (message.type === "change" ? [message.change] : []));
+
+const getPlaces = () =>
+  rooms.messages.flatMap((message) => (message.type === "place" ? [message.place] : []));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -360,4 +372,43 @@ test("says the name of the beat, and when it changes", async () => {
   await vi.advanceTimersByTimeAsync(10);
 
   expect(page.names).toEqual(["Night bus", "Day bus"]);
+});
+
+describe("people", () => {
+  const kick: Place = { section: "drums", cell: { row: 0, step: 3 } };
+  test("see who is there and where, and who leaves", async () => {
+    const [mine, other] = [await openConnectedPage(), await openConnectedPage()];
+    expect(mine.people.map(({ id }) => id)).toEqual([mine.ownId, other.ownId]);
+
+    other.room.moveTo(kick);
+    await vi.advanceTimersByTimeAsync(55);
+    expect(mine.people.map(({ place }) => place)).toEqual([null, kick]);
+
+    other.room.leave();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(mine.people).toHaveLength(1);
+  });
+
+  test("only get the last place of someone who moves fast", async () => {
+    const page = await openConnectedPage();
+    [0, 1, 2].forEach((step) => page.room.moveTo({ section: "drums", cell: { row: 0, step } }));
+    page.room.moveTo(kick);
+    await vi.advanceTimersByTimeAsync(200);
+    page.change(tempo(140));
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(getPlaces()).toEqual([kick]);
+  });
+
+  test("are gone without a connection, and see this page where it was when it is back", async () => {
+    const page = await openConnectedPage();
+    page.room.moveTo(kick);
+    await vi.advanceTimersByTimeAsync(55);
+    rooms.disconnect();
+    expect([page.people, page.ownId]).toEqual([[], undefined]);
+
+    await vi.advanceTimersByTimeAsync(1_100);
+    expect(page.people).toHaveLength(1);
+    expect(getPlaces()).toEqual([kick, kick]);
+  });
 });

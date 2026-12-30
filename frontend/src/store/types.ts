@@ -1,3 +1,4 @@
+import type { components } from "@/api/schema";
 import type {
   KitId,
   MelodyTrackId,
@@ -6,6 +7,9 @@ import type {
   ScaleId,
   TrackId,
 } from "@/pattern/types";
+
+/** What is edited at a time. The drums share one grid, and each melody track has its own. */
+export type Section = "drums" | MelodyTrackId;
 
 export interface BeatState {
   pattern: Pattern;
@@ -45,4 +49,17 @@ export interface BeatActions {
   replaceDraft: () => void;
   /** Copies the position of the audio engine to the state. */
   syncCurrentStep: () => void;
+}
+
+/** Where someone is in the sequencer. The rows are counted from the top. */
+export type Place = components["schemas"]["Place"];
+
+export type Person = components["schemas"]["Person"];
+
+export interface PeopleState {
+  /** Everyone, also this page. Nobody without a connection. */
+  people: readonly Person[];
+  /** Which one is this page. */
+  ownId?: number;
+  moveTo?: (place: Place) => void;
 }

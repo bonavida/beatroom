@@ -37,6 +37,14 @@
   --font-sans: "Jost Variable", Futura, system-ui, sans-serif;
   --animate-flash: flash 240ms ease-out forwards;
 
+  --animate-arrive: arrive 160ms ease-out;
+
+  @keyframes arrive {
+    from {
+      transform: scale(0);
+    }
+  }
+
   @keyframes flash {
     from {
       opacity: 1;

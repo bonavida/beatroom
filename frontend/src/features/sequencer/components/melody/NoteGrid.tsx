@@ -80,7 +80,8 @@ export const NoteGrid = ({ trackId }: NoteGridProps): ReactNode => {
                         <StepButton
                           key={step}
                           name={`${TRACK_LABELS[trackId]}, ${full}`}
-                          step={step}
+                          section={trackId}
+                          cell={{ row, step }}
                           isOn={isOn}
                           onToggle={() => toggleNote(trackId, step, note)}
                           cellProps={getCellProps({ row, step })}
