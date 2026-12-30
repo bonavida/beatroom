@@ -1,19 +1,9 @@
 import { create } from "zustand";
 import { createAudioEngine } from "@/audio/engine";
-import {
-  clearSteps,
-  getMix,
-  setKit,
-  setMuted,
-  setScale,
-  setSwing,
-  setTempo,
-  setVolume,
-  toggleNote,
-  toggleStep,
-} from "@/pattern/editPattern";
+import { applyChange } from "@/pattern/applyChange";
+import { getMix } from "@/pattern/editPattern";
 import { createExamplePattern } from "@/pattern/example";
-import type { Pattern } from "@/pattern/types";
+import type { PatternChange } from "@/pattern/types";
 import { loadDraft, loadDraftName, saveDraft, saveDraftName } from "./draft";
 import type { BeatActions, BeatState } from "./types";
 
@@ -22,41 +12,48 @@ const getDraft = ({ draft, pattern }: BeatState) => draft ?? pattern;
 export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
   const engine = createAudioEngine(() => get().pattern);
 
-  const edit = (change: (pattern: Pattern) => Pattern) =>
-    set(({ pattern }) => ({ pattern: change(pattern), patternBeforeClear: undefined }));
+  const edit = (change: PatternChange) =>
+    set(({ pattern }) => ({
+      pattern: applyChange(pattern, change),
+      patternBeforeClear: undefined,
+    }));
 
   return {
     pattern: loadDraft() ?? createExamplePattern(),
     isPlaying: false,
     draftName: loadDraftName(),
 
-    toggleStep: (trackId, step) => {
-      edit((pattern) => toggleStep(pattern, trackId, step));
+    toggleStep: (track, step) => {
       const { pattern, isPlaying } = get();
-      const { steps, muted } = pattern.tracks[trackId];
-      if (steps[step] && !muted && !isPlaying) engine.preview(trackId);
+      const { steps, muted } = pattern.tracks[track];
+      const isOn = !steps[step];
+      edit({ type: "step", track, step, isOn });
+      if (isOn && !muted && !isPlaying) engine.preview(track);
     },
-    toggleNote: (trackId, step, note) => {
-      edit((pattern) => toggleNote(pattern, trackId, step, note));
+    toggleNote: (track, step, chosenNote) => {
       const { pattern, isPlaying } = get();
-      const { notes, muted } = pattern.melody[trackId];
-      if (notes[step] === note && !muted && !isPlaying) engine.previewNote(trackId, note);
+      const { notes, muted } = pattern.melody[track];
+      const note = notes[step] === chosenNote ? null : chosenNote;
+      edit({ type: "note", track, step, note });
+      if (note !== null && !muted && !isPlaying) engine.previewNote(track, note);
     },
-    toggleMuted: (trackId) =>
-      edit((pattern) => setMuted(pattern, trackId, !getMix(pattern, trackId).muted)),
-    setVolume: (trackId, volume) => edit((pattern) => setVolume(pattern, trackId, volume)),
-    setTempo: (tempo) => edit((pattern) => setTempo(pattern, tempo)),
-    setSwing: (swing) => edit((pattern) => setSwing(pattern, swing)),
-    setKit: (kit) => edit((pattern) => setKit(pattern, kit)),
-    setScale: (scale) => edit((pattern) => setScale(pattern, scale)),
+    toggleMuted: (track) =>
+      edit({ type: "muted", track, muted: !getMix(get().pattern, track).muted }),
+    setVolume: (track, volume) => edit({ type: "volume", track, volume }),
+    setTempo: (tempo) => edit({ type: "tempo", tempo }),
+    setSwing: (swing) => edit({ type: "swing", swing }),
+    setKit: (kit) => edit({ type: "kit", kit }),
+    setScale: (scale) => edit({ type: "scale", scale }),
 
-    clear: () =>
-      set(({ pattern }) => ({ pattern: clearSteps(pattern), patternBeforeClear: pattern })),
-    undoClear: () =>
-      set(({ pattern, patternBeforeClear }) => ({
-        pattern: patternBeforeClear ?? pattern,
-        patternBeforeClear: undefined,
-      })),
+    clear: () => {
+      const patternBeforeClear = get().pattern;
+      edit({ type: "clear" });
+      set({ patternBeforeClear });
+    },
+    undoClear: () => {
+      const { patternBeforeClear } = get();
+      if (patternBeforeClear) edit({ type: "restore", pattern: patternBeforeClear });
+    },
 
     togglePlaying: () => {
       if (get().isPlaying) {

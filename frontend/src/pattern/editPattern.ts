@@ -50,12 +50,8 @@ const updateMix = (
 export const setSteps = (pattern: Pattern, trackId: TrackId, steps: readonly boolean[]): Pattern =>
   updateTrack(pattern, trackId, { steps });
 
-export const toggleStep = (pattern: Pattern, trackId: TrackId, step: number): Pattern =>
-  setSteps(
-    pattern,
-    trackId,
-    pattern.tracks[trackId].steps.map((isOn, index) => (index === step ? !isOn : isOn)),
-  );
+export const setStep = (pattern: Pattern, trackId: TrackId, step: number, isOn: boolean): Pattern =>
+  setSteps(pattern, trackId, pattern.tracks[trackId].steps.with(step, isOn));
 
 export const setNotes = (
   pattern: Pattern,
@@ -63,21 +59,13 @@ export const setNotes = (
   notes: readonly (number | null)[],
 ): Pattern => updateMelodyTrack(pattern, trackId, { notes });
 
-/** Puts a note on a step, in place of the one it had. The same note again leaves the step silent. */
-export const toggleNote = (
+/** Puts a note on a step, in place of the one it had, or leaves it silent. */
+export const setNote = (
   pattern: Pattern,
   trackId: MelodyTrackId,
   step: number,
-  note: number,
-): Pattern =>
-  setNotes(
-    pattern,
-    trackId,
-    pattern.melody[trackId].notes.map((current, index) => {
-      if (index !== step) return current;
-      return current === note ? null : note;
-    }),
-  );
+  note: number | null,
+): Pattern => setNotes(pattern, trackId, pattern.melody[trackId].notes.with(step, note));
 
 export const getMix = (pattern: Pattern, trackId: TrackId | MelodyTrackId): Mix =>
   isMelodyTrackId(trackId) ? pattern.melody[trackId] : pattern.tracks[trackId];
@@ -118,4 +106,24 @@ export const clearSteps = (pattern: Pattern): Pattern => {
     (cleared, trackId) => setNotes(cleared, trackId, createEmptyNotes()),
     withoutDrums,
   );
+};
+
+/** Brings back the steps from before a clear. Only fills empty ones, because others may have added some. */
+export const restoreSteps = (pattern: Pattern, before: Pattern): Pattern => {
+  const withDrums = TRACK_IDS.reduce((restored, trackId) => {
+    const { steps } = before.tracks[trackId];
+    return setSteps(
+      restored,
+      trackId,
+      restored.tracks[trackId].steps.map((isOn, step) => isOn || steps[step] === true),
+    );
+  }, pattern);
+  return MELODY_TRACK_IDS.reduce((restored, trackId) => {
+    const { notes } = before.melody[trackId];
+    return setNotes(
+      restored,
+      trackId,
+      restored.melody[trackId].notes.map((note, step) => note ?? notes[step] ?? null),
+    );
+  }, withDrums);
 };
