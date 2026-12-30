@@ -45,7 +45,7 @@ beforeEach(() => {
 test("someone without an account changes the beat, but not its name or its links", async () => {
   const api = startFakeApi(invited());
   await openBeat();
-  expect(document.title).toBe("Night bus - Beatroom");
+  await waitFor(() => expect(document.title).toBe("Night bus - Beatroom"));
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
 

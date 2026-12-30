@@ -32,7 +32,7 @@ beforeEach(() => {
 test("signs up with what was typed, without the spaces around the username", async () => {
   const api = startFakeApi();
   await openPage("/sign-up");
-  expect(document.title).toBe("Create an account - Beatroom");
+  await waitFor(() => expect(document.title).toBe("Create an account - Beatroom"));
 
   fillIn(" ana ", "correct horse");
   press("Create account");

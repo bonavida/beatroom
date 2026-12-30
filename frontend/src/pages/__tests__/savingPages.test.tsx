@@ -79,7 +79,7 @@ test("saving a draft asks for an account, and then opens the beat with its name"
   expect(api.projects.map(({ name, pattern }) => [name, pattern.tempo])).toEqual([
     ["First light", 123],
   ]);
-  expect(document.title).toBe("First light - Beatroom");
+  await waitFor(() => expect(document.title).toBe("First light - Beatroom"));
 
   // The draft became that beat, so the home page has a new one.
   follow("beatroom");
