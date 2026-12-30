@@ -23,6 +23,7 @@ export const StepGrid = (): ReactNode => {
         <TrackRow
           key={trackId}
           trackId={trackId}
+          row={row}
           getStepProps={(step) => getCellProps({ row, step })}
         />
       ))}

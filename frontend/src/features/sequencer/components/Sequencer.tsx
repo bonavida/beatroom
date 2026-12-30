@@ -1,13 +1,14 @@
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { StepGrid } from "@/features/sequencer/components/drums/StepGrid";
 import { MelodyEditor } from "@/features/sequencer/components/melody/MelodyEditor";
 import { Transport } from "@/features/sequencer/components/transport/Transport";
 import { SECTION_PANEL_ID } from "@/features/sequencer/constants";
 import { useStopOnLeave } from "@/features/sequencer/hooks/useStopOnLeave";
-import type { Section } from "@/features/sequencer/types";
 import { getBeatColumns } from "@/features/sequencer/utils/beats";
 import { getTabId } from "@/features/sequencer/utils/sections";
 import { useBeatStore } from "@/store/beatStore";
+import { moveTo } from "@/store/peopleStore";
+import type { Section } from "@/store/types";
 import { usePlayhead } from "@/store/usePlayhead";
 import { KitPicker } from "./KitPicker";
 import { SectionTabs } from "./SectionTabs";
@@ -17,6 +18,9 @@ export const Sequencer = (): ReactNode => {
   const swing = useBeatStore(({ pattern }) => pattern.swing);
   usePlayhead();
   useStopOnLeave();
+
+  // The others see in which section this page is, before it points at any step.
+  useEffect(() => moveTo({ section, cell: null }), [section]);
 
   return (
     <section aria-label="Sequencer" className="grid gap-3">
@@ -29,6 +33,10 @@ export const Sequencer = (): ReactNode => {
         role="tabpanel"
         id={SECTION_PANEL_ID}
         aria-labelledby={getTabId(section)}
+        // A finger always leaves after a tap, and the step that it touched is still the last one.
+        onPointerLeave={({ pointerType }) =>
+          pointerType !== "touch" && moveTo({ section, cell: null })
+        }
         className="[--track-columns:clamp(10.5rem,22vw,15.5rem)_minmax(0,1fr)]"
         style={{ "--beat-columns": getBeatColumns(swing) } as CSSProperties}
       >

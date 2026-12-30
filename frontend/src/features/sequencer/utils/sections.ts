@@ -1,5 +1,5 @@
 import { SECTIONS } from "@/features/sequencer/constants";
-import type { Section } from "@/features/sequencer/types";
+import type { Section } from "@/store/types";
 
 /** After the last section comes the first. */
 const MOVES = new Map<string, (index: number) => number>([

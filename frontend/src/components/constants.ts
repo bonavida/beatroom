@@ -10,3 +10,21 @@ export const TEXT_LINK_CLASSES =
 
 export const TITLE_CLASSES =
   "text-[clamp(2.25rem,8vw,5.25rem)] leading-[0.95] font-extrabold tracking-[-0.045em]";
+
+const INK_A = { background: "bg-ink-a", border: "border-ink-a" };
+const INK_B = { background: "bg-ink-b", border: "border-ink-b" };
+
+/**
+ * The marks of the people in a room, whose number comes from the API. The paths are in a square of 32
+ * units, and none is the shape of a drum, which would look like a step.
+ */
+export const MARKS = [
+  { ...INK_A, path: "M16 3 30 28H2z" },
+  { ...INK_B, path: "M16 1 31 16 16 31 1 16z" },
+  { ...INK_A, path: "M11 2h10v9h9v10h-9v9H11v-9H2V11h9z" },
+  { ...INK_B, path: "M3 3a26 26 0 0 1 26 26H3z" },
+  { ...INK_A, path: "M16 0l5 11 11 5-11 5-5 11-5-11L0 16l11-5z" },
+  { ...INK_B, path: "M3 3h26L18 16l11 13H3l11-13z" },
+  { ...INK_A, path: "M3 29V16a13 13 0 0 1 26 0v13h-8V16a5 5 0 0 0-10 0v13z" },
+  { ...INK_B, path: "M3 3h9v9h9v8h8v9H3z" },
+] as const;

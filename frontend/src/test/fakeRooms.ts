@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type { ByeReason, ClientMessage, ServerMessage } from "@/features/rooms/types";
 import { applyChange } from "@/pattern/applyChange";
 import type { Pattern, PatternChange } from "@/pattern/types";
+import type { Person } from "@/store/types";
 
 interface Database {
   load: (projectId: string) => { name: string; pattern: Pattern } | undefined;
@@ -29,10 +30,14 @@ export interface FakeRooms {
   connectionCount: number;
   /** Refuses connections. */
   isDown: boolean;
+  /** Says that there is no place for anyone else. */
+  isFull: boolean;
   /** Stops answering, as when the network disappears without a notice. */
   isSilent: boolean;
   /** A change of someone else. */
   change: (projectId: string, change: PatternChange) => void;
+  /** Who else is in every room, wherever they are in the sequencer. */
+  setOthers: (others: Person[]) => void;
   sendToAll: (message: ServerMessage) => void;
   sayGoodbye: (reason: ByeReason) => void;
   /** Cuts one connection, or all of them. */
@@ -48,7 +53,7 @@ const SOMEONE_ELSE = 99;
 interface FakeSocket extends EventTarget {
   readyState: number;
   client?: string;
-  person: number;
+  person: Person;
   receive: (message: ServerMessage) => void;
   end: () => void;
 }
@@ -62,6 +67,7 @@ export const startFakeRooms = ({
 }: FakeRoomsOptions): FakeRooms => {
   const rooms = new Map<string, FakeRoom>();
   let sockets: FakeSocket[] = [];
+  let others: Person[] = [];
   let lastPerson = 0;
 
   const saveRoom = (projectId: string, room: FakeRoom) => {
@@ -89,6 +95,13 @@ export const startFakeRooms = ({
     room.saveTimer ??= setTimeout(() => saveRoom(projectId, room), saveDelay);
   };
 
+  const sendPeople = (room: FakeRoom, but?: FakeSocket) =>
+    room.sockets
+      .filter((socket) => socket !== but)
+      .forEach((socket) => socket.receive({ type: "people", people: getPeople(room) }));
+
+  const getPeople = (room: FakeRoom) => [...room.sockets.map(({ person }) => person), ...others];
+
   const join = (projectId: string, client: string, socket: FakeSocket) => {
     const project = load(projectId);
     if (!project) return socket.end();
@@ -103,25 +116,26 @@ export const startFakeRooms = ({
     room.sockets.filter((other) => other.client === client).forEach((other) => other.end());
     lastPerson += 1;
     socket.client = client;
-    socket.person = lastPerson;
+    socket.person = { ...socket.person, id: lastPerson, name: `Person ${lastPerson}` };
     room.sockets.push(socket);
     socket.receive({
       type: "welcome",
-      you: socket.person,
+      you: socket.person.id,
       name: project.name,
       // The generated type only differs in that its lists could be changed.
       pattern: room.pattern as WelcomeMessage["pattern"],
-      people: [],
+      people: getPeople(room),
       lastNumber: room.lastNumbers.get(client) ?? 0,
     });
     sendSaved(room, socket);
+    sendPeople(room, socket);
   };
 
   const leave = (socket: FakeSocket) =>
     rooms.forEach((room, projectId) => {
       if (!room.sockets.includes(socket)) return;
       room.sockets = room.sockets.filter((other) => other !== socket);
-      if (room.sockets.length > 0) return;
+      if (room.sockets.length > 0) return sendPeople(room);
       if (room.saveTimer) saveRoom(projectId, room);
       rooms.delete(projectId);
     });
@@ -129,16 +143,29 @@ export const startFakeRooms = ({
   const answer = (socket: FakeSocket, message: ClientMessage) => {
     state.messages.push(message);
     if (state.isSilent) return;
+    if (message.type === "join" && state.isFull)
+      return socket.receive({ type: "bye", reason: "full" });
     if (message.type === "join") return join(message.ticket, message.client, socket);
     if (message.type === "ping") return socket.receive({ type: "pong" });
-    if (message.type !== "change") return;
+    if (message.type === "place") {
+      socket.person = { ...socket.person, place: message.place };
+      rooms.forEach((room) => {
+        if (!room.sockets.includes(socket)) return;
+        room.sockets
+          .filter((other) => other !== socket)
+          .forEach((other) =>
+            other.receive({ type: "place", by: socket.person.id, place: message.place }),
+          );
+      });
+      return;
+    }
 
     rooms.forEach((room, projectId) => {
       const client = socket.client ?? "";
       if (!room.sockets.includes(socket)) return;
       if (message.number <= (room.lastNumbers.get(client) ?? 0)) return;
       room.lastNumbers.set(client, message.number);
-      applyToRoom(projectId, room, { ...message, by: socket.person });
+      applyToRoom(projectId, room, { ...message, by: socket.person.id });
     });
   };
 
@@ -146,11 +173,16 @@ export const startFakeRooms = ({
     messages: [],
     connectionCount: 0,
     isDown: false,
+    isFull: false,
     isSilent: false,
     change: (projectId, change) => {
       const room = rooms.get(projectId);
       if (!room) throw new Error("Nobody is in that room");
       applyToRoom(projectId, room, { by: SOMEONE_ELSE, number: 1, change });
+    },
+    setOthers: (newOthers) => {
+      others = newOthers;
+      rooms.forEach((room) => sendPeople(room));
     },
     sendToAll: (message) => sockets.forEach((socket) => socket.receive(message)),
     sayGoodbye: (reason) => state.sendToAll({ type: "bye", reason }),
@@ -171,7 +203,7 @@ export const startFakeRooms = ({
     static readonly CLOSED = 3;
     readyState = Socket.CONNECTING;
     client?: string;
-    person = 0;
+    person: Person = { id: 0, name: "", mark: 0, isOwner: false, place: null };
     private arrivals = { page: 0, server: 0 };
 
     constructor() {

@@ -9,10 +9,11 @@ import { TrackShape } from "./TrackShape";
 
 interface TrackRowProps {
   trackId: TrackId;
+  row: number;
   getStepProps: (step: number) => CellProps;
 }
 
-export const TrackRow = ({ trackId, getStepProps }: TrackRowProps): ReactNode => {
+export const TrackRow = ({ trackId, row, getStepProps }: TrackRowProps): ReactNode => {
   const { steps, muted } = useBeatStore(({ pattern }) => pattern.tracks[trackId]);
   const toggleStep = useBeatStore((state) => state.toggleStep);
   const label = TRACK_LABELS[trackId];
@@ -34,7 +35,8 @@ export const TrackRow = ({ trackId, getStepProps }: TrackRowProps): ReactNode =>
               <StepButton
                 key={step}
                 name={label}
-                step={step}
+                section="drums"
+                cell={{ row, step }}
                 isOn={steps[step] ?? false}
                 onToggle={() => toggleStep(trackId, step)}
                 cellProps={getStepProps(step)}
