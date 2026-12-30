@@ -10,11 +10,12 @@ interface EditorLayoutProps {
   link: ReactNode;
   name: ReactNode;
   actions: ReactNode;
-  error?: string;
+  /** Something that went wrong and stays on screen. */
+  notice?: ReactNode;
 }
 
 /** The same frame for the draft and for a project, so saving the draft only changes the actions. */
-export const EditorLayout = ({ link, name, actions, error }: EditorLayoutProps): ReactNode => {
+export const EditorLayout = ({ link, name, actions, notice }: EditorLayoutProps): ReactNode => {
   const pattern = useBeatStore((state) => state.pattern);
 
   return (
@@ -31,7 +32,9 @@ export const EditorLayout = ({ link, name, actions, error }: EditorLayoutProps):
           </div>
         </div>
         <div role="alert">
-          {error && <p className="bg-content text-ground mt-4 px-3.5 py-3 font-bold">{error}</p>}
+          {notice && (
+            <p className="bg-content text-ground mt-4 px-3.5 py-3 font-bold sm:mt-6">{notice}</p>
+          )}
         </div>
       </header>
       <main className="grid gap-3">

@@ -7,9 +7,11 @@ import { ShareDialog } from "@/features/projects/components/ShareDialog";
 import { useProjectName } from "@/features/projects/hooks/useProjectName";
 import type { Project } from "@/features/projects/types";
 import { getOwnerTicket } from "@/features/rooms/api";
+import { PeopleButton } from "@/features/rooms/components/PeopleButton";
 import { useRoom } from "@/features/rooms/hooks/useRoom";
 import { BeatNameField } from "./components/BeatNameField";
 import { EditorLayout } from "./components/EditorLayout";
+import { OWNER_NOTICES } from "./components/roomNotices";
 import { SaveStatusText } from "./components/SaveStatusText";
 import { useLeaveGuard } from "./hooks/useLeaveGuard";
 import { usePageTitle } from "./hooks/usePageTitle";
@@ -50,17 +52,19 @@ const ProjectEditor = ({ project }: ProjectEditorProps) => {
         }
         name={<BeatNameField name={name} onChange={rename} isRequired />}
         actions={
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <SaveStatusText
               nameStatus={nameState.status}
               roomStatus={room.status}
               hasUnsavedChanges={room.hasUnsavedChanges}
             />
+            <PeopleButton onInvite={() => setIsSharing(true)} />
             <button type="button" onClick={() => setIsSharing(true)} className={BUTTON_CLASSES}>
               Share
             </button>
           </div>
         }
+        notice={OWNER_NOTICES[room.status]}
       />
       {isSharing && <ShareDialog project={currentProject} onClose={() => setIsSharing(false)} />}
     </>

@@ -36,7 +36,7 @@ export const HomePage = (): ReactNode => {
           {isSaving ? "Saving" : "Save"}
         </button>
       }
-      error={error}
+      notice={error}
     />
   );
 };
