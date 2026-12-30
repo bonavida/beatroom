@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { getHertz, getNotes } from "@/audio/playback/notes";
 import { createPattern } from "@/pattern/createPattern";
-import { setMuted, setScale, setVolume, toggleNote } from "@/pattern/editPattern";
+import { setMuted, setNote, setScale, setVolume } from "@/pattern/editPattern";
 import type { MelodyTrackId, ScaleId } from "@/pattern/types";
 
 describe("getHertz", () => {
@@ -19,7 +19,7 @@ describe("getHertz", () => {
 });
 
 describe("getNotes", () => {
-  const pattern = toggleNote(toggleNote(createPattern(), "bass", 4, 0), "lead", 4, 5);
+  const pattern = setNote(setNote(createPattern(), "bass", 4, 0), "lead", 4, 5);
 
   test("plays the notes of the step, at the volume of their track", () => {
     expect(getNotes(setVolume(pattern, "bass", 0.3), 4)).toEqual([
@@ -30,7 +30,7 @@ describe("getNotes", () => {
   });
 
   test("changing the scale changes the pitch", () => {
-    const higher = toggleNote(createPattern(), "lead", 0, 1);
+    const higher = setNote(createPattern(), "lead", 0, 1);
     const [minor] = getNotes(higher, 0);
     const [major] = getNotes(setScale(higher, "major"), 0);
 

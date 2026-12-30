@@ -39,3 +39,30 @@ export interface Pattern {
   readonly tracks: Readonly<Record<TrackId, Track>>;
   readonly melody: Readonly<Record<MelodyTrackId, MelodyTrack>>;
 }
+
+/**
+ * Says how something ends up, and not how it moves, so applying it twice is the same as once. It is plain
+ * data too, and the API applies it in the same way.
+ */
+export type PatternChange =
+  | {
+      readonly type: "step";
+      readonly track: TrackId;
+      readonly step: number;
+      readonly isOn: boolean;
+    }
+  | {
+      readonly type: "note";
+      readonly track: MelodyTrackId;
+      readonly step: number;
+      readonly note: number | null;
+    }
+  | { readonly type: "volume"; readonly track: TrackId | MelodyTrackId; readonly volume: number }
+  | { readonly type: "muted"; readonly track: TrackId | MelodyTrackId; readonly muted: boolean }
+  | { readonly type: "tempo"; readonly tempo: number }
+  | { readonly type: "swing"; readonly swing: number }
+  | { readonly type: "kit"; readonly kit: KitId }
+  | { readonly type: "scale"; readonly scale: ScaleId }
+  | { readonly type: "clear" }
+  /** Undoes a clear, with the pattern from before it. */
+  | { readonly type: "restore"; readonly pattern: Pattern };

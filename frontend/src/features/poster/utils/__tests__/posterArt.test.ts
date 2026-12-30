@@ -3,11 +3,11 @@ import { POSTER_HEIGHT } from "@/features/poster/constants";
 import { getBassBars, getDrumShapes, getLeadDots } from "@/features/poster/utils/posterArt";
 import { SCALE_IDS } from "@/pattern/constants";
 import { createPattern } from "@/pattern/createPattern";
-import { setMuted, setScale, setVolume, toggleNote, toggleStep } from "@/pattern/editPattern";
+import { setMuted, setNote, setScale, setStep, setVolume } from "@/pattern/editPattern";
 
 describe("getDrumShapes", () => {
   test("prints one shape for each step that is on", () => {
-    const pattern = toggleStep(toggleStep(createPattern(), "kick", 0), "snare", 4);
+    const pattern = setStep(setStep(createPattern(), "kick", 0, true), "snare", 4, true);
     const shapes = getDrumShapes(pattern);
 
     expect(shapes.map(({ trackId, step }) => [trackId, step])).toEqual([
@@ -17,13 +17,13 @@ describe("getDrumShapes", () => {
   });
 
   test("leaves out tracks that cannot be heard", () => {
-    const pattern = toggleStep(toggleStep(createPattern(), "kick", 0), "snare", 4);
+    const pattern = setStep(setStep(createPattern(), "kick", 0, true), "snare", 4, true);
 
     expect(getDrumShapes(setVolume(setMuted(pattern, "kick", true), "snare", 0))).toEqual([]);
   });
 
   test("prints louder tracks larger", () => {
-    const pattern = toggleStep(createPattern(), "kick", 0);
+    const pattern = setStep(createPattern(), "kick", 0, true);
     const [quiet] = getDrumShapes(setVolume(pattern, "kick", 0.2));
     const [loud] = getDrumShapes(setVolume(pattern, "kick", 1));
 
@@ -32,8 +32,8 @@ describe("getDrumShapes", () => {
 });
 
 describe("the melody", () => {
-  const withNotes = toggleNote(toggleNote(createPattern(), "bass", 0, 0), "bass", 3, 4);
-  const pattern = toggleNote(toggleNote(withNotes, "lead", 4, 1), "lead", 6, 7);
+  const withNotes = setNote(setNote(createPattern(), "bass", 0, 0), "bass", 3, 4);
+  const pattern = setNote(setNote(withNotes, "lead", 4, 1), "lead", 6, 7);
 
   test("prints one bar for each bass note and one dot for each lead note", () => {
     expect(getBassBars(pattern).map(({ step }) => step)).toEqual([0, 3]);
@@ -65,7 +65,7 @@ describe("the melody", () => {
 
   test.each(SCALE_IDS)("fits on the poster with every note of the %s scale", (scale) => {
     const loud = setVolume(setVolume(setScale(pattern, scale), "bass", 1), "lead", 1);
-    const highest = toggleNote(toggleNote(loud, "bass", 0, 7), "lead", 0, 7);
+    const highest = setNote(setNote(loud, "bass", 0, 7), "lead", 0, 7);
 
     [...getBassBars(highest), ...getBassBars(loud)].forEach(({ y, height }) => {
       expect(y).toBeGreaterThan(0);
