@@ -127,8 +127,7 @@ exists already writes their types, and CI fails if they are out of date.
 | `POST /api/invites/{token}/ticket`        | A ticket for a guest, with or without account |
 | `WebSocket /api/room`                     | The room of the ticket                        |
 
-- `PATCH /api/projects/{id}` only changes the name. The pattern is changed in the room. Until item 5 it still
-  accepts a pattern, for the pages that were open before item 4.
+- `PATCH /api/projects/{id}` only changes the name. The pattern is changed in the room.
 - Renaming, deleting and turning off the link tell the room, if it is open.
 
 ### Saving
@@ -148,8 +147,16 @@ exists already writes their types, and CI fails if they are out of date.
 
 ### Interface
 
-The page for guests is `/join/{token}`. The marks, the list of people, the two links and the messages about
-the connection are designed first in a prototype that can be used, with simulated people.
+Chosen in a prototype that could be used, with simulated people:
+
+- Each person has one of 8 marks: a square of ink with a shape that no drum has, so it never looks like a step.
+- A frame in their color goes around the step where they are, with the mark on its corner. Two other versions
+  were tried: only the mark is hard to follow, and the name covers the step above.
+- The marks of the others are next to _Share_, and open the list with names and sections. Someone alone sees
+  nothing new.
+- _Share_ has two links: _Make it together_ and _Just listen_.
+- The page for guests is `/join/{token}`. It goes straight to the beat, without its name to edit or its links.
+- When the room will not come back, a notice under the title says why, and the beat stays on screen.
 
 ### New dependencies
 
