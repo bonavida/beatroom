@@ -64,14 +64,14 @@ an account.
 A change says how something ends up, not how it moves: "kick, step 3, on", and never "switch step 3".
 Applying it twice gives the same result.
 
-| Change                           | Content                                    |
-| -------------------------------- | ------------------------------------------ |
-| `step`                           | A drum track, a step, and on or off        |
-| `note`                           | A melody track, a step, and a row or none  |
-| `volume`, `muted`                | A track and its value                      |
-| `tempo`, `swing`, `kit`, `scale` | The value                                  |
-| `clear`                          | Nothing: it empties every step             |
-| `restore`                        | Steps that are only used where it is empty |
+| Change                           | Content                                                         |
+| -------------------------------- | --------------------------------------------------------------- |
+| `step`                           | A drum track, a step, and on or off                             |
+| `note`                           | A melody track, a step, and a row or none                       |
+| `volume`, `muted`                | A track and its value                                           |
+| `tempo`, `swing`, `kit`, `scale` | The value                                                       |
+| `clear`                          | Nothing: it empties every step                                  |
+| `restore`                        | The pattern from before clearing: its steps fill the empty ones |
 
 Both sides apply them, in Python and in TypeScript. As with the pattern, one example file is checked by the
 tests of both.

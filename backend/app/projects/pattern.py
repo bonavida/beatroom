@@ -9,17 +9,27 @@ from app.core.schemas import CamelModel
 STEP_COUNT = 16
 NOTE_COUNT = 8
 
+TrackId = Literal["kick", "snare", "clap", "closedHat", "openHat", "lowTom"]
+MelodyTrackId = Literal["bass", "lead"]
+Kit = Literal["classic", "funk", "lofi"]
+Scale = Literal["minor", "major", "japanese"]
+
+Tempo = Annotated[int, Field(ge=60, le=200)]
+Swing = Annotated[float, Field(ge=0, le=1)]
+Volume = Annotated[float, Field(ge=0, le=1)]
+Note = Annotated[int, Field(ge=0, lt=NOTE_COUNT)]
+
 type Steps[T] = Annotated[list[T], Field(min_length=STEP_COUNT, max_length=STEP_COUNT)]
 
 
-class _PatternPart(CamelModel):
+class PatternPart(CamelModel):
     """Takes nothing that the app would not write, because it is stored as it comes."""
 
     model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
 
 
-class _Mix(_PatternPart):
-    volume: Annotated[float, Field(ge=0, le=1)]
+class _Mix(PatternPart):
+    volume: Volume
     muted: bool
 
 
@@ -28,10 +38,10 @@ class Track(_Mix):
 
 
 class MelodyTrack(_Mix):
-    notes: Steps[Annotated[int, Field(ge=0, lt=NOTE_COUNT)] | None]
+    notes: Steps[Note | None]
 
 
-class Tracks(_PatternPart):
+class Tracks(PatternPart):
     kick: Track
     snare: Track
     clap: Track
@@ -40,16 +50,16 @@ class Tracks(_PatternPart):
     low_tom: Track
 
 
-class Melody(_PatternPart):
+class Melody(PatternPart):
     bass: MelodyTrack
     lead: MelodyTrack
 
 
-class Pattern(_PatternPart):
+class Pattern(PatternPart):
     version: Literal[2]
-    tempo: Annotated[int, Field(ge=60, le=200)]
-    swing: Annotated[float, Field(ge=0, le=1)]
-    kit: Literal["classic", "funk", "lofi"]
-    scale: Literal["minor", "major", "japanese"]
+    tempo: Tempo
+    swing: Swing
+    kit: Kit
+    scale: Scale
     tracks: Tracks
     melody: Melody
