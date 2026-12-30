@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app.projects.service import MAX_PROJECTS
 from tests.database import execute
 from tests.projects.pattern_cases import PATTERN, change_pattern
+from tests.requests import create_project, sign_up
 
 # Every route that reaches one project by its id.
 PROJECT_ROUTES = [
@@ -15,20 +16,10 @@ PROJECT_ROUTES = [
     ("DELETE", "/api/projects/{id}"),
     ("PUT", "/api/projects/{id}/share"),
     ("DELETE", "/api/projects/{id}/share"),
+    ("PUT", "/api/projects/{id}/invite"),
+    ("DELETE", "/api/projects/{id}/invite"),
+    ("POST", "/api/projects/{id}/ticket"),
 ]
-
-
-def sign_up(client: TestClient, username: str) -> None:
-    client.cookies.clear()
-    credentials = {"username": username, "password": "correct horse"}
-    assert client.post("/api/users", json=credentials).status_code == 201
-
-
-def create(client: TestClient, name: str = "Night bus") -> dict[str, Any]:
-    response = client.post("/api/projects", json={"name": name, "pattern": PATTERN})
-    assert response.status_code == 201
-    project: dict[str, Any] = response.json()
-    return project
 
 
 def share(client: TestClient, project: dict[str, Any]) -> str:
@@ -45,7 +36,7 @@ def owner(client: TestClient) -> TestClient:
 
 
 def test_opens_a_project_as_it_was_saved(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
 
     response = owner.get(f"/api/projects/{project['id']}")
 
@@ -56,9 +47,9 @@ def test_opens_a_project_as_it_was_saved(owner: TestClient) -> None:
 
 
 def test_lists_the_last_edited_first(owner: TestClient) -> None:
-    create(owner, "First")
-    second = create(owner, "Second")
-    create(owner, "Third")
+    create_project(owner, "First")
+    second = create_project(owner, "Second")
+    create_project(owner, "Third")
 
     owner.patch(f"/api/projects/{second['id']}", json={"name": "Second again"})
 
@@ -67,7 +58,7 @@ def test_lists_the_last_edited_first(owner: TestClient) -> None:
 
 
 def test_changes_only_what_it_receives(owner: TestClient) -> None:
-    url = f"/api/projects/{create(owner)['id']}"
+    url = f"/api/projects/{create_project(owner)['id']}"
     faster = change_pattern("tempo", 140)
 
     renamed = owner.patch(url, json={"name": "  Day bus "}).json()
@@ -79,7 +70,7 @@ def test_changes_only_what_it_receives(owner: TestClient) -> None:
 
 
 def test_deletes_a_project(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
 
     assert owner.delete(f"/api/projects/{project['id']}").status_code == 204
 
@@ -95,7 +86,7 @@ def test_rejects_a_name(owner: TestClient, name: str) -> None:
 
 
 def test_rejects_a_damaged_pattern(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
     damaged = {"pattern": change_pattern("tempo", 1000)}
 
     assert owner.patch(f"/api/projects/{project['id']}", json=damaged).status_code == 422
@@ -103,7 +94,7 @@ def test_rejects_a_damaged_pattern(owner: TestClient) -> None:
 
 
 def test_limits_the_projects_of_an_account(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
     execute(
         "INSERT INTO projects (id, owner_id, name, pattern)"
         " SELECT gen_random_uuid(), owner_id, name, pattern FROM projects,"
@@ -114,12 +105,12 @@ def test_limits_the_projects_of_an_account(owner: TestClient) -> None:
     assert response.status_code == 409
 
     owner.delete(f"/api/projects/{project['id']}")
-    create(owner)
+    create_project(owner)
 
 
 @pytest.mark.parametrize(("method", "path"), PROJECT_ROUTES)
 def test_nobody_else_can_reach_a_project(owner: TestClient, method: str, path: str) -> None:
-    project = create(owner)
+    project = create_project(owner)
     share(owner, project)
     body = {"name": "Mine now"} if method == "PATCH" else None
     session = owner.cookies["session"]
@@ -147,7 +138,7 @@ def test_asks_to_sign_in(client: TestClient, method: str, path: str) -> None:
 
 
 def test_a_link_opens_the_latest_version_without_an_account(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
     token = share(owner, project)
     owner.patch(f"/api/projects/{project['id']}", json={"name": "Day bus"})
     owner.cookies.clear()
@@ -159,13 +150,13 @@ def test_a_link_opens_the_latest_version_without_an_account(owner: TestClient) -
 
 
 def test_sharing_twice_keeps_the_link(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
 
     assert share(owner, project) == share(owner, project)
 
 
 def test_a_link_stops_working_and_does_not_come_back(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
     token = share(owner, project)
 
     assert owner.delete(f"/api/projects/{project['id']}/share").status_code == 204
@@ -176,7 +167,7 @@ def test_a_link_stops_working_and_does_not_come_back(owner: TestClient) -> None:
 
 
 def test_sharing_does_not_count_as_an_edit(owner: TestClient) -> None:
-    project = create(owner)
+    project = create_project(owner)
 
     share(owner, project)
 

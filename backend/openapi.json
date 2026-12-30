@@ -636,6 +636,134 @@
         }
       }
     },
+    "/api/projects/{project_id}/invite": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Invite To Project",
+        "operationId": "invite_to_project",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnProject"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Stop Inviting To Project",
+        "description": "Also removes the guests who are in the room.",
+        "operationId": "stop_inviting_to_project",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/shared/{share_token}": {
       "get": {
         "tags": [
@@ -689,10 +817,296 @@
           }
         }
       }
+    },
+    "/api/projects/{project_id}/ticket": {
+      "post": {
+        "tags": [
+          "rooms"
+        ],
+        "summary": "Create Owner Ticket",
+        "operationId": "create_owner_ticket",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invites/{invite_token}/ticket": {
+      "post": {
+        "tags": [
+          "rooms"
+        ],
+        "summary": "Create Guest Ticket",
+        "description": "For anyone who has the link. The owner is still the owner when opening it.",
+        "operationId": "create_guest_ticket",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invite_token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Invite Token"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "room": {
+      "post": {
+        "summary": "Exchange Room Messages",
+        "description": "What the browser sends is here as the request, and what the API sends as the response.",
+        "operationId": "exchange_room_messagesroom_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/JoinMessage"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SendChangeMessage"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SendPlaceMessage"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PingMessage"
+                  }
+                ],
+                "title": "Message",
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "join": "#/components/schemas/JoinMessage",
+                    "change": "#/components/schemas/SendChangeMessage",
+                    "place": "#/components/schemas/SendPlaceMessage",
+                    "ping": "#/components/schemas/PingMessage"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ByeMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "bye",
+            "title": "Type",
+            "default": "bye"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ByeReason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ByeMessage",
+        "description": "Coming back would not help. After any other end of the connection, the page tries again."
+      },
+      "ByeReason": {
+        "type": "string",
+        "enum": [
+          "full",
+          "removed",
+          "deleted",
+          "outdated"
+        ]
+      },
+      "Cell": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "exclusiveMaximum": 8.0,
+            "minimum": 0.0,
+            "title": "Row"
+          },
+          "step": {
+            "type": "integer",
+            "exclusiveMaximum": 16.0,
+            "minimum": 0.0,
+            "title": "Step"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "row",
+          "step"
+        ],
+        "title": "Cell"
+      },
+      "ChangeMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "change",
+            "title": "Type",
+            "default": "change"
+          },
+          "by": {
+            "type": "integer",
+            "title": "By"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "change": {
+            "$ref": "#/components/schemas/PatternChange"
+          }
+        },
+        "type": "object",
+        "required": [
+          "by",
+          "number",
+          "change"
+        ],
+        "title": "ChangeMessage"
+      },
+      "ClearChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "clear",
+            "title": "Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "ClearChange",
+        "description": "Empties every step."
+      },
       "Credentials": {
         "properties": {
           "username": {
@@ -769,6 +1183,57 @@
         ],
         "title": "Health"
       },
+      "JoinMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "join",
+            "title": "Type"
+          },
+          "ticket": {
+            "type": "string",
+            "title": "Ticket"
+          },
+          "client": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "ticket",
+          "client"
+        ],
+        "title": "JoinMessage",
+        "description": "The first message of a connection. The client is a secret of each page, to recognize it when\nit comes back."
+      },
+      "KitChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "kit",
+            "title": "Type"
+          },
+          "kit": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "funk",
+              "lofi"
+            ],
+            "title": "Kit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "kit"
+        ],
+        "title": "KitChange"
+      },
       "Melody": {
         "properties": {
           "bass": {
@@ -811,6 +1276,95 @@
         ],
         "title": "MelodyTrack"
       },
+      "MutedChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "muted",
+            "title": "Type"
+          },
+          "track": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "kick",
+                  "snare",
+                  "clap",
+                  "closedHat",
+                  "openHat",
+                  "lowTom"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "bass",
+                  "lead"
+                ]
+              }
+            ],
+            "title": "Track"
+          },
+          "muted": {
+            "type": "boolean",
+            "title": "Muted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "track",
+          "muted"
+        ],
+        "title": "MutedChange"
+      },
+      "NoteChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "note",
+            "title": "Type"
+          },
+          "track": {
+            "type": "string",
+            "enum": [
+              "bass",
+              "lead"
+            ],
+            "title": "Track"
+          },
+          "step": {
+            "type": "integer",
+            "exclusiveMaximum": 16.0,
+            "minimum": 0.0,
+            "title": "Step"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 8.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "track",
+          "step",
+          "note"
+        ],
+        "title": "NoteChange"
+      },
       "OwnProject": {
         "properties": {
           "name": {
@@ -836,6 +1390,17 @@
             ],
             "title": "Sharetoken"
           },
+          "inviteToken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invitetoken"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -848,6 +1413,7 @@
           "pattern",
           "id",
           "shareToken",
+          "inviteToken",
           "updatedAt"
         ],
         "title": "OwnProject"
@@ -909,6 +1475,196 @@
         ],
         "title": "Pattern"
       },
+      "PatternChange": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StepChange"
+          },
+          {
+            "$ref": "#/components/schemas/NoteChange"
+          },
+          {
+            "$ref": "#/components/schemas/VolumeChange"
+          },
+          {
+            "$ref": "#/components/schemas/MutedChange"
+          },
+          {
+            "$ref": "#/components/schemas/TempoChange"
+          },
+          {
+            "$ref": "#/components/schemas/SwingChange"
+          },
+          {
+            "$ref": "#/components/schemas/KitChange"
+          },
+          {
+            "$ref": "#/components/schemas/ScaleChange"
+          },
+          {
+            "$ref": "#/components/schemas/ClearChange"
+          },
+          {
+            "$ref": "#/components/schemas/RestoreChange"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "clear": "#/components/schemas/ClearChange",
+            "kit": "#/components/schemas/KitChange",
+            "muted": "#/components/schemas/MutedChange",
+            "note": "#/components/schemas/NoteChange",
+            "restore": "#/components/schemas/RestoreChange",
+            "scale": "#/components/schemas/ScaleChange",
+            "step": "#/components/schemas/StepChange",
+            "swing": "#/components/schemas/SwingChange",
+            "tempo": "#/components/schemas/TempoChange",
+            "volume": "#/components/schemas/VolumeChange"
+          }
+        }
+      },
+      "PeopleMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "people",
+            "title": "Type",
+            "default": "people"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array",
+            "title": "People"
+          }
+        },
+        "type": "object",
+        "required": [
+          "people"
+        ],
+        "title": "PeopleMessage"
+      },
+      "Person": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mark": {
+            "type": "integer",
+            "title": "Mark"
+          },
+          "isOwner": {
+            "type": "boolean",
+            "title": "Isowner"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "mark",
+          "isOwner",
+          "place"
+        ],
+        "title": "Person"
+      },
+      "PingMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "ping",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "PingMessage"
+      },
+      "Place": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "drums",
+              "bass",
+              "lead"
+            ],
+            "title": "Section"
+          },
+          "cell": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cell"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "section",
+          "cell"
+        ],
+        "title": "Place",
+        "description": "Where someone is. A cell and not a position in pixels, because each screen has its size."
+      },
+      "PlaceMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "place",
+            "title": "Type",
+            "default": "place"
+          },
+          "by": {
+            "type": "integer",
+            "title": "By"
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          }
+        },
+        "type": "object",
+        "required": [
+          "by",
+          "place"
+        ],
+        "title": "PlaceMessage"
+      },
+      "PongMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "pong",
+            "title": "Type",
+            "default": "pong"
+          }
+        },
+        "type": "object",
+        "title": "PongMessage"
+      },
       "ProjectCreate": {
         "properties": {
           "name": {
@@ -958,6 +1714,174 @@
         "title": "ProjectUpdate",
         "description": "Only changes what it brings."
       },
+      "RenamedMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "renamed",
+            "title": "Type",
+            "default": "renamed"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "RenamedMessage"
+      },
+      "RestoreChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "restore",
+            "title": "Type"
+          },
+          "pattern": {
+            "$ref": "#/components/schemas/Pattern"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "pattern"
+        ],
+        "title": "RestoreChange",
+        "description": "Undoes a clear. Only fills empty steps, because others may have added some since then."
+      },
+      "SavedMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "saved",
+            "title": "Type",
+            "default": "saved"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number"
+        ],
+        "title": "SavedMessage",
+        "description": "The changes of this page, up to this one, are in the database."
+      },
+      "ScaleChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "scale",
+            "title": "Type"
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "minor",
+              "major",
+              "japanese"
+            ],
+            "title": "Scale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "scale"
+        ],
+        "title": "ScaleChange"
+      },
+      "SendChangeMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "change",
+            "title": "Type"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Number"
+          },
+          "change": {
+            "$ref": "#/components/schemas/PatternChange"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "number",
+          "change"
+        ],
+        "title": "SendChangeMessage",
+        "description": "Each page numbers its changes in order, starting at 1."
+      },
+      "SendPlaceMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "place",
+            "title": "Type"
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "place"
+        ],
+        "title": "SendPlaceMessage"
+      },
+      "ServerMessage": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WelcomeMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ChangeMessage"
+          },
+          {
+            "$ref": "#/components/schemas/SavedMessage"
+          },
+          {
+            "$ref": "#/components/schemas/PlaceMessage"
+          },
+          {
+            "$ref": "#/components/schemas/PeopleMessage"
+          },
+          {
+            "$ref": "#/components/schemas/RenamedMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ByeMessage"
+          },
+          {
+            "$ref": "#/components/schemas/PongMessage"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "bye": "#/components/schemas/ByeMessage",
+            "change": "#/components/schemas/ChangeMessage",
+            "people": "#/components/schemas/PeopleMessage",
+            "place": "#/components/schemas/PlaceMessage",
+            "pong": "#/components/schemas/PongMessage",
+            "renamed": "#/components/schemas/RenamedMessage",
+            "saved": "#/components/schemas/SavedMessage",
+            "welcome": "#/components/schemas/WelcomeMessage"
+          }
+        }
+      },
       "SharedProject": {
         "properties": {
           "name": {
@@ -988,6 +1912,46 @@
         ],
         "title": "SignedInUser"
       },
+      "StepChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "step",
+            "title": "Type"
+          },
+          "track": {
+            "type": "string",
+            "enum": [
+              "kick",
+              "snare",
+              "clap",
+              "closedHat",
+              "openHat",
+              "lowTom"
+            ],
+            "title": "Track"
+          },
+          "step": {
+            "type": "integer",
+            "exclusiveMaximum": 16.0,
+            "minimum": 0.0,
+            "title": "Step"
+          },
+          "isOn": {
+            "type": "boolean",
+            "title": "Ison"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "track",
+          "step",
+          "isOn"
+        ],
+        "title": "StepChange"
+      },
       "Steps_Union_Annotated_int__FieldInfo_annotation_NoneType__required_True__metadata__Ge_ge_0___Lt_lt_8______NoneType__": {
         "items": {
           "anyOf": [
@@ -1012,6 +1976,63 @@
         "type": "array",
         "maxItems": 16,
         "minItems": 16
+      },
+      "SwingChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "swing",
+            "title": "Type"
+          },
+          "swing": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Swing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "swing"
+        ],
+        "title": "SwingChange"
+      },
+      "TempoChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "tempo",
+            "title": "Type"
+          },
+          "tempo": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 60.0,
+            "title": "Tempo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "tempo"
+        ],
+        "title": "TempoChange"
+      },
+      "Ticket": {
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "title": "Ticket"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticket"
+        ],
+        "title": "Ticket"
       },
       "Track": {
         "properties": {
@@ -1110,6 +2131,93 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VolumeChange": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "volume",
+            "title": "Type"
+          },
+          "track": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "kick",
+                  "snare",
+                  "clap",
+                  "closedHat",
+                  "openHat",
+                  "lowTom"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "bass",
+                  "lead"
+                ]
+              }
+            ],
+            "title": "Track"
+          },
+          "volume": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Volume"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "track",
+          "volume"
+        ],
+        "title": "VolumeChange"
+      },
+      "WelcomeMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "welcome",
+            "title": "Type",
+            "default": "welcome"
+          },
+          "you": {
+            "type": "integer",
+            "title": "You"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "pattern": {
+            "$ref": "#/components/schemas/Pattern"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array",
+            "title": "People"
+          },
+          "lastNumber": {
+            "type": "integer",
+            "title": "Lastnumber"
+          }
+        },
+        "type": "object",
+        "required": [
+          "you",
+          "name",
+          "pattern",
+          "people",
+          "lastNumber"
+        ],
+        "title": "WelcomeMessage"
       }
     },
     "securitySchemes": {

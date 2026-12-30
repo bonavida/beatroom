@@ -39,6 +39,9 @@ file_template = "%%(rev)s_%%(slug)s"
 testpaths = ["tests"]
 pythonpath = ["."]
 filterwarnings = ["error"]
+# A test that waits for a message that never comes would not end.
+faulthandler_timeout = 30
+faulthandler_exit_on_timeout = true
 
 [dependency-groups]
 dev = [

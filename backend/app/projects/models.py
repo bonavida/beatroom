@@ -18,6 +18,8 @@ class Project(Base):
     pattern: Mapped[dict[str, Any]] = mapped_column(JSONB)
     # Not hashed like the one of a session, because the owner can see the link again.
     share_token: Mapped[str | None] = mapped_column(unique=True)
+    # The same, for the link that lets others change the beat.
+    invite_token: Mapped[str | None] = mapped_column(unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     # Changes with the name or the pattern, but not with the link.
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

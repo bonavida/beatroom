@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.projects.errors import ProjectNotFound, TooManyProjects
@@ -12,7 +12,7 @@ from app.projects.models import Project
 from app.projects.pattern import Pattern
 
 MAX_PROJECTS = 100
-SHARE_TOKEN_BYTES = 16
+LINK_TOKEN_BYTES = 16
 
 
 def _to_json(pattern: Pattern) -> dict[str, Any]:
@@ -27,10 +27,18 @@ async def list_projects(db: AsyncSession, owner_id: UUID) -> Sequence[Project]:
 
 
 async def get_project(db: AsyncSession, owner_id: UUID, project_id: UUID) -> Project:
-    """The only way to reach a project by its id, so nothing can forget to check the owner."""
+    """The way to reach a project by its id, so nothing can forget to check the owner."""
     project = await db.scalar(
         select(Project).where(Project.id == project_id, Project.owner_id == owner_id)
     )
+    if project is None:
+        raise ProjectNotFound
+    return project
+
+
+async def get_project_of_room(db: AsyncSession, project_id: UUID) -> Project:
+    """For a room only: its tickets are what proves the access, and guests are not owners."""
+    project = await db.get(Project, project_id)
     if project is None:
         raise ProjectNotFound
     return project
@@ -61,6 +69,18 @@ async def update_project(
     return project
 
 
+async def save_pattern(db: AsyncSession, project_id: UUID, pattern: Pattern) -> bool:
+    """For a room only. Return whether the project still exists."""
+    saved_id = await db.scalar(
+        update(Project)
+        .where(Project.id == project_id)
+        .values(pattern=_to_json(pattern), updated_at=datetime.now(UTC))
+        .returning(Project.id)
+    )
+    await db.commit()
+    return saved_id is not None
+
+
 async def delete_project(db: AsyncSession, owner_id: UUID, project_id: UUID) -> None:
     await db.delete(await get_project(db, owner_id, project_id))
     await db.commit()
@@ -70,7 +90,7 @@ async def share_project(db: AsyncSession, owner_id: UUID, project_id: UUID) -> P
     """Sharing twice keeps the link, which someone may already have."""
     project = await get_project(db, owner_id, project_id)
     if project.share_token is None:
-        project.share_token = secrets.token_urlsafe(SHARE_TOKEN_BYTES)
+        project.share_token = secrets.token_urlsafe(LINK_TOKEN_BYTES)
         await db.commit()
     return project
 
@@ -83,6 +103,28 @@ async def stop_sharing_project(db: AsyncSession, owner_id: UUID, project_id: UUI
 
 async def get_shared_project(db: AsyncSession, share_token: str) -> Project:
     project = await db.scalar(select(Project).where(Project.share_token == share_token))
+    if project is None:
+        raise ProjectNotFound
+    return project
+
+
+async def invite_to_project(db: AsyncSession, owner_id: UUID, project_id: UUID) -> Project:
+    """Inviting twice keeps the link too."""
+    project = await get_project(db, owner_id, project_id)
+    if project.invite_token is None:
+        project.invite_token = secrets.token_urlsafe(LINK_TOKEN_BYTES)
+        await db.commit()
+    return project
+
+
+async def stop_inviting_to_project(db: AsyncSession, owner_id: UUID, project_id: UUID) -> None:
+    project = await get_project(db, owner_id, project_id)
+    project.invite_token = None
+    await db.commit()
+
+
+async def get_invited_project(db: AsyncSession, invite_token: str) -> Project:
+    project = await db.scalar(select(Project).where(Project.invite_token == invite_token))
     if project is None:
         raise ProjectNotFound
     return project

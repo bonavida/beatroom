@@ -137,6 +137,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Invite To Project */
+        put: operations["invite_to_project"];
+        post?: never;
+        /**
+         * Stop Inviting To Project
+         * @description Also removes the guests who are in the room.
+         */
+        delete: operations["stop_inviting_to_project"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/shared/{share_token}": {
         parameters: {
             query?: never;
@@ -157,10 +178,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Owner Ticket */
+        post: operations["create_owner_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invites/{invite_token}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Guest Ticket
+         * @description For anyone who has the link. The owner is still the owner when opening it.
+         */
+        post: operations["create_guest_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
-export type webhooks = Record<string, never>;
+export interface webhooks {
+    room: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange Room Messages
+         * @description What the browser sends is here as the request, and what the API sends as the response.
+         */
+        post: operations["exchange_room_messagesroom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
 export interface components {
     schemas: {
+        /**
+         * ByeMessage
+         * @description Coming back would not help. After any other end of the connection, the page tries again.
+         */
+        ByeMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "bye";
+            reason: components["schemas"]["ByeReason"];
+        };
+        /** @enum {string} */
+        ByeReason: "full" | "removed" | "deleted" | "outdated";
+        /** Cell */
+        Cell: {
+            /** Row */
+            row: number;
+            /** Step */
+            step: number;
+        };
+        /** ChangeMessage */
+        ChangeMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "change";
+            /** By */
+            by: number;
+            /** Number */
+            number: number;
+            change: components["schemas"]["PatternChange"];
+        };
+        /**
+         * ClearChange
+         * @description Empties every step.
+         */
+        ClearChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "clear";
+        };
         /** Credentials */
         Credentials: {
             /** Username */
@@ -197,6 +321,38 @@ export interface components {
              */
             database: "up" | "down";
         };
+        /**
+         * JoinMessage
+         * @description The first message of a connection. The client is a secret of each page, to recognize it when
+         *     it comes back.
+         */
+        JoinMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "join";
+            /** Ticket */
+            ticket: string;
+            /**
+             * Client
+             * Format: uuid
+             */
+            client: string;
+        };
+        /** KitChange */
+        KitChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "kit";
+            /**
+             * Kit
+             * @enum {string}
+             */
+            kit: "classic" | "funk" | "lofi";
+        };
         /** Melody */
         Melody: {
             bass: components["schemas"]["MelodyTrack"];
@@ -210,6 +366,35 @@ export interface components {
             muted: boolean;
             notes: components["schemas"]["Steps_Union_Annotated_int__FieldInfo_annotation_NoneType__required_True__metadata__Ge_ge_0___Lt_lt_8______NoneType__"];
         };
+        /** MutedChange */
+        MutedChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "muted";
+            /** Track */
+            track: ("kick" | "snare" | "clap" | "closedHat" | "openHat" | "lowTom") | ("bass" | "lead");
+            /** Muted */
+            muted: boolean;
+        };
+        /** NoteChange */
+        NoteChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "note";
+            /**
+             * Track
+             * @enum {string}
+             */
+            track: "bass" | "lead";
+            /** Step */
+            step: number;
+            /** Note */
+            note: number | null;
+        };
         /** OwnProject */
         OwnProject: {
             /** Name */
@@ -222,6 +407,8 @@ export interface components {
             id: string;
             /** Sharetoken */
             shareToken: string | null;
+            /** Invitetoken */
+            inviteToken: string | null;
             /**
              * Updatedat
              * Format: date-time
@@ -252,6 +439,68 @@ export interface components {
             tracks: components["schemas"]["Tracks"];
             melody: components["schemas"]["Melody"];
         };
+        PatternChange: components["schemas"]["StepChange"] | components["schemas"]["NoteChange"] | components["schemas"]["VolumeChange"] | components["schemas"]["MutedChange"] | components["schemas"]["TempoChange"] | components["schemas"]["SwingChange"] | components["schemas"]["KitChange"] | components["schemas"]["ScaleChange"] | components["schemas"]["ClearChange"] | components["schemas"]["RestoreChange"];
+        /** PeopleMessage */
+        PeopleMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "people";
+            /** People */
+            people: components["schemas"]["Person"][];
+        };
+        /** Person */
+        Person: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Mark */
+            mark: number;
+            /** Isowner */
+            isOwner: boolean;
+            place: components["schemas"]["Place"] | null;
+        };
+        /** PingMessage */
+        PingMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ping";
+        };
+        /**
+         * Place
+         * @description Where someone is. A cell and not a position in pixels, because each screen has its size.
+         */
+        Place: {
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "drums" | "bass" | "lead";
+            cell: components["schemas"]["Cell"] | null;
+        };
+        /** PlaceMessage */
+        PlaceMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "place";
+            /** By */
+            by: number;
+            place: components["schemas"]["Place"];
+        };
+        /** PongMessage */
+        PongMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "pong";
+        };
         /** ProjectCreate */
         ProjectCreate: {
             name: components["schemas"]["ProjectName"];
@@ -266,6 +515,78 @@ export interface components {
             name?: components["schemas"]["ProjectName"] | null;
             pattern?: components["schemas"]["Pattern"] | null;
         };
+        /** RenamedMessage */
+        RenamedMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "renamed";
+            /** Name */
+            name: string;
+        };
+        /**
+         * RestoreChange
+         * @description Undoes a clear. Only fills empty steps, because others may have added some since then.
+         */
+        RestoreChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "restore";
+            pattern: components["schemas"]["Pattern"];
+        };
+        /**
+         * SavedMessage
+         * @description The changes of this page, up to this one, are in the database.
+         */
+        SavedMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "saved";
+            /** Number */
+            number: number;
+        };
+        /** ScaleChange */
+        ScaleChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "scale";
+            /**
+             * Scale
+             * @enum {string}
+             */
+            scale: "minor" | "major" | "japanese";
+        };
+        /**
+         * SendChangeMessage
+         * @description Each page numbers its changes in order, starting at 1.
+         */
+        SendChangeMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "change";
+            /** Number */
+            number: number;
+            change: components["schemas"]["PatternChange"];
+        };
+        /** SendPlaceMessage */
+        SendPlaceMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "place";
+            place: components["schemas"]["Place"];
+        };
+        ServerMessage: components["schemas"]["WelcomeMessage"] | components["schemas"]["ChangeMessage"] | components["schemas"]["SavedMessage"] | components["schemas"]["PlaceMessage"] | components["schemas"]["PeopleMessage"] | components["schemas"]["RenamedMessage"] | components["schemas"]["ByeMessage"] | components["schemas"]["PongMessage"];
         /** SharedProject */
         SharedProject: {
             /** Name */
@@ -277,8 +598,50 @@ export interface components {
             /** Username */
             username: string;
         };
+        /** StepChange */
+        StepChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "step";
+            /**
+             * Track
+             * @enum {string}
+             */
+            track: "kick" | "snare" | "clap" | "closedHat" | "openHat" | "lowTom";
+            /** Step */
+            step: number;
+            /** Ison */
+            isOn: boolean;
+        };
         Steps_Union_Annotated_int__FieldInfo_annotation_NoneType__required_True__metadata__Ge_ge_0___Lt_lt_8______NoneType__: (number | null)[];
         Steps_bool_: boolean[];
+        /** SwingChange */
+        SwingChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "swing";
+            /** Swing */
+            swing: number;
+        };
+        /** TempoChange */
+        TempoChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tempo";
+            /** Tempo */
+            tempo: number;
+        };
+        /** Ticket */
+        Ticket: {
+            /** Ticket */
+            ticket: string;
+        };
         /** Track */
         Track: {
             /** Volume */
@@ -308,6 +671,35 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VolumeChange */
+        VolumeChange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "volume";
+            /** Track */
+            track: ("kick" | "snare" | "clap" | "closedHat" | "openHat" | "lowTom") | ("bass" | "lead");
+            /** Volume */
+            volume: number;
+        };
+        /** WelcomeMessage */
+        WelcomeMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "welcome";
+            /** You */
+            you: number;
+            /** Name */
+            name: string;
+            pattern: components["schemas"]["Pattern"];
+            /** People */
+            people: components["schemas"]["Person"][];
+            /** Lastnumber */
+            lastNumber: number;
         };
     };
     responses: never;
@@ -803,6 +1195,102 @@ export interface operations {
             };
         };
     };
+    invite_to_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_inviting_to_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_shared_project: {
         parameters: {
             query?: never;
@@ -830,6 +1318,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_owner_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_guest_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exchange_room_messagesroom_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinMessage"] | components["schemas"]["SendChangeMessage"] | components["schemas"]["SendPlaceMessage"] | components["schemas"]["PingMessage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerMessage"];
                 };
             };
             /** @description Validation Error */
