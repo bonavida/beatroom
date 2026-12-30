@@ -192,7 +192,6 @@ at a lower level.
 
 ## Open decisions
 
-- Choose how the browser opens WebSocket connections at the start of phase 4.
 - Choose where sound files are stored at the start of phase 5.
 
 ## After v1.0
