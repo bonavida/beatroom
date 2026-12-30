@@ -147,7 +147,7 @@ Details in the [phase 4 spec](specs/phase-4-collaboration.md).
 **Out of scope:** full songs and recorded melodies. They would have to be stretched to each tempo, bring
 copyright problems to a public demo, and cannot be edited note by note with other people.
 
-If time runs short, this phase is cut before collaboration.
+Details in the [phase 5 spec](specs/phase-5-own-sounds.md).
 
 ## Phase 6: Polish and v1.0
 
@@ -180,8 +180,8 @@ If time runs short, this phase is cut before collaboration.
 | End-to-end  | Critical flows only, in a real browser                                 | Playwright                          |
 
 End-to-end tests are slow and costly to maintain, so there is one per critical flow: play a beat
-(phase 1), save and reopen a project (phase 3), and edit together (phase 4). Anything else is tested
-at a lower level.
+(phase 1), save and reopen a project (phase 3), edit together (phase 4), and hear a sound of one's own
+(phase 5). Anything else is tested at a lower level.
 
 ## Way of working
 
@@ -189,10 +189,6 @@ at a lower level.
 - Small commits, each with one purpose and a clear message.
 - Short branches and pull requests into `main`, always with green CI.
 - Significant choices recorded in `docs/decisions/`.
-
-## Open decisions
-
-- Choose where sound files are stored at the start of phase 5.
 
 ## After v1.0
 
