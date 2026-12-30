@@ -5,6 +5,9 @@ export type Project = components["schemas"]["OwnProject"];
 
 export type SharedProject = components["schemas"]["SharedProject"];
 
+/** To listen, or to edit. */
+export type LinkKind = "share" | "invite";
+
 export interface NewProject {
   name: string;
   pattern: Pattern;

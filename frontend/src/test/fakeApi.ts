@@ -68,16 +68,21 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
     },
     "PUT projects": () => {
       if (!project) return respond(404);
-      project.shareToken ??= `token-${project.id}`;
+      if (path.endsWith("/invite")) project.inviteToken ??= `invite-${project.id}`;
+      else project.shareToken ??= `token-${project.id}`;
       return respond(200, project);
+    },
+    "POST invites": () => {
+      const invited = state.projects.find(({ inviteToken }) => inviteToken === id);
+      return invited ? respond(200, { ticket: invited.id }) : respond(404);
     },
     "GET shared": () => {
       const shared = state.projects.find(({ shareToken }) => shareToken === id);
       return shared ? respond(200, { name: shared.name, pattern: shared.pattern }) : respond(404);
     },
     "DELETE projects": () => {
-      if (path.endsWith("/share")) {
-        if (project) project.shareToken = null;
+      if (path.endsWith("/share") || path.endsWith("/invite")) {
+        if (project) project[path.endsWith("/share") ? "shareToken" : "inviteToken"] = null;
         return respond(204);
       }
       state.projects = others;
