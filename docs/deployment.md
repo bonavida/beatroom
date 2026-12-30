@@ -4,12 +4,14 @@ Every change to `main` is published. [Decision 3](decisions/0003-hosting.md) exp
 
 ```text
 Browser → Vercel (frontend, forwards /api) → Northflank (API) → Neon (PostgreSQL)
+Browser ──────────── WebSocket ────────────→ Northflank
 ```
 
 ## Vercel
 
-Builds the `frontend` folder. `frontend/vercel.json` holds the address of the API, and sends every other address
-to the app, which decides what page it is.
+Builds the `frontend` folder. `frontend/vercel.json` holds the address of the API twice: to forward the
+requests, and in the build command, because Vercel does not forward WebSockets and the browser has to connect to
+the API directly. Every other address goes to the app, which decides what page it is.
 
 ## Northflank
 
