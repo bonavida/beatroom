@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "VITE_ROOM_ORIGIN=wss://p01--api--qnwjzm2w4fqg.code.run pnpm run build",
   "rewrites": [
     {
       "source": "/api/:path*",
