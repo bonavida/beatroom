@@ -308,15 +308,19 @@ test("goes on without a connection, and saves everything when it comes back", as
   expect(api.projects[0]?.pattern.tempo).toBe(140);
 });
 
-test.each([
-  ["signed out", 401, "Not saved, sign in again"],
-  ["deleted", 404, "Not saved, this beat was deleted"],
-])("says that it cannot save when %s", async (_, status, message) => {
-  const failures = { "POST /api/projects/1/ticket": status };
-  startFakeApi({ ...signedIn(), failures });
+test("asks to sign in again when the session has ended", async () => {
+  startFakeApi({ ...signedIn(), failures: { "POST /api/projects/1/ticket": 401 } });
   await openPage("/beats/1");
 
-  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(message));
+  expect(await screen.findByRole("link", { name: "sign in again" })).toBeVisible();
+});
+
+test("says that a beat was deleted from another page", async () => {
+  startFakeApi({ ...signedIn(), failures: { "POST /api/projects/1/ticket": 404 } });
+  await openPage("/beats/1");
+
+  expect(await screen.findByText(/^This beat was deleted/)).toBeVisible();
+  expect(screen.getByText("Not saved")).toBeVisible();
 });
 
 test("saves at once when the page goes to the background", async () => {

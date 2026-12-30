@@ -8,7 +8,7 @@ interface SaveStatusTextProps {
   hasUnsavedChanges: boolean;
 }
 
-type Message = SaveStatus | Exclude<RoomStatus, "connecting" | "open" | "lost"> | "reconnecting";
+type Message = Exclude<SaveStatus, "deleted"> | "reconnecting" | "ended";
 
 const MESSAGES: Record<Message, ReactNode> = {
   saved: "Saved",
@@ -29,10 +29,8 @@ const MESSAGES: Record<Message, ReactNode> = {
       </a>
     </>
   ),
-  deleted: "Not saved, this beat was deleted",
-  full: "Not saved, there are already 8 people here",
-  removed: "Not saved, the link was turned off",
-  outdated: "Not saved, reload the page",
+  // A notice under the title says why.
+  ended: "Not saved",
 };
 
 /** The one that matters most, because a beat is saved in two ways: its name, and the rest in its room. */
@@ -41,11 +39,12 @@ const getMessage = ({
   roomStatus,
   hasUnsavedChanges,
 }: SaveStatusTextProps): Message => {
-  const isRoomWorking = roomStatus === "open" || roomStatus === "connecting";
-  if (!isRoomWorking && roomStatus !== "lost") return roomStatus;
-  if (nameStatus !== "saved" && nameStatus !== "saving") return nameStatus;
-  if (!isRoomWorking) return hasUnsavedChanges ? "failed" : "reconnecting";
-  return hasUnsavedChanges ? "saving" : nameStatus;
+  if (roomStatus === "signedOut" || nameStatus === "signedOut") return "signedOut";
+  if (roomStatus === "lost")
+    return hasUnsavedChanges || nameStatus !== "saved" ? "failed" : "reconnecting";
+  if (roomStatus !== "open" && roomStatus !== "connecting") return "ended";
+  if (nameStatus === "deleted") return "ended";
+  return nameStatus === "saved" && hasUnsavedChanges ? "saving" : nameStatus;
 };
 
 export const SaveStatusText = (props: SaveStatusTextProps): ReactNode => (

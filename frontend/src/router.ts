@@ -13,6 +13,7 @@ import { RootLayout } from "@/pages/components/RootLayout";
 import { BrokenLinkPage } from "@/pages/BrokenLinkPage";
 import { ErrorPage } from "@/pages/ErrorPage";
 import { HomePage } from "@/pages/HomePage";
+import { JoinPage } from "@/pages/JoinPage";
 import { LoadingPage } from "@/pages/LoadingPage";
 import { MyBeatsPage } from "@/pages/MyBeatsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -72,6 +73,8 @@ const routeTree = rootRoute.addChildren([
       context.queryClient.fetchQuery(projectQuery(params.projectId)).catch(goElsewhere),
     component: ProjectPage,
   }),
+  // Without a loader, because the beat comes from its room.
+  createRoute({ getParentRoute: () => rootRoute, path: "/join/$inviteToken", component: JoinPage }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/shared/$shareToken",
