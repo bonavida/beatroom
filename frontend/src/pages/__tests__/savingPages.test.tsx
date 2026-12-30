@@ -2,8 +2,8 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "@/App";
-import { LEAVE_QUESTION, LIMIT_MESSAGE, SAVE_DELAY } from "@/features/projects/constants";
-import { SAVE_UNAVAILABLE_MESSAGE } from "@/pages/constants";
+import { LIMIT_MESSAGE, SAVE_DELAY } from "@/features/projects/constants";
+import { LEAVE_QUESTION, SAVE_UNAVAILABLE_MESSAGE } from "@/pages/constants";
 import { setTempo } from "@/pattern/editPattern";
 import { createExamplePattern } from "@/pattern/example";
 import { useBeatStore } from "@/store/beatStore";
@@ -40,6 +40,12 @@ const chooseOption = (projectName: string, option: string) => {
   press(`Options for ${projectName}`);
   press(option);
 };
+
+const getSavedNames = ({ requests }: ReturnType<typeof startFakeApi>) =>
+  requests
+    .filter(({ route }) => route.startsWith("PATCH"))
+    .map(({ body }) => (body as { name: string }).name);
+
 const getBeatNames = () =>
   within(screen.getByRole("main"))
     .getAllByRole("link")
@@ -163,9 +169,8 @@ test("saves an open beat on its own, without touching the draft", async () => {
   expect(screen.getByText("Saving")).toBeVisible();
 
   expect(await screen.findByText("Saved", {}, SAVE_WAIT)).toBeVisible();
-  const saves = api.requests.filter(({ route }) => route === "PATCH /api/projects/1");
-  expect(saves).toHaveLength(1);
-  expect(saves[0]?.body).toMatchObject({ name: "Last bus", pattern: { tempo: 140 } });
+  expect(api.projects[0]).toMatchObject({ name: "Last bus", pattern: { tempo: 140 } });
+  expect(getSavedNames(api)).toEqual(["Last bus"]);
 
   follow("beatroom");
   await screen.findByRole("button", { name: "Save" });
@@ -218,10 +223,30 @@ test("changing the draft never changes the beat that was open before", async () 
 
   // Longer than an open beat takes to save itself.
   await new Promise((resolve) => setTimeout(resolve, SAVE_DELAY + 100));
-  expect(api.requests.filter(({ route }) => route.startsWith("PATCH"))).toEqual([]);
+  expect(api.projects).toEqual(signedIn().projects);
+  expect(() => api.rooms.change("1", { type: "tempo", tempo: 77 })).toThrow("Nobody");
 });
 
-test("asks before leaving with changes that cannot be saved", async () => {
+test("asks before leaving with changes that the room does not have", async () => {
+  const confirm = vi.fn<(message: string) => boolean>(() => false);
+  vi.stubGlobal("confirm", confirm);
+  const api = startFakeApi({ ...signedIn(), failures: { "POST /api/projects/1/ticket": 0 } });
+  const history = await openPage("/beats/1");
+  setTempoTo(140);
+  follow("My beats");
+
+  await waitFor(() => expect(confirm).toHaveBeenCalledExactlyOnceWith(LEAVE_QUESTION));
+  expect(history.location.pathname).toBe("/beats/1");
+
+  api.failures = {};
+  act(() => void window.dispatchEvent(new Event("online")));
+  await waitFor(() => expect(api.projects[0]?.pattern.tempo).toBe(140));
+  follow("My beats");
+  expect(await screen.findByRole("heading", { name: "My beats" })).toBeVisible();
+  expect(confirm).toHaveBeenCalledOnce();
+});
+
+test("asks before leaving with a name that cannot be saved", async () => {
   const confirm = vi.fn<(message: string) => boolean>(() => false);
   vi.stubGlobal("confirm", confirm);
   startFakeApi({ ...signedIn(), failures: { "PATCH /api/projects/1": 500 } });
@@ -237,6 +262,61 @@ test("asks before leaving with changes that cannot be saved", async () => {
   confirm.mockReturnValue(true);
   follow("My beats");
   expect(await screen.findByRole("heading", { name: "My beats" })).toBeVisible();
+});
+
+test("shows what someone else changes, and keeps it after leaving", async () => {
+  const api = startFakeApi(signedIn());
+  await openPage("/beats/1");
+  await waitFor(() => api.rooms.change("1", { type: "tempo", tempo: 77 }));
+
+  await waitFor(() => expect(screen.getByRole("slider", { name: "Tempo" })).toHaveValue("77"));
+  act(() => api.rooms.sendToAll({ type: "renamed", name: "Day bus" }));
+  expect(await screen.findByDisplayValue("Day bus")).toBeVisible();
+
+  follow("My beats");
+  await screen.findByRole("heading", { name: "My beats" });
+  follow("Night bus");
+  await screen.findByRole("textbox", { name: "Name of the beat" });
+  expect(screen.getByRole("slider", { name: "Tempo" })).toHaveValue("77");
+});
+
+test("saving a name does not take away the space before the next word", async () => {
+  const api = startFakeApi(signedIn());
+  await openPage("/beats/1");
+  typeName("Last ");
+
+  await waitFor(() => expect(getSavedNames(api)).toEqual(["Last"]), SAVE_WAIT);
+  expect(await screen.findByText("Saved")).toBeVisible();
+  expect(getNameField()).toHaveValue("Last ");
+});
+
+test("goes on without a connection, and saves everything when it comes back", async () => {
+  const api = startFakeApi(signedIn());
+  await openPage("/beats/1");
+  await waitFor(() => expect(api.rooms.messages).toHaveLength(1));
+  api.failures = { "POST /api/projects/1/ticket": 0 };
+  act(() => api.rooms.disconnect());
+  expect(await screen.findByText("Reconnecting")).toBeVisible();
+
+  setTempoTo(140);
+  expect(await screen.findByText("Not saved, trying again")).toBeVisible();
+  expect(screen.getByRole("slider", { name: "Tempo" })).toHaveValue("140");
+
+  api.failures = {};
+  act(() => void window.dispatchEvent(new Event("online")));
+  expect(await screen.findByText("Saved")).toBeVisible();
+  expect(api.projects[0]?.pattern.tempo).toBe(140);
+});
+
+test.each([
+  ["signed out", 401, "Not saved, sign in again"],
+  ["deleted", 404, "Not saved, this beat was deleted"],
+])("says that it cannot save when %s", async (_, status, message) => {
+  const failures = { "POST /api/projects/1/ticket": status };
+  startFakeApi({ ...signedIn(), failures });
+  await openPage("/beats/1");
+
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(message));
 });
 
 test("saves at once when the page goes to the background", async () => {

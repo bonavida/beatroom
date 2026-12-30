@@ -10,8 +10,6 @@ export interface NewProject {
   pattern: Pattern;
 }
 
-export type ProjectChanges = Partial<NewProject>;
-
 /** `signedOut` and `deleted` are failures that trying again does not solve on its own. */
 export type SaveStatus = "saved" | "saving" | "failed" | "signedOut" | "deleted";
 

@@ -10,7 +10,7 @@ import { checkDone, getData } from "@/api/request";
 import type { components } from "@/api/schema";
 import type { Pattern } from "@/pattern/types";
 import { PROJECTS_STALE_TIME, SAVE_TIMEOUT } from "./constants";
-import type { NewProject, Project, ProjectChanges } from "./types";
+import type { NewProject, Project } from "./types";
 
 // oxlint-disable-next-line typescript/explicit-module-boundary-types -- the inferred type has the data
 export const projectsQuery = () =>
@@ -69,14 +69,24 @@ export const createProject = async (
   return project;
 };
 
-export const updateProject = async (
+/** For the wall, because the room may take a second to save the last changes. */
+export const rememberPattern = (
   queryClient: QueryClient,
   projectId: string,
-  { name, pattern }: ProjectChanges,
+  pattern: Pattern,
+): void => {
+  const project = queryClient.getQueryData(projectQuery(projectId).queryKey);
+  if (project) remember(queryClient, { ...project, pattern: toBody(pattern) });
+};
+
+export const renameProject = async (
+  queryClient: QueryClient,
+  projectId: string,
+  name: string,
 ): Promise<void> => {
   const answer = await api.PATCH("/api/projects/{project_id}", {
     params: { path: { project_id: projectId } },
-    body: { name, pattern: pattern && toBody(pattern) },
+    body: { name },
     signal: AbortSignal.timeout(SAVE_TIMEOUT),
     // Lets the browser finish it after the page is closed.
     keepalive: true,
@@ -91,7 +101,7 @@ export const useCreateProject = (): UseMutationResult<Project, Error, NewProject
 
 export const useRenameProject = (projectId: string): UseMutationResult<void, Error, string> => {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: (name) => updateProject(queryClient, projectId, { name }) });
+  return useMutation({ mutationFn: (name) => renameProject(queryClient, projectId, name) });
 };
 
 export const useDeleteProject = (projectId: string): UseMutationResult<void, Error, void> => {
