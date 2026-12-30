@@ -115,8 +115,8 @@ export interface paths {
         delete: operations["delete_project"];
         options?: never;
         head?: never;
-        /** Update Project */
-        patch: operations["update_project"];
+        /** Rename Project */
+        patch: operations["rename_project"];
         trace?: never;
     };
     "/api/projects/{project_id}/share": {
@@ -508,12 +508,11 @@ export interface components {
         };
         ProjectName: string;
         /**
-         * ProjectUpdate
-         * @description Only changes what it brings.
+         * ProjectRename
+         * @description Refuses anything else, because a pattern is only changed in its room.
          */
-        ProjectUpdate: {
-            name?: components["schemas"]["ProjectName"] | null;
-            pattern?: components["schemas"]["Pattern"] | null;
+        ProjectRename: {
+            name: components["schemas"]["ProjectName"];
         };
         /** RenamedMessage */
         RenamedMessage: {
@@ -1046,7 +1045,7 @@ export interface operations {
             };
         };
     };
-    update_project: {
+    rename_project: {
         parameters: {
             query?: never;
             header?: never;
@@ -1057,7 +1056,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProjectUpdate"];
+                "application/json": components["schemas"]["ProjectRename"];
             };
         };
         responses: {

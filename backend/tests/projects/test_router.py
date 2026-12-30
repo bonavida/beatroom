@@ -57,16 +57,13 @@ def test_lists_the_last_edited_first(owner: TestClient) -> None:
     assert names == ["Second again", "Third", "First"]
 
 
-def test_changes_only_what_it_receives(owner: TestClient) -> None:
+def test_renames_a_project(owner: TestClient) -> None:
     url = f"/api/projects/{create_project(owner)['id']}"
-    faster = change_pattern("tempo", 140)
 
     renamed = owner.patch(url, json={"name": "  Day bus "}).json()
-    edited = owner.patch(url, json={"pattern": faster}).json()
 
     assert (renamed["name"], renamed["pattern"]) == ("Day bus", PATTERN)
-    assert (edited["name"], edited["pattern"]) == ("Day bus", faster)
-    assert owner.get(url).json() == edited
+    assert owner.get(url).json() == renamed
 
 
 def test_deletes_a_project(owner: TestClient) -> None:
@@ -86,11 +83,18 @@ def test_rejects_a_name(owner: TestClient, name: str) -> None:
 
 
 def test_rejects_a_damaged_pattern(owner: TestClient) -> None:
-    project = create_project(owner)
-    damaged = {"pattern": change_pattern("tempo", 1000)}
+    damaged = {"name": "Night bus", "pattern": change_pattern("tempo", 1000)}
 
-    assert owner.patch(f"/api/projects/{project['id']}", json=damaged).status_code == 422
-    assert owner.get(f"/api/projects/{project['id']}").json() == project
+    assert owner.post("/api/projects", json=damaged).status_code == 422
+
+
+def test_does_not_accept_a_pattern_outside_its_room(owner: TestClient) -> None:
+    project = create_project(owner)
+    url = f"/api/projects/{project['id']}"
+    body = {"name": "Day bus", "pattern": change_pattern("tempo", 140)}
+
+    assert owner.patch(url, json=body).status_code == 422
+    assert owner.get(url).json() == project
 
 
 def test_limits_the_projects_of_an_account(owner: TestClient) -> None:

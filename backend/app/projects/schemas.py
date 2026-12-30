@@ -25,11 +25,12 @@ class ProjectCreate(CamelModel):
     pattern: Pattern
 
 
-class ProjectUpdate(CamelModel):
-    """Only changes what it brings."""
+class ProjectRename(CamelModel):
+    """Refuses anything else, because a pattern is only changed in its room."""
 
-    name: ProjectName | None = None
-    pattern: Pattern | None = None
+    model_config = ConfigDict(extra="forbid")
+
+    name: ProjectName
 
 
 class SharedProject(CamelModel):
