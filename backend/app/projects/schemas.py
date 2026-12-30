@@ -4,15 +4,12 @@ from uuid import UUID
 
 from pydantic import ConfigDict, StringConstraints
 
-from app.core.schemas import CamelModel
+from app.core.schemas import VISIBLE_TEXT, CamelModel
 from app.projects.pattern import Pattern
 
-# Without control characters, which cannot be seen and PostgreSQL does not always accept.
 type ProjectName = Annotated[
     str,
-    StringConstraints(
-        strip_whitespace=True, min_length=1, max_length=60, pattern=r"^[^\x00-\x1f\x7f]*$"
-    ),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=60, pattern=VISIBLE_TEXT),
 ]
 
 

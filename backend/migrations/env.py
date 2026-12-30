@@ -5,7 +5,8 @@ from sqlalchemy import Connection
 
 # Importing the models adds their tables to the metadata.
 import app.auth.models
-import app.projects.models  # noqa: F401
+import app.projects.models
+import app.sounds.models  # noqa: F401
 from app.core.config import Settings
 from app.core.db import Base, create_engine
 
