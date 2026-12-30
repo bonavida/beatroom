@@ -17,6 +17,7 @@ from app.projects.router import shared_router
 from app.rooms.lobby import Lobby
 from app.rooms.router import messages_router
 from app.rooms.router import router as rooms_router
+from app.sounds.router import router as sounds_router
 
 
 def operation_id(route: APIRoute) -> str:
@@ -25,9 +26,12 @@ def operation_id(route: APIRoute) -> str:
 
 
 async def forbid_caching(request: Request, call_next: RequestResponseEndpoint) -> Response:
-    """Vercel stands in front of the API, and could give the answer of one user to another."""
+    """Vercel stands in front of the API, and could give the answer of one user to another.
+
+    A route can say something else, but none lets Vercel keep its answer.
+    """
     response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    response.headers.setdefault("Cache-Control", "no-store")
     return response
 
 
@@ -56,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(projects_router, prefix="/api")
     app.include_router(shared_router, prefix="/api")
     app.include_router(rooms_router, prefix="/api")
+    app.include_router(sounds_router, prefix="/api")
     app.webhooks.include_router(messages_router)
     return app
 
