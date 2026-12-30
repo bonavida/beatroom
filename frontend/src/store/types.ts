@@ -1,4 +1,11 @@
-import type { KitId, MelodyTrackId, Pattern, ScaleId, TrackId } from "@/pattern/types";
+import type {
+  KitId,
+  MelodyTrackId,
+  Pattern,
+  PatternChange,
+  ScaleId,
+  TrackId,
+} from "@/pattern/types";
 
 export interface BeatState {
   pattern: Pattern;
@@ -9,6 +16,8 @@ export interface BeatState {
   patternBeforeClear?: Pattern;
   /** The draft, put aside while a project is open. */
   draft?: Pattern;
+  /** Who else has to know about each change, while a project is open. */
+  onChange?: (change: PatternChange) => void;
   /** Empty until someone names it. */
   draftName: string;
 }
@@ -26,7 +35,9 @@ export interface BeatActions {
   clear: () => void;
   undoClear: () => void;
   togglePlaying: () => void;
-  openProject: (pattern: Pattern) => void;
+  openProject: (pattern: Pattern, onChange?: (change: PatternChange) => void) => void;
+  /** Shows the open project as it is now for everyone. What _Undo_ brings back stays. */
+  syncProject: (pattern: Pattern) => void;
   /** Goes back to the draft after closing a project. */
   openDraft: () => void;
   setDraftName: (name: string) => void;

@@ -12,11 +12,13 @@ const getDraft = ({ draft, pattern }: BeatState) => draft ?? pattern;
 export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
   const engine = createAudioEngine(() => get().pattern);
 
-  const edit = (change: PatternChange) =>
+  const edit = (change: PatternChange) => {
     set(({ pattern }) => ({
       pattern: applyChange(pattern, change),
       patternBeforeClear: undefined,
     }));
+    get().onChange?.(change);
+  };
 
   return {
     pattern: loadDraft() ?? createExamplePattern(),
@@ -69,17 +71,20 @@ export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
       if (currentStep !== get().currentStep) set({ currentStep });
     },
 
-    openProject: (project) =>
+    openProject: (project, onChange) =>
       set((state) => ({
         pattern: project,
         patternBeforeClear: undefined,
         draft: getDraft(state),
+        onChange,
       })),
+    syncProject: (project) => set({ pattern: project }),
     openDraft: () =>
       set((state) => ({
         pattern: getDraft(state),
         patternBeforeClear: undefined,
         draft: undefined,
+        onChange: undefined,
       })),
     setDraftName: (draftName) => set({ draftName }),
     replaceDraft: () =>
@@ -90,7 +95,7 @@ export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
   };
 });
 
-// A project is saved by its page.
+// A project is saved by its room.
 useBeatStore.subscribe((state, previous) => {
   if (getDraft(state) !== getDraft(previous)) saveDraft(getDraft(state));
   if (state.draftName !== previous.draftName) saveDraftName(state.draftName);
