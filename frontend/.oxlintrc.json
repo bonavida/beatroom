@@ -184,6 +184,26 @@
       }
     },
     {
+      "files": ["src/features/rooms/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["@/features/**", "!@/features/rooms/**"],
+                "message": "Features do not import each other. Move what they share to store, components or utils."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/features/sequencer/**"],
       "rules": {
         "no-restricted-imports": [

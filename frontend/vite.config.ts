@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     // Same origin in the browser, so the API needs no CORS setup.
     proxy: {
-      "/api": process.env.API_PROXY_TARGET ?? "http://localhost:8000",
+      "/api": { target: process.env.API_PROXY_TARGET ?? "http://localhost:8000", ws: true },
     },
   },
   test: {
