@@ -56,14 +56,9 @@ async def create_project(db: AsyncSession, owner_id: UUID, name: str, pattern: P
     return project
 
 
-async def update_project(
-    db: AsyncSession, owner_id: UUID, project_id: UUID, name: str | None, pattern: Pattern | None
-) -> Project:
+async def rename_project(db: AsyncSession, owner_id: UUID, project_id: UUID, name: str) -> Project:
     project = await get_project(db, owner_id, project_id)
-    if name is not None:
-        project.name = name
-    if pattern is not None:
-        project.pattern = _to_json(pattern)
+    project.name = name
     project.updated_at = datetime.now(UTC)
     await db.commit()
     return project

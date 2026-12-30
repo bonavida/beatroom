@@ -377,8 +377,8 @@
         "tags": [
           "projects"
         ],
-        "summary": "Update Project",
-        "operationId": "update_project",
+        "summary": "Rename Project",
+        "operationId": "rename_project",
         "security": [
           {
             "APIKeyCookie": []
@@ -401,7 +401,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProjectUpdate"
+                "$ref": "#/components/schemas/ProjectRename"
               }
             }
           }
@@ -1687,32 +1687,19 @@
         "minLength": 1,
         "pattern": "^[^\\x00-\\x1f\\x7f]*$"
       },
-      "ProjectUpdate": {
+      "ProjectRename": {
         "properties": {
           "name": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProjectName"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pattern": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Pattern"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/ProjectName"
           }
         },
+        "additionalProperties": false,
         "type": "object",
-        "title": "ProjectUpdate",
-        "description": "Only changes what it brings."
+        "required": [
+          "name"
+        ],
+        "title": "ProjectRename",
+        "description": "Refuses anything else, because a pattern is only changed in its room."
       },
       "RenamedMessage": {
         "properties": {

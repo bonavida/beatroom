@@ -13,7 +13,7 @@ from app.projects.schemas import (
     LinkToken,
     OwnProject,
     ProjectCreate,
-    ProjectUpdate,
+    ProjectRename,
     SharedProject,
 )
 from app.rooms.dependencies import LobbyDep
@@ -52,10 +52,10 @@ async def get_project(project_id: UUID, user: CurrentUserDep, db: DbDep) -> Proj
 
 
 @router.patch("/{project_id}", response_model=OwnProject, responses=NOT_FOUND)
-async def update_project(
-    project_id: UUID, body: ProjectUpdate, user: CurrentUserDep, db: DbDep, lobby: LobbyDep
+async def rename_project(
+    project_id: UUID, body: ProjectRename, user: CurrentUserDep, db: DbDep, lobby: LobbyDep
 ) -> Project:
-    project = await service.update_project(db, user.id, project_id, body.name, body.pattern)
+    project = await service.rename_project(db, user.id, project_id, body.name)
     lobby.rename(project_id, project.name)
     return project
 
