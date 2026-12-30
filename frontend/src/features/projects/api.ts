@@ -10,7 +10,7 @@ import { checkDone, getData } from "@/api/request";
 import type { components } from "@/api/schema";
 import type { Pattern } from "@/pattern/types";
 import { PROJECTS_STALE_TIME, SAVE_TIMEOUT } from "./constants";
-import type { NewProject, Project } from "./types";
+import type { LinkKind, NewProject, Project } from "./types";
 
 // oxlint-disable-next-line typescript/explicit-module-boundary-types -- the inferred type has the data
 export const projectsQuery = () =>
@@ -123,45 +123,56 @@ export const useDeleteProject = (projectId: string): UseMutationResult<void, Err
   });
 };
 
-/** Sharing is not an edit, so the project keeps its place in the list. */
-const rememberShareToken = (
+const LINK_PATHS = {
+  share: "/api/projects/{project_id}/share",
+  invite: "/api/projects/{project_id}/invite",
+} as const satisfies Record<LinkKind, string>;
+
+/** Turning a link on or off is not an edit, so the project keeps its place in the list. */
+const rememberLinks = (
   queryClient: QueryClient,
   projectId: string,
-  shareToken: string | null,
+  links: Partial<Pick<Project, "shareToken" | "inviteToken">>,
 ) => {
   queryClient.setQueryData(
     projectQuery(projectId).queryKey,
-    (project) => project && { ...project, shareToken },
+    (project) => project && { ...project, ...links },
   );
   queryClient.setQueryData(projectsQuery().queryKey, (projects) =>
-    projects?.map((project) => (project.id === projectId ? { ...project, shareToken } : project)),
+    projects?.map((project) => (project.id === projectId ? { ...project, ...links } : project)),
   );
 };
 
-export const useShareProject = (projectId: string): UseMutationResult<Project, Error, void> => {
+export const useTurnOnLink = (
+  projectId: string,
+  kind: LinkKind,
+): UseMutationResult<Project, Error, void> => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async () =>
-      getData(
-        await api.PUT("/api/projects/{project_id}/share", {
-          params: { path: { project_id: projectId } },
-        }),
-      ),
-    onSuccess: ({ shareToken }) => rememberShareToken(queryClient, projectId, shareToken),
+      getData(await api.PUT(LINK_PATHS[kind], { params: { path: { project_id: projectId } } })),
+    onSuccess: ({ shareToken, inviteToken }) =>
+      rememberLinks(queryClient, projectId, { shareToken, inviteToken }),
   });
 };
 
-export const useStopSharing = (projectId: string): UseMutationResult<void, Error, void> => {
+export const useTurnOffLink = (
+  projectId: string,
+  kind: LinkKind,
+): UseMutationResult<void, Error, void> => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async () =>
       checkDone(
-        await api.DELETE("/api/projects/{project_id}/share", {
-          params: { path: { project_id: projectId } },
-        }),
+        await api.DELETE(LINK_PATHS[kind], { params: { path: { project_id: projectId } } }),
       ),
-    onSuccess: () => rememberShareToken(queryClient, projectId, null),
+    onSuccess: () =>
+      rememberLinks(
+        queryClient,
+        projectId,
+        kind === "share" ? { shareToken: null } : { inviteToken: null },
+      ),
   });
 };

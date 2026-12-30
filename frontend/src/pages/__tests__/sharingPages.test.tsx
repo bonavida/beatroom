@@ -43,27 +43,32 @@ beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
 });
 
-test("creates a link, copies it, and turns it off", async () => {
+test.each([
+  ["Make it together", `${window.location.origin}/join/invite-1`, "inviteToken"],
+  ["Just listen", LINK, "shareToken"],
+] as const)("%s: creates a link, copies it, and turns it off", async (title, link, token) => {
   const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
   stubClipboard(writeText);
   const api = startFakeApi(signedIn());
   await openPage("/beats/1");
 
   press("Share");
-  expect(screen.getByRole("dialog", { name: "Share this beat" })).toBeVisible();
-  screen.getByRole("button", { name: "Create link" }).focus();
-  press("Create link");
+  const setting = within(screen.getByRole("region", { name: title }));
+  const button = setting.getByRole("button", { name: "Create link" });
+  button.focus();
+  fireEvent.click(button);
 
-  const dialog = await screen.findByRole("dialog", { name: "Anyone with the link can listen" });
-  expect(within(dialog).getByRole("heading")).toHaveFocus();
-  expect(screen.getByRole("textbox", { name: "Link" })).toHaveValue(LINK);
+  expect(await setting.findByRole("textbox")).toHaveValue(link);
+  expect(button).toHaveFocus();
   press("Copy");
   expect(await screen.findByText("Copied")).toBeVisible();
-  expect(writeText).toHaveBeenCalledExactlyOnceWith(LINK);
+  expect(writeText).toHaveBeenCalledExactlyOnceWith(link);
 
   press("Turn off the link");
-  expect(await screen.findByRole("dialog", { name: "Share this beat" })).toBeVisible();
-  expect(api.projects[0]?.shareToken).toBeNull();
+  await waitFor(() =>
+    expect(screen.getAllByRole("button", { name: "Create link" })).toHaveLength(2),
+  );
+  expect(api.projects[0]?.[token]).toBeNull();
 });
 
 test("selects the link when the browser does not allow copying", async () => {
@@ -74,7 +79,7 @@ test("selects the link when the browser does not allow copying", async () => {
   press("Copy");
 
   expect(await screen.findByText(/The link is selected/)).toBeVisible();
-  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Link" });
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Link, Just listen" });
   expect([input.selectionStart, input.selectionEnd]).toEqual([0, LINK.length]);
 });
 
@@ -85,10 +90,11 @@ test.each([
   startFakeApi({ ...state, failures: { [route]: 500 } });
   await openPage("/beats/1");
   press("Share");
-  press(button);
+  const setting = within(screen.getByRole("region", { name: "Just listen" }));
+  fireEvent.click(setting.getByRole("button", { name: button }));
 
   expect(await screen.findByText("It did not work. Try again in a moment.")).toBeVisible();
-  expect(screen.getByRole("button", { name: button })).toBeVisible();
+  expect(setting.getByRole("button", { name: button })).toBeVisible();
 });
 
 test("the wall shows what is shared, and warns before deleting it", async () => {
@@ -100,8 +106,10 @@ test("the wall shows what is shared, and warns before deleting it", async () => 
   expect(screen.queryByText(/, shared/)).not.toBeInTheDocument();
   press("Options for Night bus");
   press("Share");
-  press("Create link");
-  await screen.findByRole("textbox", { name: "Link" });
+  fireEvent.click(
+    within(screen.getByRole("region", { name: "Make it together" })).getByRole("button"),
+  );
+  await screen.findByRole("textbox", { name: "Link, Make it together" });
   press("Done");
 
   const cards = within(screen.getByRole("main")).getAllByRole("link");
@@ -110,7 +118,7 @@ test("the wall shows what is shared, and warns before deleting it", async () => 
 
   press("Options for Night bus");
   press("Delete");
-  expect(screen.getByText(/Its link will stop working too/)).toBeVisible();
+  expect(screen.getByText(/Its links will stop working too/)).toBeVisible();
 });
 
 test("anyone can open a link and play the beat, which stops on leaving", async () => {

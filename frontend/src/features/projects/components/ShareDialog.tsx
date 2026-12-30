@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { BUTTON_CLASSES, QUIET_BUTTON_CLASSES, TEXT_LINK_CLASSES } from "@/components/constants";
+import { TEXT_LINK_CLASSES } from "@/components/constants";
 import { Dialog } from "@/components/Dialog";
-import { useShareProject, useStopSharing } from "@/features/projects/api";
 import type { Project } from "@/features/projects/types";
-import { ShareLink } from "./ShareLink";
+import { LinkSetting } from "./LinkSetting";
 
 interface ShareDialogProps {
   project: Project;
@@ -11,63 +10,30 @@ interface ShareDialogProps {
 }
 
 export const ShareDialog = ({
-  project: { id, shareToken },
+  project: { id, shareToken, inviteToken },
   onClose,
-}: ShareDialogProps): ReactNode => {
-  const share = useShareProject(id);
-  const stop = useStopSharing(id);
-  const isPending = share.isPending || stop.isPending;
-
-  return (
-    <Dialog
-      title={shareToken ? "Anyone with the link can listen" : "Share this beat"}
-      onClose={onClose}
+}: ShareDialogProps): ReactNode => (
+  <Dialog title="Share this beat" onClose={onClose}>
+    <LinkSetting
+      title="Make it together"
+      projectId={id}
+      kind="invite"
+      path={inviteToken && `/join/${inviteToken}`}
     >
-      {shareToken ? (
-        <>
-          <p>
-            They see the poster and play the beat, but cannot change it. The link always shows your
-            latest version.
-          </p>
-          <ShareLink shareToken={shareToken} />
-          <div className="flex justify-between">
-            <button
-              type="button"
-              aria-disabled={isPending}
-              onClick={() => !isPending && stop.mutate()}
-              className={TEXT_LINK_CLASSES}
-            >
-              Turn off the link
-            </button>
-            <button type="button" onClick={onClose} className={TEXT_LINK_CLASSES}>
-              Done
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p>
-            Create a link that anyone can open, without an account. They can listen, but not change
-            it.
-          </p>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              aria-disabled={isPending}
-              onClick={() => !isPending && share.mutate()}
-              className={BUTTON_CLASSES}
-            >
-              Create link
-            </button>
-            <button type="button" onClick={onClose} className={QUIET_BUTTON_CLASSES}>
-              Not now
-            </button>
-          </div>
-        </>
-      )}
-      <div role="alert" className="font-bold empty:hidden">
-        {(share.isError || stop.isError) && "It did not work. Try again in a moment."}
-      </div>
-    </Dialog>
-  );
-};
+      {inviteToken
+        ? "Whoever opens it changes the beat with you, up to 8 people at once. Turning it off takes them out."
+        : "Whoever has the link changes the beat with you, live and without an account."}
+    </LinkSetting>
+    <LinkSetting
+      title="Just listen"
+      projectId={id}
+      kind="share"
+      path={shareToken && `/shared/${shareToken}`}
+    >
+      They see the poster and play your latest version, but cannot change it.
+    </LinkSetting>
+    <button type="button" onClick={onClose} className={`justify-self-end ${TEXT_LINK_CLASSES}`}>
+      Done
+    </button>
+  </Dialog>
+);

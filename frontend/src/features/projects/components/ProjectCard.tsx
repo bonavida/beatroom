@@ -56,7 +56,7 @@ export const ProjectCard = ({ project, poster, posterNumber }: ProjectCardProps)
           )}
           <p className="mt-1 font-medium tabular-nums">
             no. {posterNumber}, {project.pattern.tempo} BPM
-            {project.shareToken && ", shared"}
+            {(project.shareToken || project.inviteToken) && ", shared"}
           </p>
         </div>
         <ProjectMenu

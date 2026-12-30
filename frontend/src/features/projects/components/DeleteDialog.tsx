@@ -14,7 +14,10 @@ export const DeleteDialog = ({ project, onClose }: DeleteDialogProps): ReactNode
 
   return (
     <Dialog title={`Delete “${project.name}”?`} onClose={onClose}>
-      <p>{project.shareToken && "Its link will stop working too. "}This cannot be undone.</p>
+      <p>
+        {(project.shareToken || project.inviteToken) && "Its links will stop working too. "}This
+        cannot be undone.
+      </p>
       <div className="flex gap-3">
         <button
           type="button"
