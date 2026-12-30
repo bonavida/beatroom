@@ -40,7 +40,8 @@ an account.
 
 - The beat can still be edited and played. The page says that it is reconnecting, and does it on its own.
 - On coming back, it receives what others changed and sends what was missing.
-- _Saved_ means that the change is in the database. Leaving the page before that gives a warning.
+- _Saved_ means that the change is in the database. Leaving the page gives a warning only if the server does
+  not have the change yet, because from then on it saves it on its own.
 - With the same project open in two tabs, both stay the same. This replaces the limit of phase 3.
 
 ### Accessibility and phones
@@ -88,7 +89,8 @@ knows, and sends the following ones. If the server restarted, it knows none, and
 everything that was not saved. Those changes are not lost, but they may arrive in a different order: for the
 same cell, an earlier change could win.
 
-Sliders send at most 20 changes a second, and only the last value of each.
+Changes are sent at most 20 times a second. A new one takes the place of an earlier one to the same thing, so
+a slider sends only its last value, and coming back after a while does not send every step of the way.
 
 ### Messages
 
@@ -125,7 +127,8 @@ exists already writes their types, and CI fails if they are out of date.
 | `POST /api/invites/{token}/ticket`        | A ticket for a guest, with or without account |
 | `WebSocket /api/room`                     | The room of the ticket                        |
 
-- `PATCH /api/projects/{id}` only changes the name. The pattern is changed in the room.
+- `PATCH /api/projects/{id}` only changes the name. The pattern is changed in the room. Until item 5 it still
+  accepts a pattern, for the pages that were open before item 4.
 - Renaming, deleting and turning off the link tell the room, if it is open.
 
 ### Saving
