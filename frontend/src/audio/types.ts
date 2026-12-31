@@ -1,4 +1,11 @@
-import type { MelodyTrackId, TrackId } from "@/pattern/types";
+import type { MelodyTrackId, Pattern, TrackId } from "@/pattern/types";
+
+export interface AudioEngineOptions {
+  /** Read again for every step, so an edit is heard at most one lookahead later. */
+  getPattern: () => Pattern;
+  /** What a drum track plays instead of its kit, if it is ready. Also read for every step. */
+  getSound: (trackId: TrackId) => AudioBuffer | undefined;
+}
 
 export interface AudioEngine {
   /** Has to be called from a click or a key press, because browsers block sound before one. */
@@ -99,6 +106,8 @@ export interface Note {
 export interface PlayDrumOptions {
   kit: Kit;
   trackId: TrackId;
+  /** Played instead of the sound of the kit. */
+  sound?: AudioBuffer;
   strength: number;
   /** When it sounds, on the clock of the audio context. */
   time: number;
@@ -106,6 +115,8 @@ export interface PlayDrumOptions {
 
 export interface Drums {
   play: (options: PlayDrumOptions) => void;
+  /** Ends the sounds that are not from the kit, which are long, and those that were about to start. */
+  stop: () => void;
 }
 
 export interface PlayNoteOptions extends Note {

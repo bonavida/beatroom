@@ -10,7 +10,10 @@ import type { BeatActions, BeatState } from "./types";
 const getDraft = ({ draft, pattern }: BeatState) => draft ?? pattern;
 
 export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
-  const engine = createAudioEngine(() => get().pattern);
+  const engine = createAudioEngine({
+    getPattern: () => get().pattern,
+    getSound: (trackId) => get().trackSounds[trackId],
+  });
 
   const edit = (change: PatternChange) => {
     set(({ pattern }) => ({
@@ -23,6 +26,7 @@ export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
   return {
     pattern: loadDraft() ?? createExamplePattern(),
     isPlaying: false,
+    trackSounds: {},
     draftName: loadDraftName(),
 
     toggleStep: (track, step) => {
@@ -79,6 +83,7 @@ export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
         onChange,
       })),
     syncProject: (project) => set({ pattern: project }),
+    setTrackSounds: (trackSounds) => set({ trackSounds }),
     openDraft: () =>
       set((state) => ({
         pattern: getDraft(state),
