@@ -7,7 +7,8 @@ from pydantic import Field
 
 from app.core.schemas import CamelModel
 from app.projects.changes import PatternChange, StepIndex
-from app.projects.pattern import NOTE_COUNT, Pattern, PatternPart
+from app.projects.pattern import NOTE_COUNT, Pattern, PatternPart, TrackId
+from app.sounds.schemas import SoundInfo
 
 
 class Ticket(CamelModel):
@@ -71,6 +72,7 @@ class WelcomeMessage(CamelModel):
     you: int
     name: str
     pattern: Pattern
+    sounds: dict[TrackId, SoundInfo]
     people: list[Person]
     # The last change of this page that is already in the pattern, or 0.
     last_number: int
@@ -106,6 +108,13 @@ class RenamedMessage(CamelModel):
     name: str
 
 
+class SoundsMessage(CamelModel):
+    """All of them, when the owner changes one."""
+
+    type: Literal["sounds"] = "sounds"
+    sounds: dict[TrackId, SoundInfo]
+
+
 type ByeReason = Literal["full", "removed", "deleted", "outdated"]
 
 
@@ -127,6 +136,7 @@ type ServerMessage = Annotated[
     | PlaceMessage
     | PeopleMessage
     | RenamedMessage
+    | SoundsMessage
     | ByeMessage
     | PongMessage,
     Field(discriminator="type"),

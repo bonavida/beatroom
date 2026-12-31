@@ -158,6 +158,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/sounds/{track}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose Sound
+         * @description Not a change in the room, because guests cannot do it.
+         */
+        put: operations["choose_sound"];
+        post?: never;
+        /** Use Kit Sound */
+        delete: operations["use_kit_sound"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/shared/{share_token}": {
         parameters: {
             query?: never;
@@ -266,8 +287,45 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete Sound */
+        /**
+         * Delete Sound
+         * @description The tracks that use it go back to the sound of their kit.
+         */
         delete: operations["delete_sound"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared/{share_token}/sounds/{sound_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Shared Sound Audio */
+        get: operations["get_shared_sound_audio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invites/{invite_token}/sounds/{sound_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Invited Sound Audio */
+        get: operations["get_invited_sound_audio"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -458,6 +516,10 @@ export interface components {
             /** Name */
             name: string;
             pattern: components["schemas"]["Pattern"];
+            /** Sounds */
+            sounds: {
+                [key: string]: components["schemas"]["SoundInfo"];
+            };
             /**
              * Id
              * Format: uuid
@@ -482,6 +544,8 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /** Projectcount */
+            projectCount: number;
         };
         /** Pattern */
         Pattern: {
@@ -573,6 +637,10 @@ export interface components {
         ProjectCreate: {
             name: components["schemas"]["ProjectName"];
             pattern: components["schemas"]["Pattern"];
+            /** Sounds */
+            sounds?: {
+                [key: string]: string;
+            };
         };
         ProjectName: string;
         /**
@@ -653,19 +721,56 @@ export interface components {
             type: "place";
             place: components["schemas"]["Place"];
         };
-        ServerMessage: components["schemas"]["WelcomeMessage"] | components["schemas"]["ChangeMessage"] | components["schemas"]["SavedMessage"] | components["schemas"]["PlaceMessage"] | components["schemas"]["PeopleMessage"] | components["schemas"]["RenamedMessage"] | components["schemas"]["ByeMessage"] | components["schemas"]["PongMessage"];
+        ServerMessage: components["schemas"]["WelcomeMessage"] | components["schemas"]["ChangeMessage"] | components["schemas"]["SavedMessage"] | components["schemas"]["PlaceMessage"] | components["schemas"]["PeopleMessage"] | components["schemas"]["RenamedMessage"] | components["schemas"]["SoundsMessage"] | components["schemas"]["ByeMessage"] | components["schemas"]["PongMessage"];
         /** SharedProject */
         SharedProject: {
             /** Name */
             name: string;
             pattern: components["schemas"]["Pattern"];
+            /** Sounds */
+            sounds: {
+                [key: string]: components["schemas"]["SoundInfo"];
+            };
         };
         /** SignedInUser */
         SignedInUser: {
             /** Username */
             username: string;
         };
+        /** SoundChoice */
+        SoundChoice: {
+            /**
+             * Soundid
+             * Format: uuid
+             */
+            soundId: string;
+        };
+        /** SoundInfo */
+        SoundInfo: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
         SoundName: string;
+        /**
+         * SoundsMessage
+         * @description All of them, when the owner changes one.
+         */
+        SoundsMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "sounds";
+            /** Sounds */
+            sounds: {
+                [key: string]: components["schemas"]["SoundInfo"];
+            };
+        };
         /** StepChange */
         StepChange: {
             /**
@@ -764,6 +869,10 @@ export interface components {
             /** Name */
             name: string;
             pattern: components["schemas"]["Pattern"];
+            /** Sounds */
+            sounds: {
+                [key: string]: components["schemas"]["SoundInfo"];
+            };
             /** People */
             people: components["schemas"]["Person"][];
             /** Lastnumber */
@@ -991,6 +1100,15 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1359,6 +1477,110 @@ export interface operations {
             };
         };
     };
+    choose_sound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                track: "kick" | "snare" | "clap" | "closedHat" | "openHat" | "lowTom";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoundChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    use_kit_sound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                track: "kick" | "snare" | "clap" | "closedHat" | "openHat" | "lowTom";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_shared_project: {
         parameters: {
             query?: never;
@@ -1538,7 +1760,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OwnSound"];
+                    "application/json": components["schemas"]["SoundInfo"];
                 };
             };
             /** @description Bad Request */
@@ -1671,6 +1893,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_shared_sound_audio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                share_token: string;
+                sound_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_invited_sound_audio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_token: string;
+                sound_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
                 };
             };
             /** @description Not Found */

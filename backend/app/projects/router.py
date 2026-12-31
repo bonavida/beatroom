@@ -9,12 +9,14 @@ from app.core.db import DbDep
 from app.core.errors import ErrorResponse
 from app.projects import service
 from app.projects.models import Project
+from app.projects.pattern import TrackId
 from app.projects.schemas import (
     LinkToken,
     OwnProject,
     ProjectCreate,
     ProjectRename,
     SharedProject,
+    SoundChoice,
 )
 from app.rooms.dependencies import LobbyDep
 
@@ -40,10 +42,10 @@ async def list_projects(user: CurrentUserDep, db: DbDep) -> Sequence[Project]:
     "",
     status_code=status.HTTP_201_CREATED,
     response_model=OwnProject,
-    responses={status.HTTP_409_CONFLICT: {"model": ErrorResponse}},
+    responses=NOT_FOUND | {status.HTTP_409_CONFLICT: {"model": ErrorResponse}},
 )
 async def create_project(body: ProjectCreate, user: CurrentUserDep, db: DbDep) -> Project:
-    return await service.create_project(db, user.id, body.name, body.pattern)
+    return await service.create_project(db, user.id, body.name, body.pattern, body.sounds)
 
 
 @router.get("/{project_id}", response_model=OwnProject, responses=NOT_FOUND)
@@ -90,6 +92,30 @@ async def stop_inviting_to_project(
     """Also removes the guests who are in the room."""
     await service.stop_inviting_to_project(db, user.id, project_id)
     lobby.remove_guests(project_id)
+
+
+@router.put("/{project_id}/sounds/{track}", response_model=OwnProject, responses=NOT_FOUND)
+async def choose_sound(
+    project_id: UUID,
+    track: TrackId,
+    body: SoundChoice,
+    user: CurrentUserDep,
+    db: DbDep,
+    lobby: LobbyDep,
+) -> Project:
+    """Not a change in the room, because guests cannot do it."""
+    project = await service.choose_sound(db, user.id, project_id, track, body.sound_id)
+    lobby.change_sounds(project)
+    return project
+
+
+@router.delete("/{project_id}/sounds/{track}", response_model=OwnProject, responses=NOT_FOUND)
+async def use_kit_sound(
+    project_id: UUID, track: TrackId, user: CurrentUserDep, db: DbDep, lobby: LobbyDep
+) -> Project:
+    project = await service.use_kit_sound(db, user.id, project_id, track)
+    lobby.change_sounds(project)
+    return project
 
 
 @shared_router.get("/{share_token}", response_model=SharedProject, responses=NOT_FOUND)

@@ -37,7 +37,7 @@ class Database:
     async def load(self, _db: AsyncSession, _project_id: UUID) -> object:
         self.load_count += 1
         await asyncio.sleep(0)
-        return SimpleNamespace(name="Night bus", pattern=PATTERN)
+        return SimpleNamespace(name="Night bus", pattern=PATTERN, sounds={})
 
     async def save(self, _db: AsyncSession, _project_id: UUID, pattern: Pattern) -> bool:
         self.saved_tempos.append(pattern.tempo)

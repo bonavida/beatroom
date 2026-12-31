@@ -7,9 +7,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.projects import service as projects_service
-from app.projects.pattern import Pattern
+from app.projects.models import Project
+from app.projects.pattern import Pattern, TrackId
 from app.rooms.room import Member, Room
 from app.rooms.tickets import Seat, TicketOffice
+from app.sounds.schemas import SoundInfo
 
 MAX_CONNECTIONS = 100
 SAVE_DELAY_SECONDS = 1
@@ -17,6 +19,10 @@ SAVE_RETRY_SECONDS = 5
 SHUTDOWN_TIMEOUT_SECONDS = 8
 
 logger = logging.getLogger(__name__)
+
+
+def _describe_sounds(project: Project) -> dict[TrackId, SoundInfo]:
+    return {track: SoundInfo.model_validate(sound) for track, sound in project.sounds.items()}
 
 
 class Lobby:
@@ -54,6 +60,15 @@ class Lobby:
         if room := self._rooms.get(project_id):
             room.rename(name)
 
+    def change_sounds(self, project: Project) -> None:
+        if room := self._rooms.get(project.id):
+            room.change_sounds(_describe_sounds(project))
+
+    def remove_sound(self, sound_id: UUID) -> None:
+        """For a sound that is not in the database any more."""
+        for room in self._rooms.values():
+            room.remove_sound(sound_id)
+
     def remove_guests(self, project_id: UUID) -> None:
         self.tickets.cancel_guests(project_id)
         if room := self._rooms.get(project_id):
@@ -80,7 +95,12 @@ class Lobby:
         try:
             async with AsyncSession(self._engine) as db:
                 project = await projects_service.get_project_of_room(db, project_id)
-            room = Room(project_id, project.name, Pattern.model_validate(project.pattern))
+            room = Room(
+                project_id,
+                project.name,
+                Pattern.model_validate(project.pattern),
+                _describe_sounds(project),
+            )
             self._rooms[project_id] = room
             self._hurry[project_id] = asyncio.Event()
             return room

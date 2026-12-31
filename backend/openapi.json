@@ -278,6 +278,16 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -764,6 +774,185 @@
         }
       }
     },
+    "/api/projects/{project_id}/sounds/{track}": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Choose Sound",
+        "description": "Not a change in the room, because guests cannot do it.",
+        "operationId": "choose_sound",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "track",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "kick",
+                "snare",
+                "clap",
+                "closedHat",
+                "openHat",
+                "lowTom"
+              ],
+              "type": "string",
+              "title": "Track"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoundChoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnProject"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Use Kit Sound",
+        "operationId": "use_kit_sound",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "track",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "kick",
+                "snare",
+                "clap",
+                "closedHat",
+                "openHat",
+                "lowTom"
+              ],
+              "type": "string",
+              "title": "Track"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnProject"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/shared/{share_token}": {
       "get": {
         "tags": [
@@ -1013,7 +1202,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnSound"
+                  "$ref": "#/components/schemas/SoundInfo"
                 }
               }
             }
@@ -1167,6 +1356,7 @@
           "sounds"
         ],
         "summary": "Delete Sound",
+        "description": "The tracks that use it go back to the sound of their kit.",
         "operationId": "delete_sound",
         "security": [
           {
@@ -1198,6 +1388,134 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shared/{share_token}/sounds/{sound_id}/audio": {
+      "get": {
+        "tags": [
+          "sounds"
+        ],
+        "summary": "Get Shared Sound Audio",
+        "operationId": "get_shared_sound_audio",
+        "parameters": [
+          {
+            "name": "share_token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Share Token"
+            }
+          },
+          {
+            "name": "sound_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sound Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invites/{invite_token}/sounds/{sound_id}/audio": {
+      "get": {
+        "tags": [
+          "sounds"
+        ],
+        "summary": "Get Invited Sound Audio",
+        "operationId": "get_invited_sound_audio",
+        "parameters": [
+          {
+            "name": "invite_token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Invite Token"
+            }
+          },
+          {
+            "name": "sound_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sound Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -1651,6 +1969,23 @@
           "pattern": {
             "$ref": "#/components/schemas/Pattern"
           },
+          "sounds": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SoundInfo"
+            },
+            "propertyNames": {
+              "enum": [
+                "kick",
+                "snare",
+                "clap",
+                "closedHat",
+                "openHat",
+                "lowTom"
+              ]
+            },
+            "type": "object",
+            "title": "Sounds"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -1688,6 +2023,7 @@
         "required": [
           "name",
           "pattern",
+          "sounds",
           "id",
           "shareToken",
           "inviteToken",
@@ -1705,12 +2041,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "projectCount": {
+            "type": "integer",
+            "title": "Projectcount"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "name"
+          "name",
+          "projectCount"
         ],
         "title": "OwnSound"
       },
@@ -1968,6 +2309,24 @@
           },
           "pattern": {
             "$ref": "#/components/schemas/Pattern"
+          },
+          "sounds": {
+            "additionalProperties": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "propertyNames": {
+              "enum": [
+                "kick",
+                "snare",
+                "clap",
+                "closedHat",
+                "openHat",
+                "lowTom"
+              ]
+            },
+            "type": "object",
+            "title": "Sounds"
           }
         },
         "type": "object",
@@ -2145,6 +2504,9 @@
             "$ref": "#/components/schemas/RenamedMessage"
           },
           {
+            "$ref": "#/components/schemas/SoundsMessage"
+          },
+          {
             "$ref": "#/components/schemas/ByeMessage"
           },
           {
@@ -2161,6 +2523,7 @@
             "pong": "#/components/schemas/PongMessage",
             "renamed": "#/components/schemas/RenamedMessage",
             "saved": "#/components/schemas/SavedMessage",
+            "sounds": "#/components/schemas/SoundsMessage",
             "welcome": "#/components/schemas/WelcomeMessage"
           }
         }
@@ -2173,12 +2536,30 @@
           },
           "pattern": {
             "$ref": "#/components/schemas/Pattern"
+          },
+          "sounds": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SoundInfo"
+            },
+            "propertyNames": {
+              "enum": [
+                "kick",
+                "snare",
+                "clap",
+                "closedHat",
+                "openHat",
+                "lowTom"
+              ]
+            },
+            "type": "object",
+            "title": "Sounds"
           }
         },
         "type": "object",
         "required": [
           "name",
-          "pattern"
+          "pattern",
+          "sounds"
         ],
         "title": "SharedProject"
       },
@@ -2195,11 +2576,77 @@
         ],
         "title": "SignedInUser"
       },
+      "SoundChoice": {
+        "properties": {
+          "soundId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Soundid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "soundId"
+        ],
+        "title": "SoundChoice"
+      },
+      "SoundInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "SoundInfo"
+      },
       "SoundName": {
         "type": "string",
         "maxLength": 30,
         "minLength": 1,
         "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+      },
+      "SoundsMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "sounds",
+            "title": "Type",
+            "default": "sounds"
+          },
+          "sounds": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SoundInfo"
+            },
+            "propertyNames": {
+              "enum": [
+                "kick",
+                "snare",
+                "clap",
+                "closedHat",
+                "openHat",
+                "lowTom"
+              ]
+            },
+            "type": "object",
+            "title": "Sounds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sounds"
+        ],
+        "title": "SoundsMessage",
+        "description": "All of them, when the owner changes one."
       },
       "StepChange": {
         "properties": {
@@ -2486,6 +2933,23 @@
           "pattern": {
             "$ref": "#/components/schemas/Pattern"
           },
+          "sounds": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SoundInfo"
+            },
+            "propertyNames": {
+              "enum": [
+                "kick",
+                "snare",
+                "clap",
+                "closedHat",
+                "openHat",
+                "lowTom"
+              ]
+            },
+            "type": "object",
+            "title": "Sounds"
+          },
           "people": {
             "items": {
               "$ref": "#/components/schemas/Person"
@@ -2503,6 +2967,7 @@
           "you",
           "name",
           "pattern",
+          "sounds",
           "people",
           "lastNumber"
         ],

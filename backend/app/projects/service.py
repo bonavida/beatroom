@@ -1,15 +1,18 @@
 import secrets
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.projects.errors import ProjectNotFound, TooManyProjects
-from app.projects.models import Project
-from app.projects.pattern import Pattern
+from app.projects.models import Project, ProjectSound
+from app.projects.pattern import Pattern, TrackId
+from app.sounds import service as sounds_service
+from app.sounds.errors import SoundNotFound
 
 MAX_PROJECTS = 100
 LINK_TOKEN_BYTES = 16
@@ -44,13 +47,28 @@ async def get_project_of_room(db: AsyncSession, project_id: UUID) -> Project:
     return project
 
 
-async def create_project(db: AsyncSession, owner_id: UUID, name: str, pattern: Pattern) -> Project:
+async def create_project(
+    db: AsyncSession,
+    owner_id: UUID,
+    name: str,
+    pattern: Pattern,
+    sound_ids: Mapping[TrackId, UUID],
+) -> Project:
     count = await db.scalar(
         select(func.count()).select_from(Project).where(Project.owner_id == owner_id)
     )
     if count is not None and count >= MAX_PROJECTS:
         raise TooManyProjects(MAX_PROJECTS)
-    project = Project(owner_id=owner_id, name=name, pattern=_to_json(pattern))
+    sounds = await sounds_service.get_sounds(db, owner_id, sound_ids.values())
+    project = Project(
+        owner_id=owner_id,
+        name=name,
+        pattern=_to_json(pattern),
+        chosen_sounds=[
+            ProjectSound(track=track, sound=sounds[sound_id])
+            for track, sound_id in sound_ids.items()
+        ],
+    )
     db.add(project)
     await db.commit()
     return project
@@ -74,6 +92,55 @@ async def save_pattern(db: AsyncSession, project_id: UUID, pattern: Pattern) -> 
     )
     await db.commit()
     return saved_id is not None
+
+
+async def choose_sound(
+    db: AsyncSession, owner_id: UUID, project_id: UUID, track: TrackId, sound_id: UUID
+) -> Project:
+    project = await get_project(db, owner_id, project_id)
+    await sounds_service.get_sounds(db, owner_id, [sound_id])
+    # In one step, because two choices for the same track can arrive at once.
+    await db.execute(
+        insert(ProjectSound)
+        .values(project_id=project_id, track=track, sound_id=sound_id)
+        .on_conflict_do_update(
+            index_elements=[ProjectSound.project_id, ProjectSound.track],
+            set_={"sound_id": sound_id},
+        )
+    )
+    return await _finish_sound_change(db, project)
+
+
+async def use_kit_sound(
+    db: AsyncSession, owner_id: UUID, project_id: UUID, track: TrackId
+) -> Project:
+    project = await get_project(db, owner_id, project_id)
+    await db.execute(
+        delete(ProjectSound).where(
+            ProjectSound.project_id == project_id, ProjectSound.track == track
+        )
+    )
+    return await _finish_sound_change(db, project)
+
+
+async def _finish_sound_change(db: AsyncSession, project: Project) -> Project:
+    project.updated_at = datetime.now(UTC)
+    await db.commit()
+    # The sounds changed without going through the objects that are already loaded.
+    return (
+        await db.scalars(
+            select(Project)
+            .where(Project.id == project.id)
+            .execution_options(populate_existing=True)
+        )
+    ).one()
+
+
+async def get_sound_audio(db: AsyncSession, project: Project, sound_id: UUID) -> bytes:
+    """For someone with a link, who can only hear what the beat uses now."""
+    if all(chosen.sound_id != sound_id for chosen in project.chosen_sounds):
+        raise SoundNotFound
+    return await sounds_service.get_audio(db, project.owner_id, sound_id)
 
 
 async def delete_project(db: AsyncSession, owner_id: UUID, project_id: UUID) -> None:
