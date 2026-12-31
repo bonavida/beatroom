@@ -1,4 +1,3 @@
-import type { Pattern } from "@/pattern/types";
 import { KITS } from "@/audio/kits/kits";
 import { getHits } from "@/audio/playback/hits";
 import { getHertz, getNotes } from "@/audio/playback/notes";
@@ -7,9 +6,9 @@ import { createWorkerTimer } from "@/audio/playback/workerTimer";
 import { createDrums, createNoise } from "@/audio/sound/drums";
 import { createOutput } from "@/audio/sound/output";
 import { createVoices } from "@/audio/sound/voices";
-import type { AudioEngine } from "./types";
+import type { AudioEngine, AudioEngineOptions } from "./types";
 
-const createAudio = (getPattern: () => Pattern) => {
+const createAudio = ({ getPattern, getSound }: AudioEngineOptions) => {
   const context = new AudioContext();
   const noise = createNoise(context);
   const output = createOutput(context, noise);
@@ -25,7 +24,9 @@ const createAudio = (getPattern: () => Pattern) => {
       const pattern = getPattern();
       const kit = KITS[pattern.kit];
       output.setKit(kit);
-      getHits(pattern, step).forEach((hit) => drums.play({ ...hit, kit, time }));
+      getHits(pattern, step).forEach((hit) =>
+        drums.play({ ...hit, kit, sound: getSound(hit.trackId), time }),
+      );
       getNotes(pattern, step).forEach((note) =>
         voices.play({ ...note, voice: kit.voices[note.trackId], time }),
       );
@@ -35,15 +36,13 @@ const createAudio = (getPattern: () => Pattern) => {
   return { context, output, drums, voices, scheduler };
 };
 
-/**
- * Plays the pattern returned by `getPattern`, which is read again for every step. An edit is heard at
- * most one lookahead later, and nothing has to notify the engine.
- */
-export const createAudioEngine = (getPattern: () => Pattern): AudioEngine => {
+/** Asks for what it plays whenever it needs it, so nothing has to notify it of a change. */
+export const createAudioEngine = (options: AudioEngineOptions): AudioEngine => {
+  const { getPattern, getSound } = options;
   let audio: ReturnType<typeof createAudio> | undefined;
 
   const openAudio = () => {
-    audio ??= createAudio(getPattern);
+    audio ??= createAudio(options);
     void audio.context.resume();
     audio.output.setOpen(true);
     return audio;
@@ -57,6 +56,7 @@ export const createAudioEngine = (getPattern: () => Pattern): AudioEngine => {
     },
     stop: () => {
       audio?.scheduler.stop();
+      audio?.drums.stop();
       audio?.output.setPlaying(false);
       audio?.output.setOpen(false);
     },
@@ -66,7 +66,13 @@ export const createAudioEngine = (getPattern: () => Pattern): AudioEngine => {
       const kit = KITS[pattern.kit];
       const strength = pattern.tracks[trackId].volume;
       output.setKit(kit);
-      drums.play({ kit, trackId, strength, time: context.currentTime });
+      drums.play({
+        kit,
+        trackId,
+        sound: getSound(trackId),
+        strength,
+        time: context.currentTime,
+      });
     },
     previewNote: (trackId, note) => {
       const { context, output, voices } = openAudio();

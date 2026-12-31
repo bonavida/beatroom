@@ -17,3 +17,6 @@ export const EVEN_ACCENTS = [1, 1, 1, 1] as const;
 
 /** For voices made of a few pure tones, which have nothing to filter out. */
 export const OPEN_FILTER = { fromHertz: 8000, toHertz: 8000, resonance: 0 } as const;
+
+/** Of the sounds that people add, in samples per second. */
+export const SOUND_SAMPLE_RATE = 44_100;

@@ -22,6 +22,8 @@ export interface BeatState {
   draft?: Pattern;
   /** Who else has to know about each change, while a project is open. */
   onChange?: (change: PatternChange) => void;
+  /** What the drum tracks play instead of their kit. Only the sounds that have already arrived. */
+  trackSounds: Partial<Record<TrackId, AudioBuffer>>;
   /** Empty until someone names it. */
   draftName: string;
 }
@@ -42,6 +44,7 @@ export interface BeatActions {
   openProject: (pattern: Pattern, onChange?: (change: PatternChange) => void) => void;
   /** Shows the open project as it is now for everyone. What _Undo_ brings back stays. */
   syncProject: (pattern: Pattern) => void;
+  setTrackSounds: (sounds: BeatState["trackSounds"]) => void;
   /** Goes back to the draft after closing a project. */
   openDraft: () => void;
   setDraftName: (name: string) => void;
@@ -53,6 +56,12 @@ export interface BeatActions {
 
 /** Where someone is in the sequencer. The rows are counted from the top. */
 export type Place = components["schemas"]["Place"];
+
+/** The id and the name of a sound. */
+export type SoundInfo = components["schemas"]["SoundInfo"];
+
+/** Which tracks of a beat have a sound instead of the one of their kit. */
+export type ChosenSounds = Readonly<Partial<Record<TrackId, SoundInfo>>>;
 
 export type Person = components["schemas"]["Person"];
 
