@@ -4,6 +4,7 @@ import { TEXT_LINK_CLASSES } from "@/components/constants";
 import { getGuestTicket } from "@/features/rooms/api";
 import { PeopleButton } from "@/features/rooms/components/PeopleButton";
 import { type OpenRoom, useRoom } from "@/features/rooms/hooks/useRoom";
+import { useTrackSounds } from "@/features/sounds/hooks/useTrackSounds";
 import { createPattern } from "@/pattern/createPattern";
 import { BrokenLinkPage } from "./BrokenLinkPage";
 import { EditorLayout } from "./components/EditorLayout";
@@ -63,6 +64,7 @@ const GuestRoom = ({ inviteToken, onRetry }: GuestRoomProps) => {
     getTicket: () => getGuestTicket(inviteToken),
     onRename: setName,
   });
+  useTrackSounds(room.sounds, { type: "invite", token: inviteToken });
 
   if (name !== undefined) return <GuestEditor name={name} room={room} />;
   if (room.status === "connecting") return <LoadingPage />;

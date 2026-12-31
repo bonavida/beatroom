@@ -29,6 +29,7 @@ export const createRoom = ({
   getTicket,
   onPatternChange,
   onRename,
+  onSoundsChange,
   onPeopleChange,
   onStatusChange,
   onUnsavedChange,
@@ -86,6 +87,7 @@ export const createRoom = ({
         update(receiveWelcome(replica, message.pattern, message.lastNumber));
         onPatternChange(getPattern(replica));
         onRename(message.name);
+        onSoundsChange(message.sounds);
         setPeople(message.people);
         // The room forgets it with the connection.
         isPlaceSent = false;
@@ -113,6 +115,9 @@ export const createRoom = ({
         return;
       case "renamed":
         onRename(message.name);
+        return;
+      case "sounds":
+        onSoundsChange(message.sounds);
         return;
       default:
     }

@@ -1,4 +1,4 @@
-import { Link, useLoaderData } from "@tanstack/react-router";
+import { Link, useLoaderData, useParams } from "@tanstack/react-router";
 import { type ReactNode, useLayoutEffect } from "react";
 import { TEXT_LINK_CLASSES } from "@/components/constants";
 import { Poster } from "@/features/poster/components/Poster";
@@ -6,6 +6,7 @@ import { PosterNumber } from "@/features/poster/components/PosterNumber";
 import { TallPoster } from "@/features/poster/components/TallPoster";
 import { PlayButton } from "@/features/sequencer/components/transport/PlayButton";
 import { useStopOnLeave } from "@/features/sequencer/hooks/useStopOnLeave";
+import { useTrackSounds } from "@/features/sounds/hooks/useTrackSounds";
 import { useBeatStore } from "@/store/beatStore";
 import { usePlayhead } from "@/store/usePlayhead";
 import { TopBar } from "./components/TopBar";
@@ -13,10 +14,12 @@ import { usePageTitle } from "./hooks/usePageTitle";
 
 /** The beat of someone else, to look at and listen to. Nothing here can change it. */
 export const SharedPage = (): ReactNode => {
-  const { name, pattern } = useLoaderData({ from: "/shared/$shareToken" });
+  const { name, pattern, sounds } = useLoaderData({ from: "/shared/$shareToken" });
+  const { shareToken } = useParams({ from: "/shared/$shareToken" });
   usePageTitle(name);
   usePlayhead();
   useStopOnLeave();
+  useTrackSounds(sounds, { type: "shared", token: shareToken });
 
   // Before the first paint, for the number, which would be the one of the draft.
   useLayoutEffect(() => {
