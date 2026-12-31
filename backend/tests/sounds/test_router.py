@@ -3,12 +3,11 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from httpx2 import Response
 
 from app.sounds import service
 from app.sounds.service import MAX_SOUNDS
 from app.sounds.wav import MAX_FILE_BYTES, MAX_SAMPLES_BYTES
-from tests.requests import sign_up
+from tests.requests import add_sound, post_sound, sign_up
 from tests.sounds.files import create_wav
 
 ROUTES = [
@@ -19,16 +18,8 @@ ROUTES = [
 ]
 
 
-def post_sound(client: TestClient, name: str = "Door", file: bytes | None = None) -> Response:
-    content = create_wav() if file is None else file
-    return client.post("/api/sounds", params={"name": name}, content=content)
-
-
-def add_sound(client: TestClient, name: str = "Door") -> dict[str, Any]:
-    response = post_sound(client, name)
-    assert response.status_code == 201
-    sound: dict[str, Any] = response.json()
-    return sound
+def unused(sound: dict[str, Any]) -> dict[str, Any]:
+    return sound | {"projectCount": 0}
 
 
 @pytest.fixture
@@ -62,11 +53,11 @@ def test_only_the_browser_keeps_a_sound(owner: TestClient) -> None:
 
 def test_lists_and_deletes_sounds(owner: TestClient) -> None:
     door, glass, keys = (add_sound(owner, name) for name in ["Door", "Glass", "Keys"])
-    assert owner.get("/api/sounds").json() == [door, glass, keys]
+    assert owner.get("/api/sounds").json() == [unused(door), unused(glass), unused(keys)]
 
     assert owner.delete(f"/api/sounds/{glass['id']}").status_code == 204
 
-    assert owner.get("/api/sounds").json() == [door, keys]
+    assert owner.get("/api/sounds").json() == [unused(door), unused(keys)]
     assert owner.get(f"/api/sounds/{glass['id']}/audio").status_code == 404
     assert owner.delete(f"/api/sounds/{glass['id']}").status_code == 404
 
@@ -131,7 +122,7 @@ def test_nobody_else_can_reach_a_sound(owner: TestClient, method: str, path: str
     assert owner.get("/api/sounds").json() == []
     owner.cookies.clear()
     owner.cookies.set("session", session)
-    assert owner.get("/api/sounds").json() == [sound]
+    assert owner.get("/api/sounds").json() == [unused(sound)]
 
 
 @pytest.mark.parametrize(("method", "path"), ROUTES)

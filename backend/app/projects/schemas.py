@@ -2,10 +2,11 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import ConfigDict, StringConstraints
+from pydantic import ConfigDict, Field, StringConstraints
 
 from app.core.schemas import VISIBLE_TEXT, CamelModel
-from app.projects.pattern import Pattern
+from app.projects.pattern import Pattern, TrackId
+from app.sounds.schemas import SoundInfo
 
 type ProjectName = Annotated[
     str,
@@ -20,6 +21,12 @@ type LinkToken = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]+$")]
 class ProjectCreate(CamelModel):
     name: ProjectName
     pattern: Pattern
+    # For a copy of a beat that has some.
+    sounds: dict[TrackId, UUID] = Field(default_factory=dict)
+
+
+class SoundChoice(CamelModel):
+    sound_id: UUID
 
 
 class ProjectRename(CamelModel):
@@ -35,6 +42,8 @@ class SharedProject(CamelModel):
 
     name: str
     pattern: Pattern
+    # Only the tracks that do not play the sound of their kit.
+    sounds: dict[TrackId, SoundInfo]
 
 
 class OwnProject(SharedProject):

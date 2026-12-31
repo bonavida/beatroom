@@ -11,8 +11,13 @@ type SoundName = Annotated[
 ]
 
 
-class OwnSound(CamelModel):
+class SoundInfo(CamelModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     name: str
+
+
+class OwnSound(SoundInfo):
+    # How many beats would lose it.
+    project_count: int

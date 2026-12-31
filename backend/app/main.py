@@ -17,6 +17,7 @@ from app.projects.router import shared_router
 from app.rooms.lobby import Lobby
 from app.rooms.router import messages_router
 from app.rooms.router import router as rooms_router
+from app.sounds.router import links_router as sound_links_router
 from app.sounds.router import router as sounds_router
 
 
@@ -61,6 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(shared_router, prefix="/api")
     app.include_router(rooms_router, prefix="/api")
     app.include_router(sounds_router, prefix="/api")
+    app.include_router(sound_links_router, prefix="/api")
     app.webhooks.include_router(messages_router)
     return app
 

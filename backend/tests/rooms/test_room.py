@@ -15,7 +15,7 @@ GUEST = Seat(PROJECT_ID, is_owner=False, username=None)
 
 
 def create_room() -> Room:
-    return Room(PROJECT_ID, "Night bus", Pattern.model_validate(PATTERN))
+    return Room(PROJECT_ID, "Night bus", Pattern.model_validate(PATTERN), {})
 
 
 def join(room: Room, seat: Seat = GUEST, client: UUID | None = None) -> Member:

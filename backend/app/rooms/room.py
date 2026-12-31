@@ -1,10 +1,10 @@
 import asyncio
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from itertools import count
 from uuid import UUID
 
 from app.projects.changes import PatternChange, apply_change
-from app.projects.pattern import Pattern
+from app.projects.pattern import Pattern, TrackId
 from app.rooms.schemas import (
     ByeMessage,
     ByeReason,
@@ -16,9 +16,11 @@ from app.rooms.schemas import (
     RenamedMessage,
     SavedMessage,
     ServerMessage,
+    SoundsMessage,
     WelcomeMessage,
 )
 from app.rooms.tickets import Seat
+from app.sounds.schemas import SoundInfo
 
 MAX_PEOPLE = 8
 MAX_WAITING_MESSAGES = 256
@@ -59,10 +61,17 @@ class Room:
     That is what gives everyone the same order.
     """
 
-    def __init__(self, project_id: UUID, name: str, pattern: Pattern) -> None:
+    def __init__(
+        self,
+        project_id: UUID,
+        name: str,
+        pattern: Pattern,
+        sounds: Mapping[TrackId, SoundInfo],
+    ) -> None:
         self.project_id = project_id
         self.name = name
         self.pattern = pattern
+        self.sounds = dict(sounds)
         self.members: list[Member] = []
         self.has_unsaved_changes = False
         self._ids = count(1)
@@ -93,6 +102,7 @@ class Room:
                 you=person.id,
                 name=self.name,
                 pattern=self.pattern,
+                sounds=self.sounds,
                 people=[*people, person],
                 last_number=self.last_numbers.get(client, 0),
             )
@@ -129,6 +139,15 @@ class Room:
     def rename(self, name: str) -> None:
         self.name = name
         self._send(RenamedMessage(name=name))
+
+    def change_sounds(self, sounds: Mapping[TrackId, SoundInfo]) -> None:
+        self.sounds = dict(sounds)
+        self._send(SoundsMessage(sounds=self.sounds))
+
+    def remove_sound(self, sound_id: UUID) -> None:
+        kept = {track: sound for track, sound in self.sounds.items() if sound.id != sound_id}
+        if kept != self.sounds:
+            self.change_sounds(kept)
 
     def confirm_saved(self, saved_numbers: dict[UUID, int]) -> None:
         self._saved_numbers = saved_numbers

@@ -19,6 +19,8 @@ PROJECT_ROUTES = [
     ("PUT", "/api/projects/{id}/invite"),
     ("DELETE", "/api/projects/{id}/invite"),
     ("POST", "/api/projects/{id}/ticket"),
+    ("PUT", "/api/projects/{id}/sounds/kick"),
+    ("DELETE", "/api/projects/{id}/sounds/kick"),
 ]
 
 
@@ -44,6 +46,7 @@ def test_opens_a_project_as_it_was_saved(owner: TestClient) -> None:
     assert project["name"] == "Night bus"
     assert project["pattern"] == PATTERN
     assert project["shareToken"] is None
+    assert project["sounds"] == {}
 
 
 def test_lists_the_last_edited_first(owner: TestClient) -> None:
@@ -116,7 +119,8 @@ def test_limits_the_projects_of_an_account(owner: TestClient) -> None:
 def test_nobody_else_can_reach_a_project(owner: TestClient, method: str, path: str) -> None:
     project = create_project(owner)
     share(owner, project)
-    body = {"name": "Mine now"} if method == "PATCH" else None
+    # Renaming accepts nothing else, and the other routes take only what they need.
+    body = {"name": "Mine now"} if method == "PATCH" else {"soundId": str(uuid4())}
     session = owner.cookies["session"]
 
     sign_up(owner, "leo")
@@ -150,7 +154,7 @@ def test_a_link_opens_the_latest_version_without_an_account(owner: TestClient) -
     response = owner.get(f"/api/shared/{token}")
 
     # Nothing else, such as the id or the owner.
-    assert response.json() == {"name": "Day bus", "pattern": PATTERN}
+    assert response.json() == {"name": "Day bus", "pattern": PATTERN, "sounds": {}}
 
 
 def test_sharing_twice_keeps_the_link(owner: TestClient) -> None:
