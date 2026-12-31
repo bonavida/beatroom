@@ -5,7 +5,9 @@ import type { Pattern, PatternChange } from "@/pattern/types";
 import type { Person } from "@/store/types";
 
 interface Database {
-  load: (projectId: string) => { name: string; pattern: Pattern } | undefined;
+  load: (
+    projectId: string,
+  ) => { name: string; pattern: Pattern; sounds?: WelcomeMessage["sounds"] } | undefined;
   save: (projectId: string, pattern: Pattern) => void;
 }
 
@@ -124,6 +126,7 @@ export const startFakeRooms = ({
       name: project.name,
       // The generated type only differs in that its lists could be changed.
       pattern: room.pattern as WelcomeMessage["pattern"],
+      sounds: project.sounds ?? {},
       people: getPeople(room),
       lastNumber: room.lastNumbers.get(client) ?? 0,
     });

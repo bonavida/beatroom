@@ -30,7 +30,8 @@ export const ProjectCard = ({ project, poster, posterNumber }: ProjectCardProps)
   const copy = useCreateProject();
   const name = rename.isPending ? rename.variables : project.name;
 
-  const duplicate = () => copy.mutate({ name: getCopyName(name), pattern: project.pattern });
+  const duplicate = () =>
+    copy.mutate({ name: getCopyName(name), pattern: project.pattern, sounds: project.sounds });
   const finishRenaming = () => {
     setOpenAction(undefined);
     menuButton.current?.focus();
