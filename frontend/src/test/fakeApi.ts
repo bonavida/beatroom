@@ -18,6 +18,7 @@ export const createProjectOf = (id: string, name: string): Project => ({
   id,
   name,
   pattern: createExamplePattern() as Project["pattern"],
+  sounds: {},
   shareToken: null,
   inviteToken: null,
   updatedAt: "2026-12-29T10:00:00Z",
@@ -78,7 +79,9 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
     },
     "GET shared": () => {
       const shared = state.projects.find(({ shareToken }) => shareToken === id);
-      return shared ? respond(200, { name: shared.name, pattern: shared.pattern }) : respond(404);
+      return shared
+        ? respond(200, { name: shared.name, pattern: shared.pattern, sounds: shared.sounds })
+        : respond(404);
     },
     "DELETE projects": () => {
       if (path.endsWith("/share") || path.endsWith("/invite")) {

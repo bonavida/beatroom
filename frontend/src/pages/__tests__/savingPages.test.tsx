@@ -376,8 +376,13 @@ test("renames a beat from the wall, and Escape leaves it as it was", async () =>
   expect(api.requests.filter(({ route }) => route.startsWith("PATCH"))).toHaveLength(1);
 });
 
-test("duplicates a beat", async () => {
-  const api = startFakeApi(signedIn());
+test("duplicates a beat with its sounds", async () => {
+  const sounds = { kick: { id: "door", name: "Door" }, clap: { id: "glass", name: "Glass" } };
+  const thirdFloor = { ...createProjectOf("2", "Third floor"), sounds };
+  const api = startFakeApi({
+    username: "ana",
+    projects: [createProjectOf("1", "Night bus"), thirdFloor],
+  });
   await openPage("/beats");
   chooseOption("Third floor", "Duplicate");
 
@@ -385,6 +390,8 @@ test("duplicates a beat", async () => {
     expect(getBeatNames()).toEqual(["Third floor (copy)", "Night bus", "Third floor"]),
   );
   expect(api.projects[0]?.pattern).toEqual(api.projects[2]?.pattern);
+  const request = api.requests.find(({ route }) => route === "POST /api/projects");
+  expect(request?.body).toMatchObject({ sounds: { kick: "door", clap: "glass" } });
 });
 
 test("deletes a beat only after asking", async () => {

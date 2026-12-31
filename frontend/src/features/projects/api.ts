@@ -60,10 +60,13 @@ const remember = (queryClient: QueryClient, project: Project) => {
 
 export const createProject = async (
   queryClient: QueryClient,
-  { name, pattern }: NewProject,
+  { name, pattern, sounds = {} }: NewProject,
 ): Promise<Project> => {
+  const soundIds = Object.fromEntries(
+    Object.entries(sounds).map(([trackId, sound]) => [trackId, sound.id]),
+  );
   const project = getData(
-    await api.POST("/api/projects", { body: { name, pattern: toBody(pattern) } }),
+    await api.POST("/api/projects", { body: { name, pattern: toBody(pattern), sounds: soundIds } }),
   );
   remember(queryClient, project);
   return project;
