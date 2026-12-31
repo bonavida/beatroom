@@ -9,6 +9,8 @@ import type { Project } from "@/features/projects/types";
 import { getOwnerTicket } from "@/features/rooms/api";
 import { PeopleButton } from "@/features/rooms/components/PeopleButton";
 import { useRoom } from "@/features/rooms/hooks/useRoom";
+import { useTrackSounds } from "@/features/sounds/hooks/useTrackSounds";
+import type { SoundAccess } from "@/features/sounds/types";
 import { BeatNameField } from "./components/BeatNameField";
 import { EditorLayout } from "./components/EditorLayout";
 import { OWNER_NOTICES } from "./components/roomNotices";
@@ -20,6 +22,8 @@ interface ProjectEditorProps {
   project: Project;
 }
 
+const OWN_SOUNDS: SoundAccess = { type: "account" };
+
 const ProjectEditor = ({ project }: ProjectEditorProps) => {
   const queryClient = useQueryClient();
   const { name, rename, receiveName, ...nameState } = useProjectName(project);
@@ -27,7 +31,9 @@ const ProjectEditor = ({ project }: ProjectEditorProps) => {
     pattern: project.pattern,
     getTicket: () => getOwnerTicket(project.id),
     onRename: receiveName,
+    sounds: project.sounds,
   });
+  useTrackSounds(room.sounds, OWN_SOUNDS);
   const [isSharing, setIsSharing] = useState(false);
   // The project of the loader is from when the page was opened, before sharing it.
   const { data: currentProject = project } = useQuery(projectQuery(project.id));

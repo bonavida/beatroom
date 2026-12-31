@@ -3,20 +3,31 @@ import type { Room, RoomOptions, RoomStatus } from "@/features/rooms/types";
 import { createRoom } from "@/features/rooms/utils/room";
 import { useBeatStore } from "@/store/beatStore";
 import { usePeopleStore } from "@/store/peopleStore";
+import type { ChosenSounds } from "@/store/types";
 
 export interface OpenRoom extends Omit<Room, "change" | "moveTo" | "leave"> {
   status: RoomStatus;
   hasUnsavedChanges: boolean;
+  sounds: ChosenSounds;
 }
+
+interface UseRoomOptions extends Pick<RoomOptions, "pattern" | "getTicket" | "onRename"> {
+  /** What is known of them before the room answers. */
+  sounds?: ChosenSounds;
+}
+
+const NO_SOUNDS: ChosenSounds = {};
 
 /** Opens a beat in the sequencer, and keeps it the same as its room until leaving the page. */
 export const useRoom = ({
   pattern,
   getTicket,
   onRename,
-}: Pick<RoomOptions, "pattern" | "getTicket" | "onRename">): OpenRoom => {
+  sounds: initialSounds = NO_SOUNDS,
+}: UseRoomOptions): OpenRoom => {
   const [status, setStatus] = useState<RoomStatus>("connecting");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [sounds, setSounds] = useState(initialSounds);
   const roomRef = useRef<Room>(undefined);
 
   const receiveName = useEffectEvent(onRename);
@@ -26,6 +37,7 @@ export const useRoom = ({
       pattern,
       getTicket,
       onRename: (name) => receiveName(name),
+      onSoundsChange: setSounds,
       onPatternChange: syncProject,
       onPeopleChange: (people, ownId) => usePeopleStore.setState({ people, ownId }),
       onStatusChange: setStatus,
@@ -51,6 +63,7 @@ export const useRoom = ({
   return {
     status,
     hasUnsavedChanges,
+    sounds,
     isReceived: () => roomRef.current?.isReceived() ?? true,
     waitUntilReceived: async () => roomRef.current?.waitUntilReceived(),
   };

@@ -93,6 +93,7 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
     },
   };
   const resource = path.split("/")[2];
+  if (path.endsWith("/audio")) return new Response(path);
   if (resource === "projects" && !state.username) return respond(401);
   return routes[`${method} ${resource}`]?.() ?? respond(404);
 };

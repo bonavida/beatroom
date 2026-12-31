@@ -224,6 +224,26 @@
       }
     },
     {
+      "files": ["src/features/sounds/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the @/ alias."
+              },
+              {
+                "group": ["@/features/**", "!@/features/sounds/**"],
+                "message": "Features do not import each other. Move what they share to store, components or utils."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/features/theme/**"],
       "rules": {
         "no-restricted-imports": [

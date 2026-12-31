@@ -5,7 +5,7 @@ import { createRoom } from "@/features/rooms/utils/room";
 import { applyChange } from "@/pattern/applyChange";
 import { createExamplePattern } from "@/pattern/example";
 import type { Pattern, PatternChange } from "@/pattern/types";
-import type { Person, Place } from "@/store/types";
+import type { ChosenSounds, Person, Place } from "@/store/types";
 import { type FakeRooms, startFakeRooms } from "@/test/fakeRooms";
 
 const PROJECT = "project";
@@ -24,6 +24,7 @@ const openPage = () => {
     names: [] as string[],
     people: [] as readonly Person[],
     ownId: undefined as number | undefined,
+    sounds: undefined as ChosenSounds | undefined,
     hasUnsavedChanges: false,
     change: (change: PatternChange) => {
       page.pattern = applyChange(page.pattern, change);
@@ -37,6 +38,9 @@ const openPage = () => {
       },
       onRename: (name) => {
         page.names.push(name);
+      },
+      onSoundsChange: (sounds) => {
+        page.sounds = sounds;
       },
       onPeopleChange: (people, ownId) => {
         page.people = people;
@@ -411,4 +415,14 @@ describe("people", () => {
     expect(page.people).toHaveLength(1);
     expect(getPlaces()).toEqual([kick, kick]);
   });
+});
+
+test("the sounds of the beat arrive with it, and when the owner changes one", async () => {
+  const page = await openConnectedPage();
+  expect(page.sounds).toEqual({});
+
+  const sounds = { kick: { id: "door", name: "Door" } };
+  rooms.sendToAll({ type: "sounds", sounds });
+  await vi.advanceTimersByTimeAsync(10);
+  expect(page.sounds).toEqual(sounds);
 });
