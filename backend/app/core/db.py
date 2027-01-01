@@ -39,7 +39,13 @@ def get_connection(database_url: str) -> tuple[URL, dict[str, object]]:
 
 def create_engine(settings: Settings) -> AsyncEngine:
     url, connect_args = get_connection(str(settings.database_url))
-    return create_async_engine(url, pool_pre_ping=True, connect_args=connect_args)
+    return create_async_engine(
+        url,
+        pool_pre_ping=True,
+        connect_args=connect_args,
+        # Errors end up in the logs, where the values of a query should not be.
+        hide_parameters=True,
+    )
 
 
 def get_engine(request: Request) -> AsyncEngine:

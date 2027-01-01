@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {
+    "json": { "()": "app.core.logs.JsonFormatter" }
+  },
+  "handlers": {
+    "console": { "class": "logging.StreamHandler", "formatter": "json" }
+  },
+  "root": { "level": "WARNING", "handlers": ["console"] },
+  "loggers": {
+    "app": { "level": "INFO" },
+    "uvicorn.access": { "level": "CRITICAL" }
+  }
+}
