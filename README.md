@@ -4,11 +4,16 @@ A step sequencer for making beats together, in real time, in the browser.
 
 **[Try the live demo](https://beatroom-teal.vercel.app)**
 
-![Making a beat, where each sound adds a shape to its poster, then recording a door to use it as the snare, and sharing a link. Someone joins from a phone, and both change the beat at once while it plays](docs/images/beatroom.gif)
+![Making a beat, where each sound adds a shape to its poster, then recording a door to use it as the snare, and sharing a link. Someone joins from a phone, and both change the beat at once while it plays: one paints a whole row of hats with a drag. At the end, the poster is ready to download](docs/images/beatroom.gif)
 
-> **Status:** early development. You can make a beat with drums, bass and a lead without an account, or
-> create one to keep your beats, play them with sounds that you record, and invite others to change them with
-> you, live. Exporting a beat comes next. See the [roadmap](docs/roadmap.md).
+Every beat is also a poster: each sound prints a shape, where and when it plays.
+
+- **Make a beat at once.** Drums, bass and a lead, with three kits, and no account needed.
+- **Make it together.** Up to 8 people change the same beat from a link, also without an account.
+- **Use your own sounds.** Record a door, and it is your snare.
+- **Take it with you.** Download the poster as an image and the beat as a sound.
+
+It works with a keyboard and on small screens, and has three themes.
 
 ## Stack
 
@@ -16,6 +21,31 @@ A step sequencer for making beats together, in real time, in the browser.
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, Zustand, TanStack Router and Query, Web Audio
 - **Tooling:** uv, Ruff, mypy, pytest, Oxlint, Prettier, Vitest, Playwright, Docker Compose, GitHub Actions
 - **Hosting:** Vercel, Northflank, Neon
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph browser [Browser]
+        ui["React<br/>grid and poster"] <--> store["Zustand<br/>the beat"]
+        store --> audio["Web Audio<br/>scheduler and instruments"]
+    end
+    subgraph api [API, one process]
+        http["Routes<br/>accounts, beats, sounds"]
+        room["Rooms<br/>order every change"]
+    end
+    db[("PostgreSQL")]
+
+    ui -- HTTPS --> vercel["Vercel<br/>page, forwards /api"] --> http
+    store <-- WebSocket --> room
+    http --> db
+    room -- "a second later" --> db
+```
+
+- **Playing:** the engine does not know about React. It reads the beat from the store and schedules each step a moment
+  ahead, on the clock of the audio, so that a busy page does not break the rhythm.
+- **Changing it together:** each change shows at once, and goes to the room of the beat. The room puts the changes in
+  order and sends them to everyone, and the browser keeps its own until they are in the database.
 
 ## Run it
 
@@ -61,14 +91,17 @@ To start only the database: `docker compose up -d db`. To download the browsers 
 | WebSocket straight to the API         | Vercel does not forward it. A ticket for one use replaces the cookie  | Polling, a second host for the frontend      |
 | The browser converts every sound      | It can already read them, and the server only has to check one format | FFmpeg on the server                         |
 | Sounds stored in the database         | They are small and few, and follow the access of their beats          | Object storage: another service to run       |
+| The sound file uses the same engine   | It sounds like the app, without a second version of each instrument   | Recording it while it plays, FFmpeg          |
+| Limits by address trust a secret      | Anyone can claim any address, except through our own proxy            | Believing `X-Forwarded-For`                  |
 | Code organized by domain              | A change to one domain stays in one folder, on both sides             | Folders by technical layer                   |
 
 The full reasoning is in [docs/decisions](docs/decisions/).
 
 ## Documentation
 
-- [Roadmap](docs/roadmap.md)
-- [How AI is used in this project](docs/ai-workflow.md)
+- [How AI is used in this project](docs/ai-workflow.md), with what went wrong too
+- [Roadmap](docs/roadmap.md), with a [spec](docs/specs/) for each phase
+- [Deployment](docs/deployment.md)
 
 ## License
 
