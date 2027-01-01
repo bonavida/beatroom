@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { SOUND_SAMPLE_RATE } from "@/audio/constants";
-import { createWav } from "@/features/sounds/utils/wav";
+import { createWav } from "@/audio/sound/wav";
 
 /** Lasts 0.35 seconds, unlike any sound of the kits, so that it can be recognized when it plays. */
 const SAMPLES = Float32Array.from({ length: SOUND_SAMPLE_RATE * 0.35 }, (_, index) =>

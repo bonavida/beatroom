@@ -1,12 +1,12 @@
 import { SOUND_SAMPLE_RATE } from "@/audio/constants";
-import type { Samples } from "@/features/sounds/types";
+import { clamp } from "@/utils/clamp";
 
 const HEADER_BYTES = 44;
 const SAMPLE_BYTES = 2;
 const MAX_SAMPLE = 32_767;
 
-/** The only format that the API accepts: WAV with one channel and 16 bits. */
-export const createWav = (samples: Samples): ArrayBuffer => {
+/** WAV with one channel and 16 bits, the only format that the API accepts for a sound. */
+export const createWav = (samples: Float32Array): ArrayBuffer => {
   const dataBytes = samples.length * SAMPLE_BYTES;
   const file = new ArrayBuffer(HEADER_BYTES + dataBytes);
   const view = new DataView(file);
@@ -26,7 +26,12 @@ export const createWav = (samples: Samples): ArrayBuffer => {
   writeText(36, "data");
   view.setUint32(40, dataBytes, true);
   samples.forEach((sample, index) =>
-    view.setInt16(HEADER_BYTES + index * SAMPLE_BYTES, Math.round(sample * MAX_SAMPLE), true),
+    view.setInt16(
+      HEADER_BYTES + index * SAMPLE_BYTES,
+      // Anything louder would come back from the other end as a crack.
+      Math.round(clamp(sample, -1, 1) * MAX_SAMPLE),
+      true,
+    ),
   );
   return file;
 };

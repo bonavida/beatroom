@@ -7,10 +7,10 @@ import {
 import { api } from "@/api/client";
 import { checkDone, getData } from "@/api/request";
 import { decodeSound } from "@/audio/sound/decodeSound";
+import { createWav } from "@/audio/sound/wav";
 import type { SoundInfo } from "@/store/types";
 import type { NewSound, SoundAccess } from "./types";
 import { createSoundBuffer } from "./utils/samples";
-import { createWav } from "./utils/wav";
 
 const getAudio = async (access: SoundAccess, soundId: string): Promise<ArrayBuffer> => {
   const parseAs = "arrayBuffer";
