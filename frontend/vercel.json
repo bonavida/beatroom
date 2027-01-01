@@ -1,11 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "VITE_ROOM_ORIGIN=wss://p01--api--qnwjzm2w4fqg.code.run pnpm run build",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/:path*",
-      "destination": "https://p01--api--qnwjzm2w4fqg.code.run/api/:path*"
+      "src": "/api/(.*)",
+      "dest": "https://p01--api--qnwjzm2w4fqg.code.run/api/$1",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-proxy-secret" },
+          "args": "$BEATROOM_PROXY_SECRET",
+          "env": ["BEATROOM_PROXY_SECRET"]
+        }
+      ]
     },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }

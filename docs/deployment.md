@@ -13,6 +13,9 @@ Builds the `frontend` folder. `frontend/vercel.json` holds the address of the AP
 requests, and in the build command, because Vercel does not forward WebSockets and the browser has to connect to
 the API directly. Every other address goes to the app, which decides what page it is.
 
+It also adds the header `X-Proxy-Secret` to what it forwards, with the value of the variable
+`BEATROOM_PROXY_SECRET` of the project. Visitors cannot write this header, because Vercel replaces theirs.
+
 ## Northflank
 
 One combined service, which builds and runs the last stage of `backend/Dockerfile`:
@@ -26,11 +29,25 @@ One combined service, which builds and runs the last stage of `backend/Dockerfil
 | Port | `8000`, HTTP, public |
 | Instances | 1 |
 | Runtime variable | `BEATROOM_DATABASE_URL`, the direct address from Neon |
+| Runtime variable | `BEATROOM_PROXY_SECRET`, the same as in Vercel |
 | Health check | Readiness, TCP, port `8000` |
 
 The container applies the pending migrations and then starts the API, which takes about 20 seconds on the
 smallest plan. The readiness check keeps the previous version answering until then. It must not use
 `/api/health`, which queries the database and would never let it sleep.
+
+The logs have one line of JSON for each request, with its route, status and duration, and one for each error. They
+never have the address that was asked for, which can be a private link, or who asked for it.
+
+## The shared secret
+
+New accounts and sign-ins are limited for each internet address. Vercel says which one each visitor has, and the
+secret is how the API knows that it is Vercel who says it. Any random text of 32 characters or more works, for
+example from `openssl rand -hex 32`.
+
+Without it in Northflank, the API does not limit by address. So **it goes first in Vercel, followed by a new
+deployment, and then in Northflank**. The other way around, all the visitors would share the limit of the address of
+Vercel. To change it, remove it from Northflank first.
 
 ## Neon
 
