@@ -10,6 +10,16 @@ export interface NewSound {
   samples: Samples;
 }
 
+export type RecordingProgress =
+  | { readonly status: "asking" | "reading" }
+  | {
+      readonly status: "recording";
+      readonly seconds: number;
+      /** How loud each part has been, for the whole time that it can last. */
+      readonly levels: readonly number[];
+    }
+  | { readonly status: "failed"; readonly message: string };
+
 /** A part of some audio, in seconds. */
 export interface Cut {
   start: number;
