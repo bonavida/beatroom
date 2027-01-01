@@ -14,7 +14,8 @@ hears it too.
 
 - A sound comes from a file or from the microphone, and lasts up to 2 seconds.
 - Files can have any format that the browser can play, and up to 5 MB. A longer one is not rejected: the person
-  chooses which 2 seconds to keep, starting at the first moment that is not silent.
+  chooses which 2 seconds to keep, starting where the loudest hit begins. The first thing that is heard is often
+  something else, such as steps before the door.
 - Before saving, they can move the start and the end, listen to the result and give it a name.
 - The microphone is asked for only after pressing _Record_, and closed as soon as the recording ends. It stops
   on its own after 10 seconds.
