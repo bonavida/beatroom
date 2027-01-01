@@ -5,7 +5,7 @@ from fastapi.security import APIKeyCookie
 
 from app.auth import service
 from app.auth.errors import NotSignedIn
-from app.auth.limiter import SignInLimiter
+from app.auth.limiter import AuthLimiters
 from app.auth.models import User
 from app.core.db import DbDep
 
@@ -16,12 +16,12 @@ SessionTokenDep = Annotated[
 ]
 
 
-def get_sign_in_limiter(request: Request) -> SignInLimiter:
-    limiter: SignInLimiter = request.app.state.sign_in_limiter
-    return limiter
+def get_auth_limiters(request: Request) -> AuthLimiters:
+    limiters: AuthLimiters = request.app.state.auth_limiters
+    return limiters
 
 
-SignInLimiterDep = Annotated[SignInLimiter, Depends(get_sign_in_limiter)]
+AuthLimitersDep = Annotated[AuthLimiters, Depends(get_auth_limiters)]
 
 
 async def get_current_user(db: DbDep, token: SessionTokenDep) -> User:

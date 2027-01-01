@@ -35,13 +35,19 @@ export const checkNewCredentials = ({ username, password }: Credentials): FormEr
   return errors;
 };
 
-export const getSignUpErrors = ({ status }: Response): FormErrors =>
-  status === 409 ? { username: "This username is taken" } : { form: UNAVAILABLE_MESSAGE };
-
 const getWait = (response: Response) => {
   const seconds = Number(response.headers.get("Retry-After"));
   const minutes = Math.max(1, Math.ceil(seconds / SECONDS_PER_MINUTE));
   return minutes === 1 ? "a minute" : `${minutes} minutes`;
+};
+
+export const getSignUpErrors = (response: Response): FormErrors => {
+  if (response.status === 409) return { username: "This username is taken" };
+  if (response.status === 429)
+    return {
+      form: `Too many new accounts from your connection. Try again in ${getWait(response)}.`,
+    };
+  return { form: UNAVAILABLE_MESSAGE };
 };
 
 export const getSignInErrors = (response: Response): FormErrors => {
@@ -49,6 +55,6 @@ export const getSignInErrors = (response: Response): FormErrors => {
   if (response.status === 401 || response.status === 422)
     return { form: "Wrong username or password" };
   if (response.status === 429)
-    return { form: `Too many failed attempts. Try again in ${getWait(response)}.` };
+    return { form: `Too many attempts. Try again in ${getWait(response)}.` };
   return { form: UNAVAILABLE_MESSAGE };
 };

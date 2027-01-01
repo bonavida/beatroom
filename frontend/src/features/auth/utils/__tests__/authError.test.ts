@@ -5,6 +5,7 @@ import {
   checkNewCredentials,
   getFormErrors,
   getSignInErrors,
+  getSignUpErrors,
 } from "@/features/auth/utils/authError";
 
 const valid = { username: "Ana_1", password: "correct horse" };
@@ -27,11 +28,15 @@ test.each([
 });
 
 test.each([
-  ["841", "Too many failed attempts. Try again in 15 minutes."],
-  ["12", "Too many failed attempts. Try again in a minute."],
-])("tells how long to wait: %s seconds", (seconds, form) => {
+  ["841", "15 minutes"],
+  ["12", "a minute"],
+])("tells how long to wait: %s seconds", (seconds, wait) => {
   const response = new Response(null, { status: 429, headers: { "Retry-After": seconds } });
-  expect(getSignInErrors(response)).toEqual({ form });
+
+  expect(getSignInErrors(response)).toEqual({ form: `Too many attempts. Try again in ${wait}.` });
+  expect(getSignUpErrors(response)).toEqual({
+    form: `Too many new accounts from your connection. Try again in ${wait}.`,
+  });
 });
 
 test("treats a request without an answer as accounts not being available", () => {
