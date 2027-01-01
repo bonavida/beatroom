@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import type { DOMAttributes, KeyboardEvent } from "react";
 
 /** The steps that narrow screens show at a time in the note grid. */
 export type Half = "first" | "second";
@@ -22,6 +22,26 @@ export interface GridNavigation {
   tabStop: GridCell;
   setTabStop: (cell: GridCell) => void;
   getCellProps: (cell: GridCell) => CellProps;
+}
+
+/** How a grid changes its steps during a drag. */
+export interface Painter {
+  isOn: (cell: GridCell) => boolean;
+  /** The same as pressing it. */
+  toggle: (cell: GridCell) => void;
+  paint: (cell: GridCell, isFilling: boolean) => void;
+}
+
+/** What goes on the element around the steps. */
+export type GridPainting = Pick<
+  DOMAttributes<HTMLElement>,
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onClickCapture"
+>;
+
+/** On the screen, in pixels. */
+export interface Point {
+  x: number;
+  y: number;
 }
 
 export interface NoteName {

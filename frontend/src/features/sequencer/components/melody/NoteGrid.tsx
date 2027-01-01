@@ -10,11 +10,13 @@ import {
   TRACK_LABELS,
 } from "@/features/sequencer/constants";
 import { useGridNavigation } from "@/features/sequencer/hooks/useGridNavigation";
+import { usePainting } from "@/features/sequencer/hooks/usePainting";
 import { getHalf } from "@/features/sequencer/utils/beats";
 import { getNoteName } from "@/features/sequencer/utils/noteNames";
 import { NOTE_COUNT } from "@/pattern/constants";
 import type { MelodyTrackId } from "@/pattern/types";
 import { useBeatStore } from "@/store/beatStore";
+import { moveTo } from "@/store/peopleStore";
 
 interface NoteGridProps {
   trackId: MelodyTrackId;
@@ -26,6 +28,22 @@ export const NoteGrid = ({ trackId }: NoteGridProps): ReactNode => {
   const scale = useBeatStore(({ pattern }) => pattern.scale);
   const toggleNote = useBeatStore((state) => state.toggleNote);
   const { tabStop, setTabStop, getCellProps } = useGridNavigation(NOTE_COUNT);
+
+  const painting = usePainting({
+    isOn: ({ row, step }) => notes[step] === NOTE_ROWS[row],
+    toggle: ({ row, step }) => {
+      const note = NOTE_ROWS[row];
+      if (note !== undefined) toggleNote(trackId, step, note);
+    },
+    paint: (cell, isFilling) => {
+      const note = NOTE_ROWS[cell.row];
+      if (note === undefined) return;
+      const { setNote, removeNote } = useBeatStore.getState();
+      const change = isFilling ? setNote : removeNote;
+      change(trackId, cell.step, note);
+      moveTo({ section: trackId, cell });
+    },
+  });
 
   const visibleHalf = getHalf(tabStop.step);
   const getBeatVisibility = (firstStep: number) =>
@@ -43,7 +61,7 @@ export const NoteGrid = ({ trackId }: NoteGridProps): ReactNode => {
         className="grid grid-cols-2 md:hidden"
         optionClassName="h-11"
       />
-      <div className="grid gap-0.75 [--note-columns:1.75rem_minmax(0,1fr)]">
+      <div {...painting} className="grid gap-0.75 [--note-columns:1.75rem_minmax(0,1fr)]">
         <div
           aria-hidden="true"
           className="grid grid-cols-(--note-columns) text-[0.9375rem] leading-none font-bold"
