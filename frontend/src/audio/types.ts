@@ -155,6 +155,22 @@ export interface Output {
   setPlaying: (isPlaying: boolean) => void;
 }
 
+export interface PlayStepOptions {
+  pattern: Pattern;
+  getSound: AudioEngineOptions["getSound"];
+  step: number;
+  /** When it sounds, on the clock of the audio context. */
+  time: number;
+}
+
+export interface Instruments {
+  output: Output;
+  drums: Drums;
+  voices: Voices;
+  /** Plays everything that a pattern has on one of its steps. */
+  playStep: (options: PlayStepOptions) => void;
+}
+
 /** Calls back often enough to refill the lookahead. It does not need to be precise. */
 export interface Timer {
   start: (onTick: () => void) => void;

@@ -1,39 +1,23 @@
 import { KITS } from "@/audio/kits/kits";
-import { getHits } from "@/audio/playback/hits";
-import { getHertz, getNotes } from "@/audio/playback/notes";
+import { getHertz } from "@/audio/playback/notes";
 import { createScheduler } from "@/audio/playback/scheduler";
 import { createWorkerTimer } from "@/audio/playback/workerTimer";
-import { createDrums, createNoise } from "@/audio/sound/drums";
-import { createOutput } from "@/audio/sound/output";
-import { createVoices } from "@/audio/sound/voices";
+import { createInstruments } from "./instruments";
 import type { AudioEngine, AudioEngineOptions } from "./types";
 
 const createAudio = ({ getPattern, getSound }: AudioEngineOptions) => {
   const context = new AudioContext();
-  const noise = createNoise(context);
-  const output = createOutput(context, noise);
-  const drums = createDrums(context, noise, output.input);
-  const voices = createVoices(context, output.melodyInput);
+  const { playStep, ...instruments } = createInstruments(context);
 
   const scheduler = createScheduler({
     getTime: () => context.currentTime,
     timer: createWorkerTimer(),
     getTempo: () => getPattern().tempo,
     getSwing: () => getPattern().swing,
-    playStep: (step, time) => {
-      const pattern = getPattern();
-      const kit = KITS[pattern.kit];
-      output.setKit(kit);
-      getHits(pattern, step).forEach((hit) =>
-        drums.play({ ...hit, kit, sound: getSound(hit.trackId), time }),
-      );
-      getNotes(pattern, step).forEach((note) =>
-        voices.play({ ...note, voice: kit.voices[note.trackId], time }),
-      );
-    },
+    playStep: (step, time) => playStep({ pattern: getPattern(), getSound, step, time }),
   });
 
-  return { context, output, drums, voices, scheduler };
+  return { context, scheduler, ...instruments };
 };
 
 /** Asks for what it plays whenever it needs it, so nothing has to notify it of a change. */
