@@ -6,10 +6,13 @@ export const QUIET_BUTTON_CLASSES =
   "bg-empty inline-flex h-11.5 items-center justify-center px-5 text-lg font-bold whitespace-nowrap";
 
 export const TEXT_LINK_CLASSES =
-  "inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4";
+  "inline-flex min-h-11 items-center font-semibold whitespace-nowrap underline decoration-2 underline-offset-4";
 
 export const TITLE_CLASSES =
   "text-[clamp(2.25rem,8vw,5.25rem)] leading-[0.95] font-extrabold tracking-[-0.045em]";
+
+export const PLAY_ICON = "M3 1l12 7-12 7z";
+export const STOP_ICON = "M2 2h12v12H2z";
 
 const INK_A = { background: "bg-ink-a", border: "border-ink-a" };
 const INK_B = { background: "bg-ink-b", border: "border-ink-b" };
