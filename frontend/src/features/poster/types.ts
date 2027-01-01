@@ -36,3 +36,23 @@ export interface BassBar {
   y: number;
   height: number;
 }
+
+/** Where the name of the beat goes on the image. */
+export interface NameSpace {
+  width: number;
+  height: number;
+  getWidth: (text: string, size: number) => number;
+}
+
+export interface FittedName {
+  lines: readonly string[];
+  size: number;
+}
+
+export interface ImageText {
+  text: string;
+  size: number;
+  weight: number;
+  /** Between letters, for each pixel of their size. */
+  tracking: number;
+}
