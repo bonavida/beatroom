@@ -27,7 +27,7 @@ check-frontend: check-names
 	cd frontend && pnpm test
 	cd frontend && pnpm run build
 
-e2e: ## Needs the database, and a browser once: cd frontend && pnpm exec playwright install chromium
+e2e: ## Needs the database, and the browsers once: cd frontend && pnpm exec playwright install
 	cd frontend && pnpm run e2e
 
 format: ## Format the code in place

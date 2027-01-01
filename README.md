@@ -38,12 +38,12 @@ To run the checks on your machine you also need [uv](https://docs.astral.sh/uv/)
 | `make dev`       | Starts the database, API and frontend, reloading on source changes    |
 | `make install`   | Installs dependencies on your machine                                 |
 | `make check`     | Runs formatting, lint, types, tests and build (needs the database)    |
-| `make e2e`       | Tries the main flows in a real browser (needs the database)           |
+| `make e2e`       | Tries the main flows in real browsers (needs the database)            |
 | `make format`    | Formats the code                                                      |
 | `make api-types` | Regenerates the OpenAPI schema and frontend types after an API change |
 
-To start only the database: `docker compose up -d db`. To download the browser for `make e2e`, once:
-`cd frontend && pnpm exec playwright install chromium`.
+To start only the database: `docker compose up -d db`. To download the browsers for `make e2e`, once:
+`cd frontend && pnpm exec playwright install`.
 
 ## Technical decisions
 
