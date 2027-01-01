@@ -1,4 +1,5 @@
 import { SOUND_SAMPLE_RATE } from "@/audio/constants";
+import { getPeak } from "@/audio/sound/peak";
 import type { Cut, Samples } from "@/features/sounds/types";
 
 /** Below this, nobody hears anything, and making it louder would only bring up noise. */
@@ -36,9 +37,6 @@ export const createSoundBuffer = (samples: Samples): AudioBuffer => {
   buffer.copyToChannel(samples, 0);
   return buffer;
 };
-
-const getPeak = (samples: Samples): number =>
-  samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
 
 export const isSilent = (samples: Samples): boolean => getPeak(samples) < SILENCE;
 
