@@ -104,3 +104,17 @@ the old way, and lose changes. It was put back, and removed one deployment later
 
 **Lesson:** an API has clients of the previous version for as long as someone keeps a tab open. Something is
 removed one deployment after its last use.
+
+### Phase 5: the first sound was not the door
+
+The spec said that a new sound would start at the first moment that is not silent. In the prototype, with a
+simulated recording of a door, that moment was the steps before it. Claude changed it to start at the loudest
+hit, and the author approved it after trying it.
+
+**Lesson:** a rule that reads well can fail with the first realistic example. The example is part of the spec.
+
+### Phase 5: what the tests could not see
+
+With every test passing, Claude used the finished screen in a real browser, with the real API. When several
+sounds were chosen quickly, the last choice could be lost, because the screen took a moment to mark it. The
+tests waited after each click, as a patient person does. The one that was added does not wait.
