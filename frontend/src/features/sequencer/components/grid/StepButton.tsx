@@ -34,11 +34,14 @@ export const StepButton = ({
   const point = () => moveTo({ section, cell });
 
   return (
+    // A finger that moves sideways paints, and one that moves up or down still scrolls.
     <button
       {...cellProps}
       type="button"
       aria-label={`${name}, step ${cell.step + 1}`}
       aria-pressed={isOn}
+      data-row={cell.row}
+      data-step={cell.step}
       data-current={isCurrent}
       onClick={onToggle}
       onPointerEnter={point}
@@ -46,7 +49,7 @@ export const StepButton = ({
         cellProps.onFocus();
         point();
       }}
-      className={`ring-content relative grid place-items-center ring-inset focus-visible:z-1 data-[current=true]:ring-3 ${className}`}
+      className={`ring-content relative grid touch-pan-y touch-pinch-zoom place-items-center ring-inset focus-visible:z-1 data-[current=true]:ring-3 ${className}`}
     >
       {children}
       <CellMarks section={section} cell={cell} />
