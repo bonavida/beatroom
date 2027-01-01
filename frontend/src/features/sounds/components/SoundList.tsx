@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { TEXT_LINK_CLASSES } from "@/components/constants";
+import { BUTTON_CLASSES, TEXT_LINK_CLASSES } from "@/components/constants";
 import { soundsQuery } from "@/features/sounds/api";
 import { FULL_ACCOUNT_MESSAGE, MAX_SOUNDS } from "@/features/sounds/constants";
 import { useListening } from "@/features/sounds/hooks/useListening";
@@ -11,12 +11,19 @@ import { SoundRow } from "./SoundRow";
 
 interface SoundListProps {
   track: TrackSound;
+  onRecord: () => void;
   onRead: (sound: NewSound) => void;
   onDelete: (sound: OwnSound) => void;
   onClose: () => void;
 }
 
-export const SoundList = ({ track, onRead, onDelete, onClose }: SoundListProps): ReactNode => {
+export const SoundList = ({
+  track,
+  onRecord,
+  onRead,
+  onDelete,
+  onClose,
+}: SoundListProps): ReactNode => {
   const { data: sounds, isError, refetch } = useQuery(soundsQuery());
   const { playingId, toggle } = useListening();
 
@@ -63,7 +70,13 @@ export const SoundList = ({ track, onRead, onDelete, onClose }: SoundListProps):
             <p>A door, a glass, your keys: anything can be your {track.name.toLowerCase()}.</p>
           )}
           {sounds.length < MAX_SOUNDS ? (
-            <FilePicker onRead={onRead} />
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={onRecord} className={`gap-2.5 ${BUTTON_CLASSES}`}>
+                <span aria-hidden="true" className="bg-ink-b size-3.5 rounded-full" />
+                Record
+              </button>
+              <FilePicker onRead={onRead} />
+            </div>
           ) : (
             <p>{FULL_ACCOUNT_MESSAGE} Delete one to add another.</p>
           )}
