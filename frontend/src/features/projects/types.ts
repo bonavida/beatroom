@@ -1,5 +1,5 @@
 import type { components } from "@/api/schema";
-import type { Pattern } from "@/pattern/types";
+import type { Pattern, TrackId } from "@/pattern/types";
 
 export type Project = components["schemas"]["OwnProject"];
 
@@ -13,6 +13,13 @@ export interface NewProject {
   pattern: Pattern;
   /** Those of the tracks that do not play the sound of their kit. */
   sounds?: Project["sounds"];
+}
+
+export interface SoundChoice {
+  projectId: string;
+  trackId: TrackId;
+  /** Nothing for the sound of the kit. */
+  soundId?: string;
 }
 
 /** `signedOut` and `deleted` are failures that trying again does not solve on its own. */

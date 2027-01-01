@@ -5,15 +5,25 @@ import { BEATS, TRACK_LABELS } from "@/features/sequencer/constants";
 import type { CellProps } from "@/features/sequencer/types";
 import type { TrackId } from "@/pattern/types";
 import { useBeatStore } from "@/store/beatStore";
+import { TrackName } from "./TrackName";
 import { TrackShape } from "./TrackShape";
 
 interface TrackRowProps {
   trackId: TrackId;
   row: number;
+  /** Of the sound that it plays instead of the one of its kit. */
+  soundName?: string;
+  onOpenSound?: (trackId: TrackId) => void;
   getStepProps: (step: number) => CellProps;
 }
 
-export const TrackRow = ({ trackId, row, getStepProps }: TrackRowProps): ReactNode => {
+export const TrackRow = ({
+  trackId,
+  row,
+  soundName,
+  onOpenSound,
+  getStepProps,
+}: TrackRowProps): ReactNode => {
   const { steps, muted } = useBeatStore(({ pattern }) => pattern.tracks[trackId]);
   const toggleStep = useBeatStore((state) => state.toggleStep);
   const label = TRACK_LABELS[trackId];
@@ -21,9 +31,11 @@ export const TrackRow = ({ trackId, row, getStepProps }: TrackRowProps): ReactNo
   return (
     <div className="grid gap-0.5 sm:grid-cols-(--track-columns) sm:items-center sm:gap-3.5">
       <div className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-1.5 sm:grid-cols-[5rem_minmax(0,1fr)_2rem] lg:grid-cols-[minmax(0,1fr)_6rem_2.25rem]">
-        <span aria-hidden="true" className="leading-none font-semibold">
-          {label}
-        </span>
+        <TrackName
+          name={label}
+          soundName={soundName}
+          onOpen={onOpenSound && (() => onOpenSound(trackId))}
+        />
         <MixControls trackId={trackId} />
       </div>
       <div

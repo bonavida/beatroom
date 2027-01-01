@@ -52,6 +52,7 @@ const GuestEditor = ({ name, room }: GuestEditorProps) => {
         </div>
       }
       notice={GUEST_NOTICES[room.status]}
+      sounds={room.sounds}
     />
   );
 };
