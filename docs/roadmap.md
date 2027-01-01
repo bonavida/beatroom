@@ -199,8 +199,8 @@ End-to-end tests are slow and costly to maintain, so there is one per critical f
 - Editing on the poster itself.
 - More of the Claude Code setup:
   - [x] Specific `CLAUDE.md` files in `backend/` and `frontend/`.
-  - [ ] `.claude/settings.json` with narrow permissions, and hooks that run Ruff or Oxlint after edits.
-  - [ ] `.claude/skills/` for repeated tasks, such as adding an endpoint with its tests.
+  - [x] `.claude/settings.json` with narrow permissions, and hooks that run Ruff or Oxlint after edits.
+  - [x] `.claude/skills/` for repeated tasks, such as adding an endpoint with its tests.
 
 When documenting AI use: record only real cases, understand everything that is committed, and never
 commit full conversations, secrets or `.claude/settings.local.json`.

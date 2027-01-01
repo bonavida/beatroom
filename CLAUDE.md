@@ -9,6 +9,7 @@ Both sides are organized by domain (see `docs/decisions/0004-code-structure.md`)
 - `backend/`: FastAPI. Conventions in `backend/CLAUDE.md`.
 - `frontend/`: React + Vite. Conventions in `frontend/CLAUDE.md`.
 - `tools/api-types/`: isolated generator for the frontend API types (see `docs/decisions/0002-isolated-api-type-generator.md`).
+- `.claude/`: permissions, a hook that formats and lints each edited file, and skills for repeated tasks.
 
 ## Commands
 

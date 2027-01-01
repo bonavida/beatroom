@@ -11,6 +11,18 @@ works in practice, with real cases only, including the ones that went wrong.
 4. Significant choices are recorded in [decisions](decisions/).
 5. When a mistake could happen again, a rule goes into [`CLAUDE.md`](../CLAUDE.md).
 
+## Setup
+
+What Claude Code reads from this repository:
+
+- [`CLAUDE.md`](../CLAUDE.md), with one more in `backend/` and another in `frontend/`: the conventions.
+- [`.claude/settings.json`](../.claude/settings.json): the checks run without asking, adding a dependency always
+  asks, and its file tools cannot open secrets or edit generated files. This prevents mistakes. It is not a sandbox:
+  the code that the tests run can still reach those files.
+- [A hook](../.claude/hooks/checkEditedFile.mjs) that formats and lints each file right after Claude edits it, in
+  about a quarter of a second, so that mistakes are fixed while they are small.
+- [Skills](../.claude/skills/) for what is done again and again: adding an endpoint, and preparing a pull request.
+
 ## Log
 
 ### Phase 0: choosing the backend
@@ -130,3 +142,19 @@ purpose. The tool found them, except for a color that it said it could not judge
 silence mean something.
 
 **Lesson:** a check says something only after it has been seen to fail, and to pass, for the right reason.
+
+### After v1.0: instructions need tests too
+
+The setup was tried before it was committed. The hook failed with the first broken files: for a syntax error in
+Python it told Claude that something was wrong, but not what.
+
+Then another session used the skill for endpoints on a copy of the repository, to rename a sound. The result was
+good: it even told the people in an open room about the new name. But the skill asks to break the code on purpose, to
+see a test fail, and the hook had formatted the broken line. The edit that had to undo it did not find the line, and
+the filter by owner was missing until the session read the file again.
+
+**Lesson:** two instructions that work alone can get in the way of each other. The skill now undoes the change with
+git, which does not depend on the text of the file.
+
+The skill for pull requests was tried on this same change. It found that this page promised more than the
+permissions can do, and the text above was corrected.
