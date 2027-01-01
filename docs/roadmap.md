@@ -179,7 +179,7 @@ Details in the [phase 6 spec](specs/phase-6-polish.md).
 | ----------- | ---------------------------------------------------------------------- | ----------------------------------- |
 | Unit        | Logic without I/O: scheduling, pattern changes, validation             | Vitest, pytest                      |
 | Integration | API routes with a real PostgreSQL; components with a fake API response | pytest, Vitest with Testing Library |
-| End-to-end  | Critical flows only, in a real browser                                 | Playwright                          |
+| End-to-end  | Critical flows only, in real browsers                                  | Playwright                          |
 
 End-to-end tests are slow and costly to maintain, so there is one per critical flow: play a beat
 (phase 1), save and reopen a project (phase 3), edit together (phase 4), and hear a sound of one's own

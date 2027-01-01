@@ -118,3 +118,15 @@ hit, and the author approved it after trying it.
 With every test passing, Claude used the finished screen in a real browser, with the real API. When several
 sounds were chosen quickly, the last choice could be lost, because the screen took a moment to mark it. The
 tests waited after each click, as a patient person does. The one that was added does not wait.
+
+### Phase 6: a check that could not fail
+
+Claude checked the limit by address in production, with one sign-in more than it allows, and nothing was blocked. The
+limit was right and the check was wrong: each request left from a different address, so the API saw 31 visitors.
+Repeated on one connection, it stopped at the right attempt.
+
+Later, a review of accessibility found no faults in 51 tries. Claude did not believe it, and planted some on
+purpose. The tool found them, except for a color that it said it could not judge on that page. Only then did its
+silence mean something.
+
+**Lesson:** a check says something only after it has been seen to fail, and to pass, for the right reason.
