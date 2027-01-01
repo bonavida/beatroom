@@ -3,12 +3,13 @@ from fastapi import APIRouter, Response, status
 from app.auth import service
 from app.auth.dependencies import (
     SESSION_COOKIE,
+    AuthLimitersDep,
     OptionalUserDep,
     SessionTokenDep,
-    SignInLimiterDep,
 )
 from app.auth.models import User
 from app.auth.schemas import Credentials, SignedInUser
+from app.core.address import AddressDep
 from app.core.db import DbDep
 from app.core.errors import ErrorResponse
 
@@ -31,11 +32,20 @@ def _set_session_cookie(response: Response, token: str) -> None:
     "/users",
     status_code=status.HTTP_201_CREATED,
     response_model=SignedInUser,
-    responses={status.HTTP_409_CONFLICT: {"model": ErrorResponse}},
+    responses={
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+    },
 )
-async def sign_up(credentials: Credentials, db: DbDep, response: Response) -> User:
+async def sign_up(
+    credentials: Credentials,
+    db: DbDep,
+    limiters: AuthLimitersDep,
+    address: AddressDep,
+    response: Response,
+) -> User:
     user, token = await service.sign_up(
-        db, credentials.username, credentials.password.get_secret_value()
+        db, limiters, address, credentials.username, credentials.password.get_secret_value()
     )
     _set_session_cookie(response, token)
     return user
@@ -56,10 +66,14 @@ async def get_me(user: OptionalUserDep) -> User | None:
     },
 )
 async def sign_in(
-    credentials: Credentials, db: DbDep, limiter: SignInLimiterDep, response: Response
+    credentials: Credentials,
+    db: DbDep,
+    limiters: AuthLimitersDep,
+    address: AddressDep,
+    response: Response,
 ) -> User:
     user, token = await service.sign_in(
-        db, limiter, credentials.username, credentials.password.get_secret_value()
+        db, limiters, address, credentials.username, credentials.password.get_secret_value()
     )
     _set_session_cookie(response, token)
     return user

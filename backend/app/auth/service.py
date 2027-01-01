@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.errors import InvalidCredentials, NotSignedIn, UsernameTaken
-from app.auth.limiter import SignInLimiter
+from app.auth.limiter import AuthLimiters
 from app.auth.models import User, UserSession
 from app.auth.passwords import hash_password, verify_password
 
@@ -34,7 +34,10 @@ async def _start_session(db: AsyncSession, user: User) -> str:
     return token
 
 
-async def sign_up(db: AsyncSession, username: str, password: str) -> tuple[User, str]:
+async def sign_up(
+    db: AsyncSession, limiters: AuthLimiters, address: str | None, username: str, password: str
+) -> tuple[User, str]:
+    limiters.register_sign_up(address)
     user = User(username=username, password_hash=await hash_password(password))
     db.add(user)
     try:
@@ -46,14 +49,14 @@ async def sign_up(db: AsyncSession, username: str, password: str) -> tuple[User,
 
 
 async def sign_in(
-    db: AsyncSession, limiter: SignInLimiter, username: str, password: str
+    db: AsyncSession, limiters: AuthLimiters, address: str | None, username: str, password: str
 ) -> tuple[User, str]:
-    limiter.register(username)
+    limiters.register_sign_in(username, address)
     user = await db.scalar(select(User).where(func.lower(User.username) == username.lower()))
     is_valid = await verify_password(password, user.password_hash if user else None)
     if user is None or not is_valid:
         raise InvalidCredentials
-    limiter.reset(username)
+    limiters.forget_username(username)
     return user, await _start_session(db, user)
 
 

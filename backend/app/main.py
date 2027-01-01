@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.routing import APIRoute
 from starlette.middleware.base import RequestResponseEndpoint
 
-from app.auth.limiter import SignInLimiter
+from app.auth.limiter import AuthLimiters
 from app.auth.router import router as auth_router
 from app.core.config import Settings
 from app.core.db import create_engine
@@ -54,7 +54,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         generate_unique_id_function=operation_id,
     )
-    app.state.sign_in_limiter = SignInLimiter()
+    app.state.settings = settings
+    app.state.auth_limiters = AuthLimiters()
     app.middleware("http")(forbid_caching)
     # The last one is the first to see a request.
     app.add_middleware(RequestLog)

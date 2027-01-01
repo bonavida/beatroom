@@ -1,11 +1,37 @@
+from collections.abc import Iterator
+
 import pytest
 from fastapi.testclient import TestClient
+from httpx2 import Response
 
-from app.auth.limiter import MAX_ATTEMPTS
+from app.auth.limiter import (
+    MAX_SIGN_INS_BY_ADDRESS,
+    MAX_SIGN_INS_BY_USERNAME,
+    MAX_SIGN_UPS_BY_ADDRESS,
+)
+from app.main import create_app
 from tests.database import execute
 
 CREDENTIALS = {"username": "Ana_1", "password": "correct horse"}
 WRONG_PASSWORD = {**CREDENTIALS, "password": "wrong horse"}
+PROXY_SECRET = "s" * 32
+
+
+@pytest.fixture
+def public_client(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """An API that knows the address of each request, as the published one."""
+    monkeypatch.setenv("BEATROOM_PROXY_SECRET", PROXY_SECRET)
+    with TestClient(create_app(), base_url="https://testserver") as public_client:
+        yield public_client
+
+
+def come_from(address: str) -> dict[str, str]:
+    """What the API receives from a visitor of the page."""
+    return {
+        "X-Proxy-Secret": PROXY_SECRET,
+        "X-Vercel-Forwarded-For": address,
+        "X-Envoy-External-Address": "198.51.100.1",
+    }
 
 
 def sign_up(client: TestClient) -> None:
@@ -84,13 +110,52 @@ def test_a_wrong_password_and_an_unknown_username_look_the_same(client: TestClie
 
 def test_stops_password_guessing(client: TestClient) -> None:
     sign_up(client)
-    for _ in range(MAX_ATTEMPTS):
+    for _ in range(MAX_SIGN_INS_BY_USERNAME):
         assert client.post("/api/session", json=WRONG_PASSWORD).status_code == 401
 
     response = client.post("/api/session", json=CREDENTIALS)
 
     assert response.status_code == 429
     assert int(response.headers["Retry-After"]) > 0
+
+
+def test_limits_the_new_accounts_of_an_address(public_client: TestClient) -> None:
+    def post(number: int, address: str) -> Response:
+        credentials = {**CREDENTIALS, "username": f"ana-{number}"}
+        return public_client.post("/api/users", json=credentials, headers=come_from(address))
+
+    for number in range(MAX_SIGN_UPS_BY_ADDRESS):
+        assert post(number, "203.0.113.7").status_code == 201
+
+    response = post(100, "203.0.113.7")
+
+    assert response.status_code == 429
+    assert int(response.headers["Retry-After"]) > 0
+    assert post(100, "203.0.113.8").status_code == 201
+
+
+def test_limits_the_sign_ins_of_an_address_whatever_it_says(public_client: TestClient) -> None:
+    def post(number: int) -> Response:
+        return public_client.post(
+            "/api/session",
+            json={**CREDENTIALS, "username": f"ana-{number}"},
+            # Straight to the API, with a different false address each time.
+            headers={
+                "X-Vercel-Forwarded-For": f"203.0.113.{number}",
+                "X-Envoy-External-Address": "198.51.100.1",
+            },
+        )
+
+    for number in range(MAX_SIGN_INS_BY_ADDRESS):
+        assert post(number).status_code == 401
+
+    assert post(100).status_code == 429
+
+
+def test_does_not_limit_addresses_that_it_cannot_know(client: TestClient) -> None:
+    for number in range(MAX_SIGN_INS_BY_ADDRESS + 1):
+        response = client.post("/api/session", json={**CREDENTIALS, "username": f"ana-{number}"})
+        assert response.status_code == 401
 
 
 def test_signing_out_ends_the_session_on_the_server(client: TestClient) -> None:

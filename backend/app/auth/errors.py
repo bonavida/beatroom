@@ -20,5 +20,5 @@ class NotSignedIn(DomainError):
 
 class TooManyAttempts(DomainError):
     def __init__(self, retry_after_seconds: int) -> None:
-        super().__init__("Too many failed attempts. Try again later")
+        super().__init__("Too many attempts. Try again later")
         self.retry_after_seconds = retry_after_seconds
