@@ -154,15 +154,17 @@ Details in the [phase 5 spec](specs/phase-5-own-sounds.md).
 **Scope**
 
 - WAV export, and download of the poster as an image.
-- Editing on the poster itself, and painting several steps by dragging, with mouse and touch.
+- Painting several steps by dragging, with mouse and touch.
 - A review of accessibility, performance, errors and empty states.
 - Rate limiting on sensitive routes, and structured logs.
 - Final README review: demo, GIF, architecture diagram and technical decisions.
-- A sample project to try the app without signing up.
+- A beat already made when the app opens, to try it without signing up.
 
 **Exit criteria**
 
 - Someone new to the project understands it and tries it in under a minute.
+
+Details in the [phase 6 spec](specs/phase-6-polish.md).
 
 ## Releases
 
@@ -194,6 +196,7 @@ End-to-end tests are slow and costly to maintain, so there is one per critical f
 
 - Generate patterns with AI from a description, such as "slow funk with a syncopated kick".
 - Version history, and remixing public projects.
+- Editing on the poster itself.
 - More of the Claude Code setup:
   - [x] Specific `CLAUDE.md` files in `backend/` and `frontend/`.
   - [ ] `.claude/settings.json` with narrow permissions, and hooks that run Ruff or Oxlint after edits.
