@@ -12,7 +12,12 @@ export default defineConfig({
   forbidOnly: isCI,
   reporter: isCI ? "github" : "list",
   use: { baseURL: `http://localhost:${PORT}` },
-  projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
+  projects: [
+    { name: "chromium", use: devices["Desktop Chrome"] },
+    { name: "firefox", use: devices["Desktop Firefox"] },
+    // Only the test without an account, because WebKit does not accept secure cookies without HTTPS.
+    { name: "webkit", use: devices["Desktop Safari"], testMatch: "playBeat.spec.ts" },
+  ],
   webServer: [
     {
       command: "uv run alembic upgrade head && uv run uvicorn app.main:app --port 8000",
