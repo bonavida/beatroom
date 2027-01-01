@@ -2,6 +2,7 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "@/App";
+import { createBeatFile } from "@/audio/beatFile";
 import type { AudioEngine } from "@/audio/types";
 import { createPosterImage } from "@/features/poster/utils/posterImage";
 import { useBeatStore } from "@/store/beatStore";
@@ -11,7 +12,11 @@ import { saveFile } from "@/utils/saveFile";
 vi.mock("@/audio/engine", () => ({
   createAudioEngine: () => ({ stop: vi.fn<AudioEngine["stop"]>() }),
 }));
-/** jsdom does not draw or download. Each one is tested on its own. */
+/** jsdom does not draw, play or download. Each one is tested on its own. */
+vi.mock(import("@/audio/beatFile"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  createBeatFile: vi.fn<typeof createBeatFile>(),
+}));
 vi.mock("@/features/poster/utils/posterImage", () => ({
   createPosterImage: vi.fn<typeof createPosterImage>(),
 }));
@@ -48,6 +53,23 @@ test.each([
   fireEvent.click(dialog.getByRole("button", { name: "Download poster" }));
 
   await waitFor(() => expect(saveFile).toHaveBeenCalledExactlyOnceWith(image, fileName));
+});
+
+test("downloads the sound with the ones of its tracks, also those that arrive later", async () => {
+  const sound = new Blob(["wav"]);
+  const door = {} as AudioBuffer;
+  vi.mocked(createBeatFile).mockResolvedValue(sound);
+  startFakeApi();
+  const dialog = await openDownloads("/");
+  expect(dialog.getByText("21 seconds, as a WAV file.")).toBeVisible();
+
+  act(() => useBeatStore.getState().setTrackSounds({ snare: door }));
+  fireEvent.click(dialog.getByRole("button", { name: "Download sound" }));
+
+  await waitFor(() => expect(saveFile).toHaveBeenCalledExactlyOnceWith(sound, "Beat 8271.wav"));
+  const [pattern, getSound] = vi.mocked(createBeatFile).mock.calls[0] ?? [];
+  expect(pattern).toBe(useBeatStore.getState().pattern);
+  expect([getSound?.("snare"), getSound?.("kick")]).toEqual([door, undefined]);
 });
 
 test("shows the poster, and lets go of it when it closes", async () => {
