@@ -4,11 +4,14 @@ import { Poster } from "@/features/poster/components/Poster";
 import { PosterNumber } from "@/features/poster/components/PosterNumber";
 import { Sequencer } from "@/features/sequencer/components/Sequencer";
 import { useBeatStore } from "@/store/beatStore";
+import { DownloadButton } from "./DownloadButton";
 import { TopBar } from "./TopBar";
 
 interface EditorLayoutProps extends ComponentProps<typeof Sequencer> {
   link: ReactNode;
-  name: ReactNode;
+  /** What goes in the title, which can be a field. */
+  title: ReactNode;
+  name: string;
   actions: ReactNode;
   /** Something that went wrong and stays on screen. */
   notice?: ReactNode;
@@ -17,6 +20,7 @@ interface EditorLayoutProps extends ComponentProps<typeof Sequencer> {
 /** The same frame for the draft and for a project, so saving the draft only changes the actions. */
 export const EditorLayout = ({
   link,
+  title,
   name,
   actions,
   notice,
@@ -31,11 +35,14 @@ export const EditorLayout = ({
         <TopBar>{link}</TopBar>
         <div className="flex items-end justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
           <h1 tabIndex={-1} className={`min-w-0 flex-1 sm:-mb-[0.6rem] ${TITLE_CLASSES}`}>
-            {name}
+            {title}
           </h1>
           <div className="flex gap-x-4 gap-y-2 max-sm:items-center max-sm:justify-between sm:flex-col sm:items-end">
             <PosterNumber />
-            {actions}
+            <div className="flex items-center gap-2 sm:gap-3">
+              {actions}
+              <DownloadButton name={name} />
+            </div>
           </div>
         </div>
         <div role="alert">

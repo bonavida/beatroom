@@ -9,6 +9,7 @@ import { useStopOnLeave } from "@/features/sequencer/hooks/useStopOnLeave";
 import { useTrackSounds } from "@/features/sounds/hooks/useTrackSounds";
 import { useBeatStore } from "@/store/beatStore";
 import { usePlayhead } from "@/store/usePlayhead";
+import { DownloadButton } from "./components/DownloadButton";
 import { TopBar } from "./components/TopBar";
 import { usePageTitle } from "./hooks/usePageTitle";
 
@@ -49,7 +50,10 @@ export const SharedPage = (): ReactNode => {
               <Link to="/" className={TEXT_LINK_CLASSES}>
                 Make your own
               </Link>
-              <PlayButton />
+              <div className="flex gap-2">
+                <DownloadButton name={name} />
+                <PlayButton />
+              </div>
             </div>
           </div>
         </div>

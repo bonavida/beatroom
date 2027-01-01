@@ -59,7 +59,8 @@ const ProjectEditor = ({ project }: ProjectEditorProps) => {
             My beats
           </Link>
         }
-        name={<BeatNameField name={name} onChange={rename} isRequired />}
+        name={name}
+        title={<BeatNameField name={name} onChange={rename} isRequired />}
         actions={
           <div className="flex items-center gap-3 sm:gap-4">
             <SaveStatusText

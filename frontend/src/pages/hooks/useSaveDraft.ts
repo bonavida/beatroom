@@ -7,10 +7,10 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { hasStatus } from "@/api/request";
 import { userQuery } from "@/features/auth/api";
-import { getPosterNumber } from "@/features/poster/utils/posterNumber";
 import { createProject } from "@/features/projects/api";
 import { LIMIT_MESSAGE } from "@/features/projects/constants";
 import { SAVE_DRAFT_KEY, SAVE_UNAVAILABLE_MESSAGE } from "@/pages/constants";
+import { getBeatName } from "@/pages/utils/beatName";
 import { useBeatStore } from "@/store/beatStore";
 
 /** Turns the draft into a project and opens it, or asks for an account first. */
@@ -23,7 +23,7 @@ export const useSaveDraft = (): UseMutationResult<void, Error, void> => {
     if (!user) return navigate({ to: "/sign-up", search: { save: true } });
 
     const { pattern, draftName, replaceDraft } = useBeatStore.getState();
-    const name = draftName.trim() || `Beat ${getPosterNumber(pattern)}`;
+    const name = getBeatName(draftName, pattern);
     const project = await createProject(queryClient, { name, pattern });
     await navigate({ to: "/beats/$projectId", params: { projectId: project.id } });
     replaceDraft();
