@@ -9,7 +9,7 @@ interface TopBarProps {
 }
 
 export const TopBar = ({ children }: TopBarProps): ReactNode => (
-  <div className="flex items-center justify-between gap-3">
+  <div className="flex flex-wrap items-center justify-between gap-x-3">
     <div className="flex items-center gap-x-5">
       <Link
         to="/"
