@@ -2,9 +2,16 @@ import type { ReactNode } from "react";
 import { BEATS } from "@/features/sequencer/constants";
 import { useGridNavigation } from "@/features/sequencer/hooks/useGridNavigation";
 import { TRACK_IDS } from "@/pattern/constants";
+import type { TrackId } from "@/pattern/types";
+import type { ChosenSounds } from "@/store/types";
 import { TrackRow } from "./TrackRow";
 
-export const StepGrid = (): ReactNode => {
+interface StepGridProps {
+  sounds?: ChosenSounds;
+  onOpenSound?: (trackId: TrackId) => void;
+}
+
+export const StepGrid = ({ sounds, onOpenSound }: StepGridProps): ReactNode => {
   const { getCellProps } = useGridNavigation(TRACK_IDS.length);
 
   return (
@@ -24,6 +31,8 @@ export const StepGrid = (): ReactNode => {
           key={trackId}
           trackId={trackId}
           row={row}
+          soundName={sounds?.[trackId]?.name}
+          onOpenSound={onOpenSound}
           getStepProps={(step) => getCellProps({ row, step })}
         />
       ))}

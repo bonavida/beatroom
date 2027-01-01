@@ -6,14 +6,22 @@ import { SECTION_PANEL_ID } from "@/features/sequencer/constants";
 import { useStopOnLeave } from "@/features/sequencer/hooks/useStopOnLeave";
 import { getBeatColumns } from "@/features/sequencer/utils/beats";
 import { getTabId } from "@/features/sequencer/utils/sections";
+import type { TrackId } from "@/pattern/types";
 import { useBeatStore } from "@/store/beatStore";
 import { moveTo } from "@/store/peopleStore";
-import type { Section } from "@/store/types";
+import type { ChosenSounds, Section } from "@/store/types";
 import { usePlayhead } from "@/store/usePlayhead";
 import { KitPicker } from "./KitPicker";
 import { SectionTabs } from "./SectionTabs";
 
-export const Sequencer = (): ReactNode => {
+interface SequencerProps {
+  /** The tracks that do not play the sound of their kit. */
+  sounds?: ChosenSounds;
+  /** Opens the choice of a sound. Without it, the sounds are only shown. */
+  onOpenSound?: (trackId: TrackId) => void;
+}
+
+export const Sequencer = ({ sounds, onOpenSound }: SequencerProps): ReactNode => {
   const [section, setSection] = useState<Section>("drums");
   const swing = useBeatStore(({ pattern }) => pattern.swing);
   usePlayhead();
@@ -40,7 +48,11 @@ export const Sequencer = (): ReactNode => {
         className="[--track-columns:clamp(10.5rem,22vw,15.5rem)_minmax(0,1fr)]"
         style={{ "--beat-columns": getBeatColumns(swing) } as CSSProperties}
       >
-        {section === "drums" ? <StepGrid /> : <MelodyEditor trackId={section} />}
+        {section === "drums" ? (
+          <StepGrid sounds={sounds} onOpenSound={onOpenSound} />
+        ) : (
+          <MelodyEditor trackId={section} />
+        )}
       </div>
     </section>
   );

@@ -45,6 +45,17 @@
     }
   }
 
+  --animate-listen: listen linear forwards;
+
+  @keyframes listen {
+    from {
+      left: var(--from);
+    }
+    to {
+      left: var(--to);
+    }
+  }
+
   @keyframes flash {
     from {
       opacity: 1;
@@ -79,8 +90,9 @@
     outline-offset: 2px;
   }
 
-  /* Takes the focus after a navigation, but there is nothing to do with it. */
-  h1:focus-visible {
+  /* Take the focus after a navigation or when a dialog opens, but there is nothing to do with it. */
+  h1:focus-visible,
+  dialog h2:focus-visible {
     outline: none;
   }
 
@@ -120,5 +132,81 @@
     border: 3px solid currentColor;
     border-radius: 50%;
     background: var(--ground);
+  }
+}
+
+/* Sliders with a picture of the sound behind, whose thumbs are as tall as it is. */
+@layer components {
+  .sound-slider {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+
+    &::-webkit-slider-runnable-track {
+      height: 100%;
+      background: none;
+    }
+
+    &::-moz-range-track {
+      height: 100%;
+      background: none;
+    }
+
+    &::-webkit-slider-thumb {
+      height: 100%;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    &::-moz-range-thumb {
+      height: 100%;
+      border-radius: 0;
+    }
+  }
+
+  /* One of the two ends of the chosen part. They share the place, so only the thumbs can be pressed. */
+  .sound-edge {
+    --handle:
+      linear-gradient(var(--content) 0 0) center / 6px 100% no-repeat,
+      linear-gradient(var(--content) 0 0) center / 18px 34px no-repeat;
+    pointer-events: none;
+
+    /* The frame around both shows it, because this one covers the whole picture. */
+    &:focus-visible {
+      outline: none;
+    }
+
+    &::-webkit-slider-thumb {
+      width: 28px;
+      border: 0;
+      background: var(--handle);
+      cursor: ew-resize;
+      pointer-events: auto;
+    }
+
+    &::-moz-range-thumb {
+      width: 28px;
+      border: 0;
+      background: var(--handle);
+      cursor: ew-resize;
+      pointer-events: auto;
+    }
+  }
+
+  /* The part of a long file that is seen above. */
+  .sound-window {
+    &::-webkit-slider-thumb {
+      width: var(--window);
+      background: none;
+      cursor: grab;
+    }
+
+    &::-moz-range-thumb {
+      width: var(--window);
+      background: none;
+      cursor: grab;
+    }
   }
 }

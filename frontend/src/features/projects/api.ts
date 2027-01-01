@@ -10,7 +10,9 @@ import { checkDone, getData } from "@/api/request";
 import type { components } from "@/api/schema";
 import type { Pattern } from "@/pattern/types";
 import { PROJECTS_STALE_TIME, SAVE_TIMEOUT } from "./constants";
-import type { LinkKind, NewProject, Project } from "./types";
+import type { LinkKind, NewProject, Project, SoundChoice } from "./types";
+
+const PROJECT_KEY = ["project"] as const;
 
 // oxlint-disable-next-line typescript/explicit-module-boundary-types -- the inferred type has the data
 export const projectsQuery = () =>
@@ -23,7 +25,7 @@ export const projectsQuery = () =>
 // oxlint-disable-next-line typescript/explicit-module-boundary-types -- the inferred type has the data
 export const projectQuery = (projectId: string) =>
   queryOptions({
-    queryKey: ["project", projectId],
+    queryKey: [...PROJECT_KEY, projectId],
     queryFn: async () =>
       getData(
         await api.GET("/api/projects/{project_id}", {
@@ -124,6 +126,28 @@ export const useDeleteProject = (projectId: string): UseMutationResult<void, Err
       );
     },
   });
+};
+
+export const chooseSound = async (
+  queryClient: QueryClient,
+  { projectId, trackId, soundId }: SoundChoice,
+): Promise<void> => {
+  const path = { project_id: projectId, track: trackId };
+  const answer = soundId
+    ? await api.PUT("/api/projects/{project_id}/sounds/{track}", {
+        params: { path },
+        body: { soundId },
+      })
+    : await api.DELETE("/api/projects/{project_id}/sounds/{track}", { params: { path } });
+  remember(queryClient, getData(answer));
+};
+
+/** After something that may have changed any of them, such as deleting a sound. */
+export const forgetProjects = async (queryClient: QueryClient): Promise<void> => {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: projectsQuery().queryKey }),
+    queryClient.invalidateQueries({ queryKey: PROJECT_KEY }),
+  ]);
 };
 
 const LINK_PATHS = {

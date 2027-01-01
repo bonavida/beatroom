@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { NewProject, Project } from "@/features/projects/types";
+import type { OwnSound } from "@/features/sounds/types";
 import { createExamplePattern } from "@/pattern/example";
 import { type FakeRooms, startFakeRooms } from "./fakeRooms";
 
@@ -7,7 +8,8 @@ interface FakeApi {
   /** Who is signed in. */
   username: string | null;
   projects: Project[];
-  /** What was asked, such as `PATCH /api/projects/1`, with its body. */
+  sounds: OwnSound[];
+  /** What was asked, such as `PATCH /api/projects/1`, with its body, or its size if it is a file. */
   requests: { route: string; body: unknown }[];
   /** Statuses for the routes that have to fail, or 0 for no connection. */
   failures: Record<string, number>;
@@ -27,8 +29,22 @@ export const createProjectOf = (id: string, name: string): Project => ({
 const respond = (status: number, body?: unknown) =>
   status === 204 ? new Response(null, { status }) : Response.json(body ?? {}, { status });
 
-const answer = (state: FakeApi, method: string, path: string, body: unknown): Response => {
-  const id = path.split("/")[3];
+const changeSound = (state: FakeApi, project: Project, trackId: string, soundId?: string) => {
+  const { [trackId]: _, ...others } = project.sounds;
+  const sound = state.sounds.find(({ id }) => id === soundId);
+  if (soundId && !sound) return respond(404);
+  project.sounds = sound ? { ...others, [trackId]: { id: sound.id, name: sound.name } } : others;
+  state.rooms.sendToAll({ type: "sounds", sounds: project.sounds });
+  return respond(200, project);
+};
+
+const answer = (
+  state: FakeApi,
+  method: string,
+  { pathname: path, searchParams }: URL,
+  body: unknown,
+): Response => {
+  const [, , resource, id, part, trackId] = path.split("/");
   const project = state.projects.find((candidate) => candidate.id === id);
   const others = state.projects.filter((candidate) => candidate !== project);
 
@@ -69,6 +85,8 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
     },
     "PUT projects": () => {
       if (!project) return respond(404);
+      if (part === "sounds" && trackId)
+        return changeSound(state, project, trackId, (body as { soundId: string }).soundId);
       if (path.endsWith("/invite")) project.inviteToken ??= `invite-${project.id}`;
       else project.shareToken ??= `token-${project.id}`;
       return respond(200, project);
@@ -84,6 +102,7 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
         : respond(404);
     },
     "DELETE projects": () => {
+      if (project && part === "sounds" && trackId) return changeSound(state, project, trackId);
       if (path.endsWith("/share") || path.endsWith("/invite")) {
         if (project) project[path.endsWith("/share") ? "shareToken" : "inviteToken"] = null;
         return respond(204);
@@ -91,8 +110,24 @@ const answer = (state: FakeApi, method: string, path: string, body: unknown): Re
       state.projects = others;
       return respond(204);
     },
+    "GET sounds": () => respond(200, state.sounds),
+    "POST sounds": () => {
+      const name = searchParams.get("name") ?? "";
+      const added = { id: `sound-${state.sounds.length + 1}`, name };
+      state.sounds = [...state.sounds, { ...added, projectCount: 0 }];
+      return respond(201, added);
+    },
+    "DELETE sounds": () => {
+      state.sounds = state.sounds.filter((sound) => sound.id !== id);
+      state.projects.forEach((candidate) => {
+        candidate.sounds = Object.fromEntries(
+          Object.entries(candidate.sounds).filter(([, sound]) => sound.id !== id),
+        );
+        state.rooms.sendToAll({ type: "sounds", sounds: candidate.sounds });
+      });
+      return respond(204);
+    },
   };
-  const resource = path.split("/")[2];
   if (path.endsWith("/audio")) return new Response(path);
   if (resource === "projects" && !state.username) return respond(401);
   return routes[`${method} ${resource}`]?.() ?? respond(404);
@@ -103,6 +138,7 @@ export const startFakeApi = (initial: Partial<Omit<FakeApi, "rooms">> = {}): Fak
   const state: FakeApi = {
     username: null,
     projects: [],
+    sounds: [],
     requests: [],
     failures: {},
     ...initial,
@@ -117,15 +153,17 @@ export const startFakeApi = (initial: Partial<Omit<FakeApi, "rooms">> = {}): Fak
   };
 
   vi.stubGlobal("fetch", async (request: Request) => {
-    const path = new URL(request.url).pathname;
-    const route = `${request.method} ${path}`;
-    const text = await request.text();
+    const url = new URL(request.url);
+    const route = `${request.method} ${url.pathname}`;
+    const content = await request.arrayBuffer();
+    const isFile = request.headers.get("Content-Type") === "audio/wav";
+    const text = isFile ? String(content.byteLength) : new TextDecoder().decode(content);
     const body: unknown = text ? JSON.parse(text) : undefined;
     state.requests.push({ route, body });
 
     const failure = state.failures[route];
     if (failure === 0) throw new TypeError("Failed to fetch");
-    return failure ? respond(failure) : answer(state, request.method, path, body);
+    return failure ? respond(failure) : answer(state, request.method, url, body);
   });
 
   return state;

@@ -11,10 +11,12 @@ import { PeopleButton } from "@/features/rooms/components/PeopleButton";
 import { useRoom } from "@/features/rooms/hooks/useRoom";
 import { useTrackSounds } from "@/features/sounds/hooks/useTrackSounds";
 import type { SoundAccess } from "@/features/sounds/types";
+import type { TrackId } from "@/pattern/types";
 import { BeatNameField } from "./components/BeatNameField";
 import { EditorLayout } from "./components/EditorLayout";
 import { OWNER_NOTICES } from "./components/roomNotices";
 import { SaveStatusText } from "./components/SaveStatusText";
+import { TrackSoundDialog } from "./components/TrackSoundDialog";
 import { useLeaveGuard } from "./hooks/useLeaveGuard";
 import { usePageTitle } from "./hooks/usePageTitle";
 
@@ -35,6 +37,7 @@ const ProjectEditor = ({ project }: ProjectEditorProps) => {
   });
   useTrackSounds(room.sounds, OWN_SOUNDS);
   const [isSharing, setIsSharing] = useState(false);
+  const [openTrack, setOpenTrack] = useState<TrackId>();
   // The project of the loader is from when the page was opened, before sharing it.
   const { data: currentProject = project } = useQuery(projectQuery(project.id));
   usePageTitle(name.trim() || project.name);
@@ -71,7 +74,17 @@ const ProjectEditor = ({ project }: ProjectEditorProps) => {
           </div>
         }
         notice={OWNER_NOTICES[room.status]}
+        sounds={room.sounds}
+        onOpenSound={setOpenTrack}
       />
+      {openTrack && (
+        <TrackSoundDialog
+          projectId={project.id}
+          trackId={openTrack}
+          soundId={room.sounds[openTrack]?.id}
+          onClose={() => setOpenTrack(undefined)}
+        />
+      )}
       {isSharing && <ShareDialog project={currentProject} onClose={() => setIsSharing(false)} />}
     </>
   );

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { TITLE_CLASSES } from "@/components/constants";
 import { Poster } from "@/features/poster/components/Poster";
 import { PosterNumber } from "@/features/poster/components/PosterNumber";
@@ -6,7 +6,7 @@ import { Sequencer } from "@/features/sequencer/components/Sequencer";
 import { useBeatStore } from "@/store/beatStore";
 import { TopBar } from "./TopBar";
 
-interface EditorLayoutProps {
+interface EditorLayoutProps extends ComponentProps<typeof Sequencer> {
   link: ReactNode;
   name: ReactNode;
   actions: ReactNode;
@@ -15,7 +15,14 @@ interface EditorLayoutProps {
 }
 
 /** The same frame for the draft and for a project, so saving the draft only changes the actions. */
-export const EditorLayout = ({ link, name, actions, notice }: EditorLayoutProps): ReactNode => {
+export const EditorLayout = ({
+  link,
+  name,
+  actions,
+  notice,
+  sounds,
+  onOpenSound,
+}: EditorLayoutProps): ReactNode => {
   const pattern = useBeatStore((state) => state.pattern);
 
   return (
@@ -39,7 +46,7 @@ export const EditorLayout = ({ link, name, actions, notice }: EditorLayoutProps)
       </header>
       <main className="grid gap-3">
         <Poster pattern={pattern} className="h-[clamp(6.25rem,18vw,12.5rem)] w-full" />
-        <Sequencer />
+        <Sequencer sounds={sounds} onOpenSound={onOpenSound} />
       </main>
     </div>
   );
