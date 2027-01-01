@@ -3,19 +3,50 @@
   "buildCommand": "VITE_ROOM_ORIGIN=wss://p01--api--qnwjzm2w4fqg.code.run pnpm run build",
   "routes": [
     {
+      "src": "/(.*)",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' blob:; connect-src 'self' wss://p01--api--qnwjzm2w4fqg.code.run; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+        "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+        "Referrer-Policy": "same-origin",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "continue": true
+    },
+    {
+      "src": "/assets/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
       "src": "/api/(.*)",
       "dest": "https://p01--api--qnwjzm2w4fqg.code.run/api/$1",
       "transforms": [
         {
           "type": "request.headers",
           "op": "set",
-          "target": { "key": "x-proxy-secret" },
+          "target": {
+            "key": "x-proxy-secret"
+          },
           "args": "$BEATROOM_PROXY_SECRET",
           "env": ["BEATROOM_PROXY_SECRET"]
         }
       ]
     },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/assets/(.*)",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
   ]
 }

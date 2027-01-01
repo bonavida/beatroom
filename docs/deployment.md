@@ -9,12 +9,15 @@ Browser ──────────── WebSocket ────────�
 
 ## Vercel
 
-Builds the `frontend` folder. `frontend/vercel.json` holds the address of the API twice: to forward the
-requests, and in the build command, because Vercel does not forward WebSockets and the browser has to connect to
-the API directly. Every other address goes to the app, which decides what page it is.
+Builds the `frontend` folder. `frontend/vercel.json` holds the address of the API three times: to forward
+the requests, and in the build command and the security policy, because Vercel does not forward WebSockets and the
+browser has to connect to the API directly. Every other address goes to the app, which decides what page it is.
 
 It also adds the header `X-Proxy-Secret` to what it forwards, with the value of the variable
 `BEATROOM_PROXY_SECRET` of the project. Visitors cannot write this header, because Vercel replaces theirs.
+
+Every answer has a content security policy, which only allows what the app uses: its own files, its API, and the
+images that it makes. Something new from another site has to be added there. The end-to-end tests use the same policy.
 
 ## Northflank
 
