@@ -11,6 +11,16 @@ export const TEXT_LINK_CLASSES =
 export const TITLE_CLASSES =
   "text-[clamp(2.25rem,8vw,5.25rem)] leading-[0.95] font-extrabold tracking-[-0.045em]";
 
+/**
+ * The "b" of the logo, in thousandths of an em. It copies the size and position of that letter in Jost, so
+ * it lines up with the others.
+ */
+export const WORDMARK = {
+  width: 562,
+  bar: { width: 187, height: 781 },
+  circle: { x: 312, y: 547, radius: 250 },
+} as const;
+
 export const PLAY_ICON = "M3 1l12 7-12 7z";
 export const STOP_ICON = "M2 2h12v12H2z";
 

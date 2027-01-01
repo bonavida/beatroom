@@ -47,3 +47,26 @@ export const LEAD_FLASH_SCALE = 2;
 export const NUMBER_LIMIT = 9973;
 export const NUMBER_DIGITS = 4;
 export const HASH_FACTOR = 31;
+
+/** The poster as an image, in pixels: 20 by 27 cm on paper at 300 dots per inch. */
+export const IMAGE_WIDTH = 2400;
+export const IMAGE_HEIGHT = 3200;
+export const IMAGE_MARGIN = 160;
+/** Where the drawing starts, below the name. */
+export const ART_TOP = 700;
+/** Each half of the beat. */
+export const ROW_HEIGHT = 1000;
+/** The line of the lead. */
+export const IMAGE_LINE = 11;
+
+export const IMAGE_FONT = '"Jost Variable", Futura, sans-serif';
+export const LARGEST_NAME = 400;
+export const NAME_SIZE_STEP = 10;
+/** What all the lines of the name can take. */
+export const NAME_HEIGHT = 470;
+export const NAME_LEADING = 0.95;
+/** Between letters, for each pixel of their size. */
+export const NAME_TRACKING = -0.045;
+export const NUMBER_SIZE = 110;
+export const NUMBER_TRACKING = -0.02;
+export const WORDMARK_SIZE = 130;
