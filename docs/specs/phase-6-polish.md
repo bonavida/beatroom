@@ -88,8 +88,9 @@ create. The peak stays under the maximum with the three kits, so nothing distort
 - **Performance:** size of the first load, time until _Play_ works, and editing a full beat while it plays on a
   slowed down processor. What is not needed at first is loaded later only if it is worth it.
 - **Errors and empty states:** each page without connection, with the API down and with an expired session.
-- **Browsers:** the flow that plays a beat also runs in Firefox and WebKit, in CI. The flows with an account
-  stay in Chromium, because WebKit does not accept secure cookies without HTTPS.
+- **Browsers:** CI also runs the end-to-end tests in Firefox, and the one that plays a beat in WebKit. The others need
+  an account, and WebKit does not accept secure cookies without HTTPS. All of these already pass. Firefox needs a
+  virtual sound output where there is no sound card, because its audio clock does not move without one.
 - **Headers:** a content security policy, and permission for the microphone only for the page itself.
 
 ### New dependencies
@@ -102,7 +103,7 @@ None. The tools of the review run once and do not stay in the project.
 | ----------- | ---------------------------------------------------------------------------------------------------------------- |
 | Unit        | Which steps a drag changes; what the poster draws; when each step of the file sounds; which address counts       |
 | Integration | Painting with a pointer; both downloads; going over each limit; a false address; logs without links or usernames |
-| End-to-end  | The flow that plays a beat, now in three browsers                                                                |
+| End-to-end  | The four flows in Firefox too, and playing in WebKit                                                             |
 
 Downloading is not a critical flow, so it does not have an end-to-end test. Both files are checked by hand in a real
 browser.
