@@ -37,9 +37,6 @@ export const SCALE_LABELS: Readonly<Record<ScaleId, string>> = {
   japanese: "Japanese",
 };
 
-export const PLAY_ICON = "M3 1l12 7-12 7z";
-export const STOP_ICON = "M2 2h12v12H2z";
-
 /** Coarse enough for the arrow keys to make a difference that can be heard. */
 export const SWING_INCREMENT = 0.05;
 
