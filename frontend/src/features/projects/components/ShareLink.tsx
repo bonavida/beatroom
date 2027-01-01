@@ -1,5 +1,7 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BUTTON_CLASSES } from "@/components/constants";
+import { COPIED_DURATION } from "@/features/projects/constants";
+import { copyFrom } from "@/features/projects/utils/copyFrom";
 
 interface ShareLinkProps {
   /** What the link is for. */
@@ -10,17 +12,17 @@ interface ShareLinkProps {
 export const ShareLink = ({ name, path }: ShareLinkProps): ReactNode => {
   const input = useRef<HTMLInputElement>(null);
   const [result, setResult] = useState<"copied" | "blocked">();
-  const link = `${window.location.origin}${path}`;
+
+  // Back to "Copy", so that copying again is seen too.
+  useEffect(() => {
+    if (result !== "copied") return undefined;
+    const timer = setTimeout(() => setResult(undefined), COPIED_DURATION);
+    return () => clearTimeout(timer);
+  }, [result]);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setResult("copied");
-    } catch {
-      // Browsers can refuse. With the link selected, copying it by hand is one more step.
-      input.current?.select();
-      setResult("blocked");
-    }
+    if (!input.current) return;
+    setResult((await copyFrom(input.current)) ? "copied" : "blocked");
   };
 
   return (
@@ -30,16 +32,17 @@ export const ShareLink = ({ name, path }: ShareLinkProps): ReactNode => {
           ref={input}
           readOnly
           aria-label={`Link, ${name}`}
-          value={link}
+          value={`${window.location.origin}${path}`}
           onFocus={({ target }) => target.select()}
           className="h-11.5 min-w-0 flex-1 px-3.5 font-medium text-ellipsis"
         />
-        <button type="button" onClick={() => void copy()} className={BUTTON_CLASSES}>
-          Copy
+        {/* As wide as its longest text, so that nothing moves. */}
+        <button type="button" onClick={() => void copy()} className={`w-27 ${BUTTON_CLASSES}`}>
+          {result === "copied" ? "Copied!" : "Copy"}
         </button>
       </div>
-      <output className="font-semibold empty:hidden">
-        {result === "copied" && "Copied"}
+      <output className={result === "blocked" ? "font-semibold" : "sr-only"}>
+        {result === "copied" && "Link copied"}
         {result === "blocked" && "The browser did not allow it. The link is selected to copy it."}
       </output>
     </div>
