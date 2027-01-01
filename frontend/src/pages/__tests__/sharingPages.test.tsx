@@ -36,6 +36,13 @@ const shared = () => ({
 const stubClipboard = (writeText: (text: string) => Promise<void>) =>
   vi.stubGlobal("navigator", { ...window.navigator, clipboard: { writeText } });
 
+/** jsdom does not have it. */
+const stubOldCopy = (isCopied: boolean) => {
+  const execCommand = vi.fn<Document["execCommand"]>().mockReturnValue(isCopied);
+  document.execCommand = execCommand;
+  return execCommand;
+};
+
 beforeEach(() => {
   localStorage.clear();
   vi.resetAllMocks();
@@ -61,7 +68,8 @@ test.each([
   expect(await setting.findByRole("textbox")).toHaveValue(link);
   expect(button).toHaveFocus();
   press("Copy");
-  expect(await screen.findByText("Copied")).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Copied!" })).toBeVisible();
+  expect(screen.getByText("Link copied")).toBeInTheDocument();
   expect(writeText).toHaveBeenCalledExactlyOnceWith(link);
 
   press("Turn off the link");
@@ -73,6 +81,7 @@ test.each([
 
 test("selects the link when the browser does not allow copying", async () => {
   stubClipboard(() => Promise.reject(new DOMException("Blocked", "NotAllowedError")));
+  stubOldCopy(false);
   startFakeApi({ ...signedIn(), ...shared() });
   await openPage("/beats/1");
   press("Share");
@@ -81,6 +90,34 @@ test("selects the link when the browser does not allow copying", async () => {
   expect(await screen.findByText(/The link is selected/)).toBeVisible();
   const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Link, Just listen" });
   expect([input.selectionStart, input.selectionEnd]).toEqual([0, LINK.length]);
+});
+
+test.each([
+  ["refuses", () => Promise.reject(new DOMException("Blocked", "NotAllowedError"))],
+  ["never answers", () => new Promise<void>(() => {})],
+])("copies in the old way when the clipboard %s", async (_case, writeText) => {
+  stubClipboard(writeText);
+  const execCommand = stubOldCopy(true);
+  startFakeApi({ ...signedIn(), ...shared() });
+  await openPage("/beats/1");
+  press("Share");
+  press("Copy");
+
+  expect(await screen.findByRole("button", { name: "Copied!" }, { timeout: 2000 })).toBeVisible();
+  expect(execCommand).toHaveBeenCalledExactlyOnceWith("copy");
+});
+
+test("says that it was copied every time", async () => {
+  stubClipboard(() => Promise.resolve());
+  startFakeApi({ ...signedIn(), ...shared() });
+  await openPage("/beats/1");
+  press("Share");
+  press("Copy");
+  await screen.findByRole("button", { name: "Copied!" });
+
+  expect(await screen.findByRole("button", { name: "Copy" }, { timeout: 3000 })).toBeVisible();
+  press("Copy");
+  expect(await screen.findByRole("button", { name: "Copied!" })).toBeVisible();
 });
 
 test.each([
