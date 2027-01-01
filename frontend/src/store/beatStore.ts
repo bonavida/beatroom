@@ -36,12 +36,24 @@ export const useBeatStore = create<BeatState & BeatActions>()((set, get) => {
       edit({ type: "step", track, step, isOn });
       if (isOn && !muted && !isPlaying) engine.preview(track);
     },
+    setStep: (track, step, isOn) => {
+      const isSame = get().pattern.tracks[track].steps[step] === isOn;
+      if (!isSame) edit({ type: "step", track, step, isOn });
+    },
     toggleNote: (track, step, chosenNote) => {
       const { pattern, isPlaying } = get();
       const { notes, muted } = pattern.melody[track];
       const note = notes[step] === chosenNote ? null : chosenNote;
       edit({ type: "note", track, step, note });
       if (note !== null && !muted && !isPlaying) engine.previewNote(track, note);
+    },
+    setNote: (track, step, note) => {
+      const isSame = get().pattern.melody[track].notes[step] === note;
+      if (!isSame) edit({ type: "note", track, step, note });
+    },
+    removeNote: (track, step, note) => {
+      const isOn = get().pattern.melody[track].notes[step] === note;
+      if (isOn) edit({ type: "note", track, step, note: null });
     },
     toggleMuted: (track) =>
       edit({ type: "muted", track, muted: !getMix(get().pattern, track).muted }),

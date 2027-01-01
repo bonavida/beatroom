@@ -30,8 +30,14 @@ export interface BeatState {
 
 export interface BeatActions {
   toggleStep: (trackId: TrackId, step: number) => void;
+  /** Without a sound, to change many. Nothing happens if it already is like that. */
+  setStep: (trackId: TrackId, step: number, isOn: boolean) => void;
   /** Adds, moves or removes the note of a step. */
   toggleNote: (trackId: MelodyTrackId, step: number, note: number) => void;
+  /** These two make no sound either. */
+  setNote: (trackId: MelodyTrackId, step: number, note: number) => void;
+  /** Leaves the step as it is if its note is another one. */
+  removeNote: (trackId: MelodyTrackId, step: number, note: number) => void;
   toggleMuted: (trackId: TrackId | MelodyTrackId) => void;
   setVolume: (trackId: TrackId | MelodyTrackId, volume: number) => void;
   setTempo: (tempo: number) => void;
