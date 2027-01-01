@@ -30,7 +30,7 @@ export const TrackRow = ({
 
   return (
     <div className="grid gap-0.5 sm:grid-cols-(--track-columns) sm:items-center sm:gap-3.5">
-      <div className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-1.5 sm:grid-cols-[5rem_minmax(0,1fr)_2rem] lg:grid-cols-[minmax(0,1fr)_6rem_2.25rem]">
+      <div className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-1.5 sm:grid-cols-[5.5rem_minmax(0,1fr)_2rem] lg:grid-cols-[minmax(5.5rem,1fr)_minmax(0,6rem)_2.25rem]">
         <TrackName
           name={label}
           soundName={soundName}
