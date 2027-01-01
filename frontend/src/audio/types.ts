@@ -6,6 +6,14 @@ export interface SoundPlayer {
   stop: () => void;
 }
 
+export interface Recording {
+  /** How loud it is now, from 0 to 1. */
+  getLevel: () => number;
+  stop: () => void;
+  /** Everything that was recorded, whatever ended it. */
+  finished: Promise<Blob>;
+}
+
 export interface AudioEngineOptions {
   /** Read again for every step, so an edit is heard at most one lookahead later. */
   getPattern: () => Pattern;
