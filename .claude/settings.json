@@ -4,5 +4,51 @@
     "commit": "",
     "pr": "",
     "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "Bash(make check)",
+      "Bash(make check-backend)",
+      "Bash(make check-frontend)",
+      "Bash(make check-names)",
+      "Bash(make format)",
+      "Bash(make api-types)",
+      "Bash(docker compose up -d db)",
+      "Bash(uv run ruff check *)",
+      "Bash(uv run ruff format *)",
+      "Bash(uv run mypy)",
+      "Bash(uv run pytest *)",
+      "Bash(pnpm run lint)",
+      "Bash(pnpm run typecheck)",
+      "Bash(pnpm run format)",
+      "Bash(pnpm run format:check)",
+      "Bash(pnpm run build)",
+      "Bash(pnpm test *)"
+    ],
+    "ask": ["Bash(uv add *)", "Bash(uv remove *)", "Bash(pnpm add *)", "Bash(pnpm remove *)"],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Edit(/backend/openapi.json)",
+      "Edit(/frontend/src/api/schema.d.ts)",
+      "Edit(uv.lock)",
+      "Edit(pnpm-lock.yaml)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/checkEditedFile.mjs"],
+            "timeout": 30,
+            "statusMessage": "Checking the edited file"
+          }
+        ]
+      }
+    ]
   }
 }
