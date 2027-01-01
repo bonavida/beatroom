@@ -1,17 +1,7 @@
-import {
-  LOOKAHEAD_SECONDS,
-  SECONDS_PER_MINUTE,
-  START_DELAY_SECONDS,
-  STEPS_PER_BEAT,
-} from "@/audio/constants";
+import { LOOKAHEAD_SECONDS, START_DELAY_SECONDS } from "@/audio/constants";
 import type { ScheduledStep, Scheduler, SchedulerOptions } from "@/audio/types";
 import { STEP_COUNT } from "@/pattern/constants";
-import { getSwingDelay } from "@/pattern/swing";
-
-/** Swing works in pairs: the first step stays in place and the second one comes late. */
-const isSecondOfPair = (step: number) => step % 2 === 1;
-
-const getStepSeconds = (tempo: number) => SECONDS_PER_MINUTE / tempo / STEPS_PER_BEAT;
+import { getLateness, getStepSeconds } from "./timing";
 
 /**
  * Plays steps in time although JavaScript timers are late. The timer only decides when to look ahead;
@@ -39,9 +29,7 @@ export const createScheduler = ({
 
   const withSwing = ({ step, time }: ScheduledStep): ScheduledStep => ({
     step,
-    time: isSecondOfPair(step)
-      ? time + getSwingDelay(getSwing()) * getStepSeconds(getTempo())
-      : time,
+    time: time + getLateness(step, { tempo: getTempo(), swing: getSwing() }),
   });
 
   /** After a freeze, jumps to a step still ahead, so missed ones are not played in a burst. */
