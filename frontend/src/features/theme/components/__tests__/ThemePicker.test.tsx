@@ -4,10 +4,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ThemePicker } from "@/features/theme/components/ThemePicker";
 import { THEME_IDS } from "@/features/theme/constants";
 
-const html = readFileSync("index.html", "utf8");
-const [, startupScript = ""] = /<script>([\s\S]*?)<\/script>/.exec(html) ?? [];
+const startupScript = readFileSync("public/theme.js", "utf8");
 
-/** Opens the page as a new visit: the script in `index.html` runs before React. */
+/** Opens the page as a new visit: this script runs before React. */
 const visit = ({ prefersDark = false } = {}) => {
   delete document.documentElement.dataset.theme;
   document.head.innerHTML = '<link rel="icon" />';
