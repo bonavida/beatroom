@@ -41,6 +41,7 @@ const GuestEditor = ({ name, room }: GuestEditorProps) => {
         </Link>
       }
       name={name}
+      title={name}
       actions={
         <div className="flex items-center gap-3 sm:gap-4">
           <SaveStatusText

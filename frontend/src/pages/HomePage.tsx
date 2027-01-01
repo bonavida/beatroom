@@ -29,7 +29,8 @@ export const HomePage = (): ReactNode => {
             </Link>
           )
         }
-        name={<BeatNameField name={draftName} onChange={setDraftName} />}
+        name={draftName}
+        title={<BeatNameField name={draftName} onChange={setDraftName} />}
         actions={
           <button
             type="button"
