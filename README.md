@@ -4,11 +4,11 @@ A step sequencer for making beats together, in real time, in the browser.
 
 **[Try the live demo](https://beatroom-teal.vercel.app)**
 
-![Making a beat, where each sound adds a shape to its poster, then naming it and sharing a link. Someone joins from a phone, and both change the beat at once while it plays](docs/images/beatroom.gif)
+![Making a beat, where each sound adds a shape to its poster, then recording a door to use it as the snare, and sharing a link. Someone joins from a phone, and both change the beat at once while it plays](docs/images/beatroom.gif)
 
 > **Status:** early development. You can make a beat with drums, bass and a lead without an account, or
-> create one to keep your beats and invite others to change them with you, live. Using your own sounds comes
-> next. See the [roadmap](docs/roadmap.md).
+> create one to keep your beats, play them with sounds that you record, and invite others to change them with
+> you, live. Exporting a beat comes next. See the [roadmap](docs/roadmap.md).
 
 ## Stack
 
@@ -47,19 +47,21 @@ To start only the database: `docker compose up -d db`. To download the browser f
 
 ## Technical decisions
 
-| Choice                                | Why                                                                  | Rejected                                     |
-| ------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
-| FastAPI                               | WebSocket support, and an OpenAPI schema for typed clients           | Node with Fastify                            |
-| React with Vite                       | The app runs almost entirely in the browser                          | Next.js: a second server with little benefit |
-| Types generated from OpenAPI          | CI catches API changes that the frontend has not picked up           | Types written by hand                        |
-| Type generator in a separate package  | It needs TypeScript 5, while the frontend stays on version 7         | TypeScript 5 everywhere                      |
-| Steps scheduled on the audio clock    | The beat stays steady while the page is busy                         | `setInterval`, Tone.js                       |
-| Notes stored as rows of a scale       | Changing the scale keeps the melody, and wrong notes are impossible  | MIDI pitches                                 |
-| Sessions stored in the database       | Signing out ends them at once, on the server too                     | JWT                                          |
-| The server orders every change        | Everyone ends up with the same beat, with rules that fit on a page   | CRDTs with Yjs                               |
-| Changes are kept until they are saved | With the page open, a lost connection or a restart loses nothing     | Sending each change once                     |
-| WebSocket straight to the API         | Vercel does not forward it. A ticket for one use replaces the cookie | Polling, a second host for the frontend      |
-| Code organized by domain              | A change to one domain stays in one folder, on both sides            | Folders by technical layer                   |
+| Choice                                | Why                                                                   | Rejected                                     |
+| ------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------- |
+| FastAPI                               | WebSocket support, and an OpenAPI schema for typed clients            | Node with Fastify                            |
+| React with Vite                       | The app runs almost entirely in the browser                           | Next.js: a second server with little benefit |
+| Types generated from OpenAPI          | CI catches API changes that the frontend has not picked up            | Types written by hand                        |
+| Type generator in a separate package  | It needs TypeScript 5, while the frontend stays on version 7          | TypeScript 5 everywhere                      |
+| Steps scheduled on the audio clock    | The beat stays steady while the page is busy                          | `setInterval`, Tone.js                       |
+| Notes stored as rows of a scale       | Changing the scale keeps the melody, and wrong notes are impossible   | MIDI pitches                                 |
+| Sessions stored in the database       | Signing out ends them at once, on the server too                      | JWT                                          |
+| The server orders every change        | Everyone ends up with the same beat, with rules that fit on a page    | CRDTs with Yjs                               |
+| Changes are kept until they are saved | With the page open, a lost connection or a restart loses nothing      | Sending each change once                     |
+| WebSocket straight to the API         | Vercel does not forward it. A ticket for one use replaces the cookie  | Polling, a second host for the frontend      |
+| The browser converts every sound      | It can already read them, and the server only has to check one format | FFmpeg on the server                         |
+| Sounds stored in the database         | They are small and few, and follow the access of their beats          | Object storage: another service to run       |
+| Code organized by domain              | A change to one domain stays in one folder, on both sides             | Folders by technical layer                   |
 
 The full reasoning is in [docs/decisions](docs/decisions/).
 
