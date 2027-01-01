@@ -10,6 +10,7 @@ from app.auth.router import router as auth_router
 from app.core.config import Settings
 from app.core.db import create_engine
 from app.core.errors import DomainError
+from app.core.logs import RequestLog
 from app.error_handler import handle_domain_error
 from app.health.router import router as health_router
 from app.projects.router import router as projects_router
@@ -55,6 +56,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.sign_in_limiter = SignInLimiter()
     app.middleware("http")(forbid_caching)
+    # The last one is the first to see a request.
+    app.add_middleware(RequestLog)
     app.add_exception_handler(DomainError, handle_domain_error)
     app.include_router(health_router, prefix="/api")
     app.include_router(auth_router, prefix="/api")
