@@ -1,5 +1,11 @@
 import type { MelodyTrackId, Pattern, TrackId } from "@/pattern/types";
 
+export interface SoundPlayer {
+  /** `onEnd` is only called for a sound that reaches its end. */
+  play: (sound: AudioBuffer, onEnd: () => void) => void;
+  stop: () => void;
+}
+
 export interface AudioEngineOptions {
   /** Read again for every step, so an edit is heard at most one lookahead later. */
   getPattern: () => Pattern;
